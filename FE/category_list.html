@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh mục sản phẩm | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); }
+    .btn-primary-main { height: 36px; padding: 0 14px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+
+    .card-table-wrapper { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-light); padding: 0 16px; gap: 24px; background: #fff; }
+    .tab-item { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; background: #fff; }
+    .filter-search { flex: 1; min-width: 240px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .dropdown-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-save-filter { height: 34px; padding: 0 12px; border: 1px solid #e5e7eb; background: #f3f4f6; color: var(--text-muted); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+
+    .filter-chip-row { padding: 0 16px 10px; display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f4ff; color: #0066cc; border: 1px solid #b6dcfe; padding: 4px 10px; border-radius: 16px; font-size: 13px; }
+    .filter-chip i { cursor: pointer; font-size: 12px; }
+
+    .filter-dropdown-menu { position: absolute; top: 50px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); padding: 12px; z-index: 80; display: none; flex-direction: column; gap: 10px; min-width: 200px; }
+    .checkbox-list-col { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .btn-dropdown-submit { width: 100%; height: 32px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+
+    /* BẢNG CUỘN NỘI CỤC NGANG & DỌC */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 305px); overflow-x: auto; overflow-y: auto; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .data-table { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; }
+    .data-table tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .item-cell { display: flex; align-items: center; gap: 10px; }
+    .item-name { color: var(--primary); font-weight: 500; text-decoration: none; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 620px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 34px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .btn-modal-submit { height: 34px; padding: 0 16px; border: none; background: var(--primary); color: #fff; border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .col-drag-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #f1f3f5; background: #fff; cursor: grab; font-size: 13.5px; }
+
+    /* DRAWER V4 BACKDROP & ANIMATION */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 300;
+      transition: background 0.25s ease;
+    }
+    .drawer-content {
+      width: 560px;
+      max-width: 95vw;
+      background: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.28);
+      animation: drawerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes drawerSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)" oninput="document.getElementById('inpCatSearch').value=this.value; catPage=1; renderCategoriesTable();">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">12</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div id="viewCategoryList">
+        <div class="page-header">
+          <h1 class="page-title">Danh mục sản phẩm</h1>
+          <a href="create_category.html" class="btn-primary-main">
+            <i class="fa-solid fa-circle-plus"></i><span>Thêm danh mục</span>
+          </a>
+        </div>
+
+        <div class="card-table-wrapper" style="height: calc(100vh - 185px); display: flex; flex-direction: column; overflow: hidden;">
+          <div class="filter-bar filter-bar-nowrap">
+            <div class="filter-search" style="flex: 1; max-width: 480px;">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpCatSearch" placeholder="Tìm kiếm danh mục sản phẩm, mã danh mục..." oninput="catPage=1; renderCategoriesTable()">
+            </div>
+
+            <button class="btn-save-filter" onclick="CanifaUI.showToast('Đã lưu bộ lọc danh mục!')">Lưu bộ lọc</button>
+          </div>
+
+          <div class="filter-chip-row" id="catFilterChipRow"></div>
+
+          <!-- BẢNG DỮ LIỆU CUỘN NỘI CỤC -->
+          <div class="table-responsive-box">
+            <table class="data-table" id="tblCategories">
+              <thead>
+                <tr id="catTableHeaderRow"></tr>
+              </thead>
+              <tbody id="catTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- PHÂN TRANG -->
+          <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fff;">
+            <span id="txtCatPagination">Từ 1 đến 20 trên tổng 30</span>
+            <div style="display: flex; gap: 16px; align-items: center;">
+              <div>
+                <span>Hiển thị </span>
+                <select onchange="catPageSize=parseInt(this.value,10); catPage=1; renderCategoriesTable()" style="border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px;">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                </select>
+                <span> Kết quả</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeCatPage(-1)"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i></button>
+                <div id="catPaginationButtons" style="display: flex; gap: 4px;"></div>
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeCatPage(1)"><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÀN HÌNH CHI TIẾT DANH MỤC (THÔNG TIN CHI TIẾT + DANH SÁCH SP THUỘC DANH MỤC) -->
+      <div id="viewCategoryDetail" style="display: none;">
+        <div class="page-header" style="margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <button onclick="backToCategoryList()" style="width:34px;height:34px;border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-label);" title="Quay lại danh sách">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+              <h1 class="page-title" id="lblCatDetailTitle">Chi tiết danh mục</h1>
+              <div style="font-size: 12.5px; color: var(--text-muted);" id="lblCatDetailSub">Mã: AO | Trạng thái: Sử dụng</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;" id="catDetailActionBtns">
+            <button id="btnDeleteCat" onclick="deleteCurrentCategory()" style="height:34px;padding:0 14px;border:1px solid #ffc9c9;background:#fff5f5;color:#e03131;border-radius:6px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+              <i class="fa-solid fa-trash-can"></i> Xóa danh mục
+            </button>
+            <button id="btnEditCat" onclick="toggleCatEditMode(true)" class="btn-primary-main">
+              <i class="fa-solid fa-pen-to-square"></i> Sửa danh mục
+            </button>
+            <button id="btnCancelEditCat" onclick="toggleCatEditMode(false)" style="display:none;height:34px;padding:0 14px;border:1px solid var(--border);background:#fff;color:var(--text-label);border-radius:6px;font-size:13.5px;font-weight:500;cursor:pointer;">
+              Hủy
+            </button>
+            <button id="btnSaveEditCat" onclick="saveCategoryEdits()" class="btn-primary-main" style="display:none;background:#0ca678;">
+              <i class="fa-solid fa-check"></i> Lưu thay đổi
+            </button>
+          </div>
+        </div>
+
+        <!-- KHỐI 1: THÔNG TIN CHI TIẾT DANH MỤC & SỐ LIỆU TỔNG HỢP -->
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+            <strong style="font-size:15px;color:var(--text-main);"><i class="fa-solid fa-folder-open" style="color:var(--primary);margin-right:8px;"></i>Thông tin danh mục</strong>
+            <div style="display:flex;gap:16px;font-size:13px;" id="catDetailSummaryMetrics"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:14px;margin-bottom:14px;">
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Mã danh mục</label>
+              <input type="text" id="detCatCode" readonly style="width:100%;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;font-weight:700;color:var(--primary);">
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Tên danh mục (*)</label>
+              <input type="text" id="detCatName" readonly style="width:100%;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;">
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Đơn vị tính mặc định</label>
+              <input type="text" id="detCatUnit" readonly style="width:100%;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:14px;margin-bottom:14px;">
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Khu vực kệ lưu trữ gợi ý</label>
+              <select id="detCatZone" disabled style="width:100%;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;">
+                <option value="A">Khu A — Kệ Áo</option>
+                <option value="B">Khu B — Kệ Quần</option>
+                <option value="C">Khu C — Kệ Váy/Đầm</option>
+                <option value="D">Khu D — Kệ Phụ kiện</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Ngày tạo</label>
+              <input type="text" id="detCatCreated" readonly style="width:100%;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;">
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Người tạo</label>
+              <input type="text" id="detCatCreator" readonly style="width:100%;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Danh sách Size gợi ý</label>
+              <div id="detCatSizesEditRow" style="display:none;gap:6px;margin-bottom:8px;">
+                <input type="text" id="inpDetAddSize" placeholder="Thêm size..." style="flex:1;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+                <button type="button" onclick="addDetSize()" style="height:32px;padding:0 10px;border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;font-size:12.5px;">Thêm</button>
+              </div>
+              <div id="detCatSizesBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Danh sách Màu gợi ý</label>
+              <div id="detCatColorsEditRow" style="display:none;gap:6px;margin-bottom:8px;">
+                <input type="text" id="inpDetAddColor" placeholder="Thêm màu..." style="flex:1;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+                <button type="button" onclick="addDetColor()" style="height:32px;padding:0 10px;border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;font-size:12.5px;">Thêm</button>
+              </div>
+              <div id="detCatColorsBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Mô tả danh mục</label>
+            <textarea id="detCatDesc" readonly style="width:100%;height:68px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;resize:vertical;font-family:inherit;font-size:13.5px;"></textarea>
+          </div>
+        </div>
+
+        <!-- KHỐI 2: DANH SÁCH SẢN PHẨM (SKU) THUỘC DANH MỤC -->
+        <div class="card-table-wrapper">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14.5px;color:var(--text-main);">Danh sách sản phẩm thuộc danh mục (<span id="lblDetProdCount">0</span> SKU)</strong>
+            <a href="#" id="btnOpenInProdList" class="btn-primary-main" style="height:32px;font-size:12.5px;padding:0 12px;text-decoration:none;">
+              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:11px;"></i> Mở trong Danh sách SP
+            </a>
+          </div>
+          <div class="table-responsive-box" style="max-height:420px;">
+            <table class="data-table" style="min-width:780px;">
+              <thead>
+                <tr>
+                  <th>Mã SKU</th>
+                  <th>Tên sản phẩm</th>
+                  <th>Màu / Size</th>
+                  <th>Kệ chính</th>
+                  <th style="text-align:right;">Tồn khả dụng</th>
+                  <th style="text-align:center;">Trạng thái</th>
+                  <th style="text-align:center;">Cảnh báo tồn</th>
+                </tr>
+              </thead>
+              <tbody id="tblDetailCatProductsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL ĐIỀU CHỈNH CỘT DANH MỤC -->
+  <div class="modal-backdrop" id="modalCatColSetting">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Điều chỉnh cột hiển thị trên trang danh mục</h2>
+        <button class="btn-close" onclick="document.getElementById('modalCatColSetting').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Thêm cột hiển thị</strong>
+          <div class="checkbox-list-col" id="catColSelectionList"></div>
+        </div>
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Cột hiển thị (Kéo thả để sắp xếp)</strong>
+          <div id="catColActiveList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="resetCatCols()">Quay về mặc định</button>
+        <button class="btn-modal-cancel" onclick="document.getElementById('modalCatColSetting').style.display='none'">Hủy</button>
+        <button class="btn-modal-submit" onclick="saveCatCols()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    let catPage = 1;
+    let catPageSize = 20;
+
+    const ALL_CAT_COLS = [
+      { key: 'code', label: 'Mã danh mục', default: true },
+      { key: 'name', label: 'Danh mục', default: true },
+      { key: 'qty', label: 'Số lượng SP', default: true },
+      { key: 'createdDate', label: 'Ngày tạo', default: true }
+    ];
+    let activeCatCols = ALL_CAT_COLS.filter(c => c.default).map(c => ({ ...c }));
+    let tempCatCols = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('products', 'category_list');
+      renderCategoriesTable();
+    });
+
+    function getFilteredCategories() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpCatSearch').value || '').trim();
+      return st.categories.filter(c => {
+        if (kw && !CanifaUI.matchKeyword(c.name, kw) && !CanifaUI.matchKeyword(c.code, kw)) return false;
+        return true;
+      });
+    }
+
+    function renderCategoriesTable() {
+      const filtered = getFilteredCategories();
+      const total = filtered.length;
+      const pages = Math.ceil(total / catPageSize) || 1;
+      if (catPage > pages) catPage = pages;
+      const start = (catPage - 1) * catPageSize;
+      const items = filtered.slice(start, start + catPageSize);
+
+      document.getElementById('txtCatPagination').innerText = total > 0
+        ? `Từ ${start + 1} đến ${Math.min(start + catPageSize, total)} trên tổng ${total}`
+        : 'Từ 0 đến 0 trên tổng 0';
+
+      document.getElementById('catTableHeaderRow').innerHTML = `
+        <th style="width: 36px; text-align: center;" class="no-resize">
+          <i class="fa-solid fa-gear" style="color: var(--text-placeholder); cursor: pointer;" onclick="openCatColModal()"></i>
+        </th>
+        ${activeCatCols.map(c => `<th data-col="${c.key}">${c.label}</th>`).join('')}
+      `;
+
+      const tbody = document.getElementById('catTableBody');
+      tbody.innerHTML = items.map(c => {
+        let tds = `<td onclick="event.stopPropagation()"></td>`;
+        activeCatCols.forEach(col => {
+          if (col.key === 'name') {
+            tds += `<td><span class="item-name" style="font-weight:600; color: #0088ff;">${c.name}</span></td>`;
+          } else if (col.key === 'code') {
+            tds += `<td><span class="link-doc-ref">${c.code || '—'}</span></td>`;
+          } else if (col.key === 'qty') {
+            const realQty = (CanifaStore.getState().products || []).filter(p => p.categoryCode === c.code || p.category === c.name || (c.code && p.sku && p.sku.startsWith(c.code + '-'))).length;
+            tds += `<td style="font-weight:600;">${realQty}</td>`;
+          } else if (col.key === 'createdDate') {
+            tds += `<td>${c.createdDate || '15/09/2026'}</td>`;
+          }
+        });
+        return `<tr class="clickable-row" onclick="openCategoryDrawer('${c.code || ''}', '${encodeURIComponent(c.name)}')" style="cursor:pointer;">${tds}</tr>`;
+      }).join('');
+
+      CanifaUI.initResizableTable('#tblCategories');
+      CanifaUI.initSortableTable('#tblCategories');
+
+      let pBtns = '';
+      for (let i = 1; i <= pages; i++) {
+        pBtns += `<button onclick="catPage=${i}; renderCategoriesTable()" style="width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;background:${i === catPage ? 'var(--primary)' : 'transparent'};color:${i === catPage ? '#fff' : 'var(--text-main)'};font-weight:500;">${i}</button>`;
+      }
+      document.getElementById('catPaginationButtons').innerHTML = pBtns;
+    }
+
+    function changeCatPage(d) {
+      const pages = Math.ceil(getFilteredCategories().length / catPageSize) || 1;
+      if (catPage + d >= 1 && catPage + d <= pages) { catPage += d; renderCategoriesTable(); }
+    }
+
+    let catDragIdx = null;
+    function openCatColModal() {
+      tempCatCols = activeCatCols.map(c => ({ ...c }));
+      renderCatColModal();
+      document.getElementById('modalCatColSetting').style.display = 'flex';
+    }
+    function renderCatColModal() {
+      document.getElementById('catColSelectionList').innerHTML = ALL_CAT_COLS.map(c => {
+        const chk = tempCatCols.some(x => x.key === c.key);
+        return `<label class="checkbox-label"><input type="checkbox" ${chk ? 'checked' : ''} ${c.disabled ? 'disabled' : ''} onchange="toggleCatTempCol('${c.key}', this.checked)"> <span>${c.label}</span></label>`;
+      }).join('');
+      document.getElementById('catColActiveList').innerHTML = tempCatCols.map((c, idx) => `
+        <div class="col-drag-item" draggable="true" ondragstart="catDragIdx=${idx}" ondragover="event.preventDefault()" ondrop="dropCatCol(${idx})">
+          <span><i class="fa-solid fa-grip-vertical" style="color:#adb5bd;margin-right:8px;"></i>${c.label}</span>
+          ${c.disabled ? '' : `<i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="toggleCatTempCol('${c.key}', false)"></i>`}
+        </div>
+      `).join('');
+    }
+    function toggleCatTempCol(key, checked) {
+      const def = ALL_CAT_COLS.find(c => c.key === key);
+      if (!def || def.disabled) return;
+      if (checked) { if (!tempCatCols.some(c => c.key === key)) tempCatCols.push({ ...def }); }
+      else tempCatCols = tempCatCols.filter(c => c.key !== key);
+      renderCatColModal();
+    }
+    function dropCatCol(targetIdx) {
+      if (catDragIdx === null || catDragIdx === targetIdx) return;
+      const moved = tempCatCols.splice(catDragIdx, 1)[0];
+      tempCatCols.splice(targetIdx, 0, moved);
+      catDragIdx = null;
+      renderCatColModal();
+    }
+    function resetCatCols() { tempCatCols = ALL_CAT_COLS.filter(c => c.default).map(c => ({ ...c })); renderCatColModal(); }
+    function saveCatCols() { activeCatCols = tempCatCols.map(c => ({ ...c })); document.getElementById('modalCatColSetting').style.display = 'none'; renderCategoriesTable(); CanifaUI.showToast('Đã lưu cấu hình cột danh mục!'); }
+
+    let currentSelectedCatCode = '';
+    let isCatEditing = false;
+    let editSizesList = [];
+    let editColorsList = [];
+
+    function getCategoryProducts(st, cat) {
+      return (st.products || []).filter(p => {
+        if (cat.code && p.categoryCode === cat.code) return true;
+        if (p.category === cat.name) return true;
+        if (cat.code && p.sku && p.sku.startsWith(cat.code + '-')) return true;
+        return false;
+      });
+    }
+
+    function openCategoryDrawer(code, encodedName) {
+      openCategoryDetail(code, encodedName);
+    }
+
+    function openCategoryDetail(code, encodedName) {
+      const catName = decodeURIComponent(encodedName || '');
+      const st = CanifaStore.getState();
+      const cat = st.categories.find(c => c.code === code || c.name === catName) || { code, name: catName, qty: 0 };
+      currentSelectedCatCode = cat.code || '';
+      isCatEditing = false;
+
+      const prods = getCategoryProducts(st, cat);
+      const uniqueModels = new Set(prods.map(p => CanifaStore.getProductModelKey(p))).size;
+      const totalAvail = prods.reduce((s, p) => s + Number(p.available ?? p.stock ?? 0), 0);
+      const lowCount = prods.filter(p => p.status !== 'inactive' && Number(p.available ?? p.stock ?? 0) <= 5).length;
+
+      document.getElementById('lblCatDetailTitle').innerText = `Danh mục: ${cat.name}`;
+      document.getElementById('lblCatDetailSub').innerText = `Mã danh mục: ${cat.code || '—'} | Trạng thái: ${cat.status === 'inactive' ? 'Ngừng sử dụng' : 'Sử dụng'}`;
+      document.getElementById('catDetailSummaryMetrics').innerHTML = `
+        <span>Số mẫu: <strong>${uniqueModels}</strong></span>
+        <span>Số SKU: <strong>${prods.length}</strong></span>
+        <span>Tổng tồn khả dụng: <strong style="color:#0ca678;">${totalAvail.toLocaleString()}</strong></span>
+        <span>Sắp hết/Hết (≤ 5): <strong style="color:${lowCount > 0 ? '#e03131' : '#0ca678'};">${lowCount}</strong></span>
+      `;
+
+      document.getElementById('detCatCode').value = cat.code || '';
+      document.getElementById('detCatName').value = cat.name || '';
+      document.getElementById('detCatUnit').value = cat.defaultUnit || cat.unit || 'Cái';
+      document.getElementById('detCatZone').value = cat.zone || 'A';
+      document.getElementById('detCatCreated').value = cat.createdDate || '01/09/2026';
+      document.getElementById('detCatCreator').value = cat.createdBy || 'Trần Minh Đức';
+      document.getElementById('detCatDesc').value = cat.description || '';
+
+      editSizesList = Array.isArray(cat.suggestedSizes) ? [...cat.suggestedSizes] : ['S', 'M', 'L', 'XL'];
+      editColorsList = Array.isArray(cat.suggestedColors) ? [...cat.suggestedColors] : ['DE — Đen', 'TR — Trắng'];
+      renderDetTags();
+
+      const canManage = CanifaStore.canManageProductsAndCategories();
+      document.getElementById('btnEditCat').style.display = canManage ? 'inline-flex' : 'none';
+      const delBtn = document.getElementById('btnDeleteCat');
+      delBtn.style.display = (canManage && prods.length === 0) ? 'inline-flex' : 'none';
+      document.getElementById('btnCancelEditCat').style.display = 'none';
+      document.getElementById('btnSaveEditCat').style.display = 'none';
+      applyCatEditFieldState(false);
+
+      document.getElementById('btnOpenInProdList').href = `products_list.html?catCode=${encodeURIComponent(cat.code || '')}&catName=${encodeURIComponent(cat.name)}`;
+      document.getElementById('lblDetProdCount').innerText = String(prods.length);
+
+      const bodyEl = document.getElementById('tblDetailCatProductsBody');
+      if (prods.length === 0) {
+        bodyEl.innerHTML = '<tr><td colspan="7" style="padding: 28px; text-align: center; color: var(--text-muted);">Chưa có sản phẩm SKU nào thuộc danh mục này</td></tr>';
+      } else {
+        bodyEl.innerHTML = prods.map(p => {
+          const isAct = p.status !== 'inactive';
+          const avail = Number(p.available ?? p.stock ?? 0);
+          return `
+            <tr class="clickable-row" style="cursor: pointer;" onclick="window.location.href='product_detail.html?id=${p.id}&sku=${encodeURIComponent(p.sku)}'">
+              <td><strong style="color:var(--primary);">${p.sku}</strong></td>
+              <td style="font-weight:500;">${p.name}</td>
+              <td>${p.variant || `${p.color_code || ''} / ${p.size || ''}`}</td>
+              <td>${p.primary_shelf_id || p.location || 'A01'}</td>
+              <td style="text-align:right;font-weight:600;color:${avail === 0 ? 'var(--danger)' : (avail <= 5 ? '#d9480f' : 'var(--text-main)')};">${avail.toLocaleString()} ${p.unit || 'Cái'}</td>
+              <td style="text-align:center;">
+                <span style="font-size:11.5px;padding:2px 8px;border-radius:10px;background:${isAct ? '#e6fcf5' : '#f1f3f5'};color:${isAct ? '#0ca678' : '#868e96'};font-weight:600;">
+                  ${isAct ? 'Sử dụng' : 'Không sử dụng'}
+                </span>
+              </td>
+              <td style="text-align:center;">
+                ${avail <= 5 && isAct
+                  ? `<span style="font-size:11.5px;padding:2px 8px;border-radius:10px;background:${avail === 0 ? '#fff5f5' : '#fff9db'};color:${avail === 0 ? '#e03131' : '#d9480f'};font-weight:600;">${avail === 0 ? 'Hết hàng' : 'Sắp hết'}</span>`
+                  : '<span style="color:var(--text-placeholder);">—</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('viewCategoryList').style.display = 'none';
+      document.getElementById('viewCategoryDetail').style.display = 'block';
+    }
+
+    function backToCategoryList() {
+      document.getElementById('viewCategoryDetail').style.display = 'none';
+      document.getElementById('viewCategoryList').style.display = 'block';
+      renderCategoriesTable();
+    }
+
+    function applyCatEditFieldState(editing) {
+      isCatEditing = editing;
+      ['detCatName', 'detCatDesc'].forEach(id => {
+        const el = document.getElementById(id);
+        el.readOnly = !editing;
+        el.style.background = editing ? '#fff' : '#f8fafc';
+      });
+      const zEl = document.getElementById('detCatZone');
+      zEl.disabled = !editing;
+      zEl.style.background = editing ? '#fff' : '#f8fafc';
+      document.getElementById('detCatSizesEditRow').style.display = editing ? 'flex' : 'none';
+      document.getElementById('detCatColorsEditRow').style.display = editing ? 'flex' : 'none';
+    }
+
+    function toggleCatEditMode(editing) {
+      if (!editing) {
+        const st = CanifaStore.getState();
+        const cat = st.categories.find(c => c.code === currentSelectedCatCode);
+        if (cat) openCategoryDetail(cat.code, encodeURIComponent(cat.name));
+        return;
+      }
+      applyCatEditFieldState(true);
+      document.getElementById('btnEditCat').style.display = 'none';
+      document.getElementById('btnDeleteCat').style.display = 'none';
+      document.getElementById('btnCancelEditCat').style.display = 'inline-flex';
+      document.getElementById('btnSaveEditCat').style.display = 'inline-flex';
+      renderDetTags();
+    }
+
+    function renderDetTags() {
+      document.getElementById('detCatSizesBox').innerHTML = editSizesList.map((s, idx) => `
+        <span style="display:inline-flex;align-items:center;gap:6px;background:#eef6ff;color:#0070f3;padding:4px 10px;border-radius:6px;font-size:12.5px;font-weight:500;">
+          ${s} ${isCatEditing ? `<i class="fa-solid fa-xmark" style="cursor:pointer;font-size:11px;" onclick="editSizesList.splice(${idx},1);renderDetTags()"></i>` : ''}
+        </span>
+      `).join('');
+      document.getElementById('detCatColorsBox').innerHTML = editColorsList.map((c, idx) => `
+        <span style="display:inline-flex;align-items:center;gap:6px;background:#eef6ff;color:#0070f3;padding:4px 10px;border-radius:6px;font-size:12.5px;font-weight:500;">
+          ${c} ${isCatEditing ? `<i class="fa-solid fa-xmark" style="cursor:pointer;font-size:11px;" onclick="editColorsList.splice(${idx},1);renderDetTags()"></i>` : ''}
+        </span>
+      `).join('');
+    }
+
+    function addDetSize() {
+      const inp = document.getElementById('inpDetAddSize');
+      const v = (inp.value || '').trim();
+      if (v && !editSizesList.includes(v)) { editSizesList.push(v); renderDetTags(); }
+      inp.value = '';
+    }
+
+    function addDetColor() {
+      const inp = document.getElementById('inpDetAddColor');
+      const v = (inp.value || '').trim();
+      if (v && !editColorsList.includes(v)) { editColorsList.push(v); renderDetTags(); }
+      inp.value = '';
+    }
+
+    function saveCategoryEdits() {
+      const newName = (document.getElementById('detCatName').value || '').trim();
+      if (!newName) { CanifaUI.showToast('Tên danh mục không được để trống!', true); return; }
+      const st = CanifaStore.getState();
+      const cat = st.categories.find(c => c.code === currentSelectedCatCode);
+      if (!cat) return;
+      cat.name = newName;
+      cat.zone = document.getElementById('detCatZone').value;
+      cat.description = (document.getElementById('detCatDesc').value || '').trim();
+      cat.suggestedSizes = [...editSizesList];
+      cat.suggestedColors = [...editColorsList];
+      CanifaStore.logAction('Sửa danh mục', 'Danh mục', cat.code, `Cập nhật thông tin danh mục ${cat.code} (${cat.name})`);
+      CanifaStore.save();
+      CanifaUI.showToast('Đã cập nhật thông tin danh mục!');
+      openCategoryDetail(cat.code, encodeURIComponent(cat.name));
+    }
+
+    function deleteCurrentCategory() {
+      const st = CanifaStore.getState();
+      const catIdx = st.categories.findIndex(c => c.code === currentSelectedCatCode);
+      if (catIdx === -1) return;
+      const cat = st.categories[catIdx];
+      const prods = getCategoryProducts(st, cat);
+      if (prods.length > 0) {
+        CanifaUI.showToast(`Không thể xóa danh mục "${cat.name}" vì đang có ${prods.length} SKU!`, true);
+        return;
+      }
+      st.categories.splice(catIdx, 1);
+      CanifaStore.logAction('Xóa danh mục', 'Danh mục', cat.code, `Xóa danh mục rỗng ${cat.code} (${cat.name})`);
+      CanifaStore.save();
+      CanifaUI.showToast(`Đã xóa danh mục "${cat.name}"!`);
+      backToCategoryList();
+    }
+
+  </script>
+</body>
+</html>

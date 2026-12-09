@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh sách sản phẩm | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); }
+    .header-tools { display: flex; align-items: center; gap: 12px; }
+    .btn-tool-link { background: transparent; border: none; color: var(--text-main); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; text-decoration: none; }
+    .btn-tool-link:hover { background: #e8eaed; }
+    .btn-primary-main { height: 36px; padding: 0 14px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+
+    .card-table-wrapper { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-light); padding: 0 16px; gap: 24px; background: #fff; }
+    .tab-item { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; background: #fff; }
+    .filter-search { flex: 1; min-width: 240px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .dropdown-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-save-filter { height: 34px; padding: 0 12px; border: 1px solid #e5e7eb; background: #f3f4f6; color: var(--text-muted); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+
+    .filter-chip-row { padding: 0 16px 10px; display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f4ff; color: #0066cc; border: 1px solid #b6dcfe; padding: 4px 10px; border-radius: 16px; font-size: 13px; }
+    .filter-chip i { cursor: pointer; font-size: 12px; }
+
+    .filter-dropdown-menu { position: absolute; top: 50px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); padding: 12px; z-index: 80; display: none; flex-direction: column; gap: 10px; min-width: 210px; }
+    .checkbox-list-col { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .btn-dropdown-submit { width: 100%; height: 32px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+
+    /* BẢNG CUỘN NỘI CỤC NGANG & DỌC */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 305px); overflow-x: auto; overflow-y: auto; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .data-table { width: 100%; min-width: 1120px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; }
+    .data-table tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .product-cell { display: flex; align-items: center; gap: 10px; }
+    .product-name { color: var(--primary); font-weight: 500; text-decoration: none; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 640px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 34px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .btn-modal-submit { height: 34px; padding: 0 16px; border: none; background: var(--primary); color: #fff; border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .col-drag-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #f1f3f5; background: #fff; cursor: grab; font-size: 13.5px; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: none; justify-content: flex-end; z-index: 180; }
+    .drawer-content { width: 360px; max-width: 92vw; background: #fff; height: 100vh; display: flex; flex-direction: column; box-shadow: -6px 0 24px rgba(0,0,0,0.14); }
+    .drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 20px; }
+    .drawer-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)" oninput="document.getElementById('inpProdSearch').value=this.value; prodPage=1; renderProductsTable();">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">12</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="page-header">
+        <h1 class="page-title">Danh sách sản phẩm</h1>
+        <div class="header-tools">
+          <a href="product_export.html" class="btn-tool-link"><i class="fa-solid fa-arrow-up-from-bracket"></i><span>Xuất file</span></a>
+          <a href="product_import.html" class="btn-tool-link"><i class="fa-solid fa-arrow-down-to-bracket"></i><span>Nhập file</span></a>
+          <a href="create_product.html" class="btn-primary-main"><i class="fa-solid fa-circle-plus"></i><span>Thêm sản phẩm</span></a>
+        </div>
+      </div>
+
+      <div class="card-table-wrapper" style="height: calc(100vh - 185px); display: flex; flex-direction: column; overflow: hidden;">
+        <div class="filter-bar filter-bar-nowrap">
+          <div class="filter-search">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+            <input type="text" id="inpProdSearch" placeholder="Tìm kiếm theo mã SKU, tên sản phẩm, barcode..." oninput="prodPage=1; renderProductsTable()">
+          </div>
+
+          <button class="dropdown-btn" onclick="toggleProdDropdown('menuProdStatus', event)">
+            <span>Trạng thái</span>
+            <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+          </button>
+
+          <button class="dropdown-btn" onclick="toggleProdDropdown('menuProdCategory', event)">
+            <span>Danh mục</span>
+            <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+          </button>
+
+          <button class="dropdown-btn" onclick="document.getElementById('drawerProdFilters').style.display='flex'">
+            <i class="fa-solid fa-filter" style="color: var(--text-muted);"></i>
+            <span>Bộ lọc khác</span>
+          </button>
+
+          <button class="btn-save-filter" onclick="CanifaUI.showToast('Đã lưu bộ lọc sản phẩm!')">Lưu bộ lọc</button>
+
+          <!-- Dropdown Trạng thái -->
+          <div class="filter-dropdown-menu" id="menuProdStatus" style="left: 360px; width: 200px;" onclick="event.stopPropagation()">
+            <div class="dropdown-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" class="dropdown-search-input" placeholder="Tìm kiếm trạng thái..." oninput="CanifaUI.filterCheckboxList(this, '#menuProdStatus .checkbox-list-col')">
+            </div>
+            <div class="checkbox-list-col">
+              <label class="checkbox-label"><input type="checkbox" name="f_prod_st" value="active" checked> <span>Sử dụng</span></label>
+              <label class="checkbox-label"><input type="checkbox" name="f_prod_st" value="inactive" checked> <span>Không sử dụng</span></label>
+            </div>
+            <button class="btn-dropdown-submit" onclick="applyProdQuickFilters()">Lọc</button>
+          </div>
+
+          <!-- Dropdown Danh mục -->
+          <div class="filter-dropdown-menu" id="menuProdCategory" style="left: 470px; width: 250px;" onclick="event.stopPropagation()">
+            <div class="dropdown-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" class="dropdown-search-input" id="inpCatDropdownSearch" placeholder="Tìm kiếm danh mục..." oninput="filterCatDropdownList(this.value)">
+            </div>
+            <div class="checkbox-list-col" id="prodFilterCatList" style="max-height: 185px; overflow-y: auto;"></div>
+            <button class="btn-dropdown-submit" onclick="applyProdQuickFilters()">Lọc</button>
+          </div>
+        </div>
+
+        <div class="filter-chip-row" id="prodFilterChipRow"></div>
+
+        <!-- BẢNG DỮ LIỆU CUỘN NỘI CỤC -->
+        <div class="table-responsive-box">
+          <table class="data-table" id="tblProducts">
+            <thead>
+              <tr id="prodTableHeaderRow"></tr>
+            </thead>
+            <tbody id="prodTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- THANH THAO TÁC NHANH TRẠNG THÁI (BULK ACTION) -->
+        <div id="prodBulkActionBar" style="display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 10px 24px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 9999; align-items: center; gap: 16px;">
+          <span>Đã chọn <strong id="bulkSelectedCount" style="color: #38bdf8;">0</strong> sản phẩm</span>
+          <button class="btn-primary-main" style="padding: 6px 14px; font-size: 13px; height: 32px;" onclick="bulkChangeProdStatus('active')">
+            <i class="fa-solid fa-circle-check"></i> Chuyển sang Sử dụng
+          </button>
+          <button class="btn-modal-cancel" style="padding: 6px 14px; font-size: 13px; height: 32px; color: #f87171; border-color: #ef4444;" onclick="bulkChangeProdStatus('inactive')">
+            <i class="fa-solid fa-power-off"></i> Chuyển sang Không sử dụng
+          </button>
+          <i class="fa-solid fa-xmark" style="cursor: pointer; margin-left: 8px; color: #94a3b8;" onclick="toggleSelectAllProds(false)" title="Bỏ chọn tất cả"></i>
+        </div>
+
+        <!-- PHÂN TRANG -->
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fff;">
+          <span id="txtProdPagination">Từ 1 đến 20 trên tổng 32</span>
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <div>
+              <span>Hiển thị </span>
+              <select onchange="prodPageSize=parseInt(this.value,10); prodPage=1; renderProductsTable()" style="border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px;">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="50">50</option>
+              </select>
+              <span> Kết quả</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeProdPage(-1)"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i></button>
+              <div id="prodPaginationButtons" style="display: flex; gap: 4px;"></div>
+              <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeProdPage(1)"><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL ĐIỀU CHỈNH CỘT SẢN PHẨM -->
+  <div class="modal-backdrop" id="modalProdColSetting">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Điều chỉnh cột hiển thị trên trang sản phẩm</h2>
+        <button class="btn-close" onclick="document.getElementById('modalProdColSetting').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Thêm cột hiển thị</strong>
+          <div class="checkbox-list-col" id="prodColSelectionList"></div>
+        </div>
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Cột hiển thị (Kéo thả để sắp xếp)</strong>
+          <div id="prodColActiveList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="resetProdCols()">Quay về mặc định</button>
+        <button class="btn-modal-cancel" onclick="document.getElementById('modalProdColSetting').style.display='none'">Hủy</button>
+        <button class="btn-modal-submit" onclick="saveProdCols()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER BỘ LỌC KHÁC SẢN PHẨM -->
+  <div class="drawer-backdrop" id="drawerProdFilters" onclick="document.getElementById('drawerProdFilters').style.display='none'">
+    <div class="drawer-content" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <strong style="font-size: 16px;">Bộ lọc khác</strong>
+        <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 18px;" onclick="document.getElementById('drawerProdFilters').style.display='none'"></i>
+      </div>
+      <div class="drawer-body">
+        <strong style="font-size: 13.5px; display: block; margin-bottom: 8px;">Nhãn hiệu</strong>
+        <div class="checkbox-list-col">
+          <label class="checkbox-label"><input type="checkbox" class="prod-drw-brand" value="Canifa"> <span>Canifa</span></label>
+          <label class="checkbox-label"><input type="checkbox" class="prod-drw-brand" value="Phong Phú"> <span>Phong Phú</span></label>
+          <label class="checkbox-label"><input type="checkbox" class="prod-drw-brand" value="Lenzing"> <span>Lenzing</span></label>
+          <label class="checkbox-label"><input type="checkbox" class="prod-drw-brand" value="Coats"> <span>Coats</span></label>
+          <label class="checkbox-label"><input type="checkbox" class="prod-drw-brand" value="YKK"> <span>YKK</span></label>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn-modal-cancel" style="border-color: var(--danger); color: var(--danger);" onclick="resetAllProdFilters()">Xoá hết bộ lọc</button>
+        <button class="btn-modal-submit" onclick="applyProdDrawerFilters()">Lọc</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    let prodTab = 'all';
+    let prodPage = 1;
+    let prodPageSize = 20;
+    let prodFilters = { statuses: ['active', 'inactive'], categories: [], groups: [], tags: [], brands: [] };
+
+    const ALL_PROD_COLS = [
+      { key: 'sku', label: 'Mã SKU', default: true },
+      { key: 'name', label: 'Sản phẩm', default: true },
+      { key: 'image', label: 'Hình ảnh', default: true },
+      { key: 'status', label: 'Trạng thái', default: true },
+      { key: 'stock', label: 'Tồn khả dụng', default: true },
+      { key: 'primaryLocation', label: 'Kệ chính', default: true },
+      { key: 'category', label: 'Danh mục', default: true },
+      { key: 'brand', label: 'Nhãn hiệu', default: true },
+      { key: 'costPrice', label: 'Giá vốn', default: false },
+      { key: 'createdDate', label: 'Ngày khởi tạo', default: true }
+    ];
+    let activeProdCols = ALL_PROD_COLS.filter(c => c.default).map(c => ({ ...c }));
+    let tempProdCols = [];
+
+    window.addEventListener('canifa:images-synced', () => {
+      if (typeof renderProductsTable === 'function') renderProductsTable();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('products', 'products_list');
+      const st = CanifaStore.getState();
+      renderCatDropdownItems(st.categories);
+
+      // Đọc URL param catCode / catName
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('catName') || urlParams.get('catCode') || urlParams.get('cat');
+      if (catParam) {
+        const found = st.categories.find(c => c.code === catParam || c.name.toLowerCase() === catParam.toLowerCase() || (c.code && c.code.toLowerCase() === catParam.toLowerCase()));
+        const targetName = found ? found.name : catParam;
+        prodFilters.categories = [targetName];
+      }
+
+      renderProductsTable();
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.filter-dropdown-menu') && !e.target.closest('.dropdown-btn')) {
+          ['menuProdStatus', 'menuProdCategory', 'menuProdGroup', 'menuProdTag'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+          });
+        }
+      });
+    });
+
+    function renderCatDropdownItems(categories) {
+      const list = document.getElementById('prodFilterCatList');
+      if (!list) return;
+      const checkedVals = prodFilters.categories || [];
+      list.innerHTML = categories.map(c => `
+        <label class="checkbox-label"><input type="checkbox" name="f_prod_cat" value="${c.name}" ${checkedVals.includes(c.name) ? 'checked' : ''}> <span>${c.name}</span></label>
+      `).join('');
+    }
+
+    function filterCatDropdownList(kw) {
+      const st = CanifaStore.getState();
+      const filtered = st.categories.filter(c => !kw || CanifaUI.matchKeyword(c.name, kw) || CanifaUI.matchKeyword(c.code, kw));
+      renderCatDropdownItems(filtered);
+    }
+
+    function toggleProdDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'flex';
+      ['menuProdStatus', 'menuProdCategory', 'menuProdGroup', 'menuProdTag'].forEach(k => {
+        const d = document.getElementById(k);
+        if (d) d.style.display = 'none';
+      });
+      if (show) el.style.display = 'flex';
+    }
+
+    function setProdTab(tab) {
+      prodTab = tab;
+      if (tab === 'active') prodFilters.statuses = ['active'];
+      else if (tab === 'inactive') prodFilters.statuses = ['inactive'];
+      else prodFilters.statuses = ['active', 'inactive'];
+      prodPage = 1;
+      renderProductsTable();
+    }
+
+    function applyProdQuickFilters() {
+      const selSt = Array.from(document.querySelectorAll('input[name="f_prod_st"]:checked')).map(c => c.value);
+      prodFilters.statuses = selSt.length > 0 ? selSt : ['active', 'inactive'];
+      prodFilters.categories = Array.from(document.querySelectorAll('input[name="f_prod_cat"]:checked')).map(c => c.value);
+      prodFilters.groups = Array.from(document.querySelectorAll('input[name="f_prod_grp"]:checked')).map(c => c.value);
+      prodFilters.tags = Array.from(document.querySelectorAll('input[name="f_prod_tag"]:checked')).map(c => c.value);
+      ['menuProdStatus', 'menuProdCategory', 'menuProdGroup', 'menuProdTag'].forEach(k => {
+        const d = document.getElementById(k);
+        if (d) d.style.display = 'none';
+      });
+      prodPage = 1;
+      renderProductsTable();
+    }
+
+    function applyProdDrawerFilters() {
+      prodFilters.brands = Array.from(document.querySelectorAll('.prod-drw-brand:checked')).map(c => c.value);
+      document.getElementById('drawerProdFilters').style.display = 'none';
+      prodPage = 1;
+      renderProductsTable();
+    }
+
+    function resetAllProdFilters() {
+      document.getElementById('inpProdSearch').value = '';
+      prodFilters = { statuses: ['active', 'inactive'], categories: [], groups: [], tags: [], brands: [] };
+      document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+      document.querySelectorAll('input[name="f_prod_st"]').forEach(c => c.checked = true);
+      document.getElementById('drawerProdFilters').style.display = 'none';
+      prodTab = 'all';
+      renderProductsTable();
+    }
+
+    function getFilteredProducts() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpProdSearch').value || '').trim();
+      return st.products.filter(p => {
+        const pStatus = p.status || 'active';
+        if (prodFilters.statuses && prodFilters.statuses.length > 0 && !prodFilters.statuses.includes(pStatus)) return false;
+        if (prodFilters.categories.length > 0 && !prodFilters.categories.includes(p.category)) return false;
+        if (prodFilters.groups.length > 0 && !prodFilters.groups.includes(p.groupType)) return false;
+        if (prodFilters.brands.length > 0 && !prodFilters.brands.includes(p.brand)) return false;
+        if (prodFilters.tags.length > 0 && !(p.tags || []).some(t => prodFilters.tags.includes(t))) return false;
+        if (kw && !CanifaUI.matchKeyword(p.name, kw) && !CanifaUI.matchKeyword(p.sku, kw) && !CanifaUI.matchKeyword(p.barcode, kw)) return false;
+        return true;
+      });
+    }
+
+    function renderProductsTable() {
+      const chipRow = document.getElementById('prodFilterChipRow');
+      const chips = [];
+      if (prodFilters.statuses && prodFilters.statuses.length === 1) {
+        const stName = prodFilters.statuses[0] === 'active' ? 'Sử dụng' : 'Không sử dụng';
+        chips.push({ text: `Trạng thái: ${stName}`, clear: () => { prodFilters.statuses = ['active', 'inactive']; renderProductsTable(); } });
+      }
+      if (prodFilters.groups.length > 0) chips.push({ text: `Loại: ${prodFilters.groups.join(', ')}`, clear: () => { prodFilters.groups = []; renderProductsTable(); } });
+      if (prodFilters.categories.length > 0) chips.push({ text: `Danh mục (${prodFilters.categories.length})`, clear: () => { prodFilters.categories = []; renderProductsTable(); } });
+      if (prodFilters.brands.length > 0) chips.push({ text: `Nhãn hiệu: ${prodFilters.brands.join(', ')}`, clear: () => { prodFilters.brands = []; renderProductsTable(); } });
+      if (chips.length > 0) {
+        chipRow.style.display = 'flex';
+        chipRow.innerHTML = chips.map((c, i) => `<div class="filter-chip"><span>${c.text}</span><i class="fa-solid fa-xmark" onclick="window.__prodChipClear[${i}]()"></i></div>`).join('');
+        window.__prodChipClear = chips.map(c => c.clear);
+      } else {
+        chipRow.style.display = 'none';
+      }
+
+      const filtered = getFilteredProducts();
+      const total = filtered.length;
+      const pages = Math.ceil(total / prodPageSize) || 1;
+      if (prodPage > pages) prodPage = pages;
+      const start = (prodPage - 1) * prodPageSize;
+      const items = filtered.slice(start, start + prodPageSize);
+
+      document.getElementById('txtProdPagination').innerText = total > 0
+        ? `Từ ${start + 1} đến ${Math.min(start + prodPageSize, total)} trên tổng ${total}`
+        : 'Từ 0 đến 0 trên tổng 0';
+
+      document.getElementById('prodTableHeaderRow').innerHTML = `
+        <th style="width: 36px; text-align: center;" class="no-resize">
+          <i class="fa-solid fa-gear" style="color: var(--text-placeholder); cursor: pointer;" onclick="openProdColModal()"></i>
+        </th>
+        <th style="width: 36px; text-align: center;" class="no-resize"><input type="checkbox" id="chkSelectAllProds" onchange="toggleSelectAllProds(this.checked)" onclick="event.stopPropagation()"></th>
+        ${activeProdCols.map(c => `<th data-col="${c.key}">${c.label}</th>`).join('')}
+      `;
+
+      const tbody = document.getElementById('prodTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${activeProdCols.length + 2}" style="padding: 40px; text-align: center; color: var(--text-placeholder);">Không tìm thấy sản phẩm phù hợp</td></tr>`;
+      } else {
+        tbody.innerHTML = items.map(p => {
+          let tds = `<td onclick="event.stopPropagation()"></td><td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" class="chk-prod-row" data-sku="${p.sku}" onchange="onProdCheckboxChange()"></td>`;
+          activeProdCols.forEach(c => {
+            if (c.key === 'sku') tds += `<td><a href="product_detail.html?id=${p.id}&sku=${encodeURIComponent(p.sku)}" class="link-doc-ref" onclick="event.stopPropagation()"><strong>${p.sku}</strong></a></td>`;
+            else if (c.key === 'name') {
+              tds += `<td><div class="product-cell"><div><span class="product-name" style="font-weight:600; color: #0088ff;">${p.name}</span><div style="font-size:12px;color:var(--text-muted);">${p.variant || ''}</div></div></div></td>`;
+            } else if (c.key === 'image') {
+              tds += `<td style="text-align:center;" onclick="event.stopPropagation()">${CanifaUI.renderProductThumb(p, 38, true)}</td>`;
+            } else if (c.key === 'status') {
+              const isAct = p.status !== 'inactive';
+              tds += `<td><span class="badge-pill" style="background:${isAct ? '#e6fcf5' : '#f1f3f5'};color:${isAct ? '#0ca678' : '#868e96'};padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600;">${isAct ? 'Sử dụng' : 'Không sử dụng'}</span></td>`;
+            }
+            else if (c.key === 'stock') tds += `<td style="font-weight:600;color:${(p.available || p.stock) === 0 ? 'var(--danger)' : 'var(--text-main)'};">${(p.available || p.stock || 0).toLocaleString()} ${p.unit || 'Cái'}</td>`;
+            else if (c.key === 'primaryLocation') tds += `<td>${p.location || p.primaryLocation || 'A01'}</td>`;
+            else if (c.key === 'category') tds += `<td>${p.category || '—'}</td>`;
+            else if (c.key === 'brand') tds += `<td>${p.brand || 'Canifa'}</td>`;
+            else if (c.key === 'costPrice') tds += `<td>${Number(p.costPrice || 0).toLocaleString()}₫</td>`;
+            else if (c.key === 'createdDate') tds += `<td>${p.createdDate || '15/10/2026'}</td>`;
+          });
+          return `<tr class="clickable-row" onclick="window.location.href='product_detail.html?id=${p.id}&sku=${encodeURIComponent(p.sku)}'" style="cursor:pointer;">${tds}</tr>`;
+        }).join('');
+
+        CanifaUI.initResizableTable('#tblProducts');
+        CanifaUI.initSortableTable('#tblProducts');
+      }
+
+      onProdCheckboxChange();
+
+      let pBtns = '';
+      for (let i = 1; i <= pages; i++) {
+        pBtns += `<button onclick="prodPage=${i}; renderProductsTable()" style="width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;background:${i === prodPage ? 'var(--primary)' : 'transparent'};color:${i === prodPage ? '#fff' : 'var(--text-main)'};font-weight:500;">${i}</button>`;
+      }
+      document.getElementById('prodPaginationButtons').innerHTML = pBtns;
+    }
+
+    function toggleSelectAllProds(checked) {
+      document.querySelectorAll('.chk-prod-row').forEach(c => c.checked = checked);
+      const chkAll = document.getElementById('chkSelectAllProds');
+      if (chkAll) chkAll.checked = checked;
+      onProdCheckboxChange();
+    }
+
+    function onProdCheckboxChange() {
+      const checkedBoxes = Array.from(document.querySelectorAll('.chk-prod-row:checked'));
+      const bar = document.getElementById('prodBulkActionBar');
+      if (bar) {
+        if (checkedBoxes.length > 0) {
+          bar.style.display = 'flex';
+          const cnt = document.getElementById('bulkSelectedCount');
+          if (cnt) cnt.innerText = checkedBoxes.length;
+        } else {
+          bar.style.display = 'none';
+        }
+      }
+    }
+
+    function bulkChangeProdStatus(targetStatus) {
+      const checkedBoxes = Array.from(document.querySelectorAll('.chk-prod-row:checked'));
+      if (checkedBoxes.length === 0) return;
+      const skus = checkedBoxes.map(c => c.dataset.sku);
+      const st = CanifaStore.getState();
+      let changed = 0;
+      let blocked = 0;
+      skus.forEach(sku => {
+        const prod = st.products.find(p => p.sku === sku);
+        if (prod) {
+          if (targetStatus === 'inactive') {
+            const stock = Number(prod.stock || prod.available || 0);
+            if (stock > 0) {
+              blocked++;
+              return;
+            }
+          }
+          prod.status = targetStatus;
+          changed++;
+        }
+      });
+      CanifaStore.save();
+      if (blocked > 0) {
+        CanifaUI.showToast(`Đã chuyển ${changed} SKU sang ${targetStatus === 'active' ? 'Sử dụng' : 'Không sử dụng'}. Bỏ qua ${blocked} SKU còn tồn kho > 0!`, true);
+      } else {
+        CanifaUI.showToast(`Đã chuyển ${changed} sản phẩm sang ${targetStatus === 'active' ? 'Sử dụng' : 'Không sử dụng'}!`);
+      }
+      renderProductsTable();
+    }
+
+    function changeProdPage(d) {
+      const pages = Math.ceil(getFilteredProducts().length / prodPageSize) || 1;
+      if (prodPage + d >= 1 && prodPage + d <= pages) { prodPage += d; renderProductsTable(); }
+    }
+
+    let prodDragIdx = null;
+    function openProdColModal() {
+      tempProdCols = activeProdCols.map(c => ({ ...c }));
+      renderProdColModal();
+      document.getElementById('modalProdColSetting').style.display = 'flex';
+    }
+    function renderProdColModal() {
+      document.getElementById('prodColSelectionList').innerHTML = ALL_PROD_COLS.map(c => {
+        const chk = tempProdCols.some(x => x.key === c.key);
+        return `<label class="checkbox-label"><input type="checkbox" ${chk ? 'checked' : ''} ${c.disabled ? 'disabled' : ''} onchange="toggleProdTempCol('${c.key}', this.checked)"> <span>${c.label}</span></label>`;
+      }).join('');
+      document.getElementById('prodColActiveList').innerHTML = tempProdCols.map((c, idx) => `
+        <div class="col-drag-item" draggable="true" ondragstart="prodDragIdx=${idx}" ondragover="event.preventDefault()" ondrop="dropProdCol(${idx})">
+          <span><i class="fa-solid fa-grip-vertical" style="color:#adb5bd;margin-right:8px;"></i>${c.label}</span>
+          ${c.disabled ? '' : `<i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="toggleProdTempCol('${c.key}', false)"></i>`}
+        </div>
+      `).join('');
+    }
+    function toggleProdTempCol(key, checked) {
+      const def = ALL_PROD_COLS.find(c => c.key === key);
+      if (!def || def.disabled) return;
+      if (checked) { if (!tempProdCols.some(c => c.key === key)) tempProdCols.push({ ...def }); }
+      else tempProdCols = tempProdCols.filter(c => c.key !== key);
+      renderProdColModal();
+    }
+    function dropProdCol(targetIdx) {
+      if (prodDragIdx === null || prodDragIdx === targetIdx) return;
+      const moved = tempProdCols.splice(prodDragIdx, 1)[0];
+      tempProdCols.splice(targetIdx, 0, moved);
+      prodDragIdx = null;
+      renderProdColModal();
+    }
+    function resetProdCols() { tempProdCols = ALL_PROD_COLS.filter(c => c.default).map(c => ({ ...c })); renderProdColModal(); }
+    function saveProdCols() { activeProdCols = tempProdCols.map(c => ({ ...c })); document.getElementById('modalProdColSetting').style.display = 'none'; renderProductsTable(); CanifaUI.showToast('Đã lưu cấu hình cột sản phẩm!'); }
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Options -Indexes
+RewriteEngine On
+
+# Allow direct API calls
+RewriteRule ^api/ - [L]
+
+# Protect internal configuration, database files, and bootstrap
+RewriteRule ^config/ - [F,L]
+RewriteRule ^database/ - [F,L]
+RewriteRule ^(?:bootstrap\.php|README.*\.md)$ - [F,L,NC]
+
+# Route root to api/health.php
+RewriteRule ^$ api/health.php [L,QSA]

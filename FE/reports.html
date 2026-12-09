@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo thống kê kho | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+      --purple: #7950f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); }
+    .btn-tool-link { background: transparent; border: none; color: var(--text-main); font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .btn-tool-link:hover { background: #e8eaed; }
+    .btn-primary-main { height: 34px; padding: 0 14px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+
+    /* TABS TRÊN CÙNG MÀN BÁO CÁO (Ảnh 1, 2, 3) */
+    .report-tabs-bar { display: flex; align-items: center; border-bottom: 1px solid var(--border); gap: 28px; margin-bottom: 14px; }
+    .rep-tab-item { padding: 10px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px; }
+    .rep-tab-item:hover { color: var(--primary); }
+    .rep-tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    /* THANH CHỌN KỲ THỜI GIAN & SO SÁNH KỲ TRƯỚC (Ảnh 1, 2, 3) */
+    .period-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; position: relative; }
+    .period-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .period-btn:hover, .period-btn.active { border-color: var(--primary); }
+    .period-popover { position: absolute; top: 40px; left: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.14); padding: 14px; z-index: 100; display: none; width: 320px; }
+    .preset-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .btn-preset-item { height: 32px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13px; color: var(--text-main); cursor: pointer; }
+    .btn-preset-item:hover, .btn-preset-item.active { border-color: var(--primary); color: var(--primary); background: #eef7ff; font-weight: 500; }
+    .compare-popover { position: absolute; top: 40px; left: 245px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.14); padding: 6px; z-index: 100; display: none; width: 180px; }
+    .compare-option { padding: 8px 12px; border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .compare-option:hover { background: #f2f4f7; }
+    .compare-option.active { background: #e8f4ff; color: var(--primary); font-weight: 500; }
+
+    /* 4 THẺ KPI TỔNG QUAN (Đúng bố cục Ảnh 1) */
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; min-height: 98px; }
+    .kpi-card-top { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; color: var(--text-label); font-weight: 500; }
+    .kpi-title-underline { border-bottom: 1px dashed #9ca3af; padding-bottom: 1px; }
+    .kpi-arrow-btn { color: #8f959e; cursor: pointer; font-size: 15px; transition: color 0.15s; }
+    .kpi-arrow-btn:hover { color: var(--primary); }
+    .kpi-main-val { font-size: 20px; font-weight: 700; color: var(--text-main); margin-top: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .kpi-sub-info { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
+    .trend-up { color: var(--success); font-size: 12px; font-weight: 600; }
+    .trend-down { color: var(--danger); font-size: 12px; font-weight: 600; }
+
+    /* LƯỚI 2 CỘT WIDGET PHÂN TÍCH TRỰC QUAN (Đúng bố cục Ảnh 1) */
+    .charts-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .widget-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-height: 330px; }
+    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .widget-title { font-size: 14px; font-weight: 600; color: var(--text-main); border-bottom: 1px dashed #9ca3af; padding-bottom: 2px; }
+
+    /* KHUNG BẢNG DỮ LIỆU CHI TIẾT (TỒN KHO, XNT, SỔ KHO) */
+    .card-table-wrapper { background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border-bottom: 1px solid var(--border-light); }
+    .filter-search { flex: 1; min-width: 240px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .select-filter { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13.5px; background: #fff; color: var(--text-main); outline: none; cursor: pointer; }
+
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 300px); overflow-x: auto; overflow-y: auto; }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .data-table { width: 100%; min-width: 1120px; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; color: var(--text-main); font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; }
+    .data-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .data-table tfoot td { position: sticky; bottom: 0; background: #f8fafc; font-weight: 700; padding: 11px 12px; border-top: 2px solid var(--border); z-index: 4; }
+
+    .badge-norm { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; }
+    .norm-out { background: #fff5f5; color: #e03131; border: 1px solid #ffc9c9; }
+    .norm-low { background: #fff9db; color: #d9480f; border: 1px solid #ffec99; }
+    .norm-ok { background: #ebfbee; color: #0ca678; border: 1px solid #8ce99a; }
+    .norm-high { background: #f3f0ff; color: #7950f2; border: 1px solid #d0bfff; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm báo cáo, mã SKU, chứng từ (Ctrl + K)" oninput="handleGlobalReportSearch(this.value)">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <!-- TIÊU ĐỀ & NÚT XEM TOÀN MÀN HÌNH (Ảnh 1) -->
+      <div class="page-header">
+        <h1 class="page-title" id="lblMainReportTitle">Tổng quan báo cáo</h1>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button class="btn-tool-link" onclick="exportActiveReportCSV()">
+            <i class="fa-solid fa-file-arrow-down" style="color: var(--primary);"></i>
+            <span>Xuất báo cáo (.csv)</span>
+          </button>
+          <button class="btn-tool-link" onclick="toggleFullScreenReport()">
+            <i class="fa-solid fa-expand" style="font-size: 13px; color: var(--text-muted);"></i>
+            <span>Xem toàn màn hình</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 TAB BÁO CÁO THEO ĐÚNG QUY TRÌNH KHO CANIFA (MỤC IV & IX.6) -->
+      <div class="report-tabs-bar">
+        <div class="rep-tab-item active" id="tabRepOverview" onclick="switchReportTab('overview')">
+          <span>Tổng quan</span>
+        </div>
+        <div class="rep-tab-item" id="tabRepInventory" onclick="switchReportTab('inventory')">
+          <span>Báo cáo tồn kho &amp; Định mức</span>
+        </div>
+        <div class="rep-tab-item" id="tabRepIO" onclick="switchReportTab('io_summary')">
+          <span>Báo cáo Xuất – Nhập – Tồn</span>
+        </div>
+        <div class="rep-tab-item" id="tabRepLedger" onclick="switchReportTab('ledger')">
+          <span>Sổ kho (Lịch sử biến động)</span>
+        </div>
+      </div>
+
+      <!-- THANH CHỌN KHOẢNG NGÀY & SO SÁNH KỲ TRƯỚC (ĐÚNG ẢNH 1, 2, 3) -->
+      <div class="period-toolbar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="button" class="period-btn" id="btnPeriodPicker" onclick="togglePeriodPopover(event)">
+            <span id="lblSelectedPeriod">30 ngày qua (16/09 - 15/10/2026)</span>
+            <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+          </button>
+
+          <button type="button" class="period-btn" id="btnComparePicker" onclick="toggleComparePopover(event)">
+            <span id="lblSelectedCompare">So với: 17/08 - 15/09/2026</span>
+            <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+          </button>
+        </div>
+
+        <!-- Popover chọn kỳ thời gian (Đúng Ảnh 2) -->
+        <div class="period-popover" id="popoverPeriod" onclick="event.stopPropagation()">
+          <div class="preset-grid-2">
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Hôm nay (15/10/2026)', '15/10/2026', '15/10/2026', this)">Hôm nay</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Hôm qua (14/10/2026)', '14/10/2026', '14/10/2026', this)">Hôm qua</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('7 ngày qua (09/10 - 15/10/2026)', '09/10/2026', '15/10/2026', this)">7 ngày qua</button>
+            <button type="button" class="btn-preset-item active" onclick="selectReportPeriod('30 ngày qua (16/09 - 15/10/2026)', '16/09/2026', '15/10/2026', this)">30 ngày qua</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('90 ngày qua (18/07 - 15/10/2026)', '18/07/2026', '15/10/2026', this)">90 ngày qua</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Tuần trước (05/10 - 11/10/2026)', '05/10/2026', '11/10/2026', this)">Tuần trước</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Tuần này (12/10 - 15/10/2026)', '12/10/2026', '15/10/2026', this)">Tuần này</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Tháng trước (01/09 - 30/09/2026)', '01/09/2026', '30/09/2026', this)">Tháng trước</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Tháng này (01/10 - 31/10/2026)', '01/10/2026', '31/10/2026', this)">Tháng này</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Năm trước (2025)', '01/01/2025', '31/12/2025', this)">Năm trước</button>
+            <button type="button" class="btn-preset-item" onclick="selectReportPeriod('Năm nay (2026)', '01/01/2026', '31/12/2026', this)">Năm nay</button>
+          </div>
+          <button type="button" class="btn-preset-item" style="width: 100%; margin-bottom: 8px; border-color: var(--primary); color: var(--primary);">Tùy chọn</button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+            <input type="text" id="inpRepDateFrom" placeholder="dd/MM/yyyy" value="16/09/2026" style="height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; font-size: 12.5px;">
+            <input type="text" id="inpRepDateTo" placeholder="dd/MM/yyyy" value="15/10/2026" style="height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; font-size: 12.5px;">
+          </div>
+          <button type="button" class="btn-primary-main" style="width: 100%; justify-content: center;" onclick="applyReportPeriodFilter()">Lọc</button>
+        </div>
+
+        <!-- Popover chọn chế độ so sánh -->
+        <div class="compare-popover" id="popoverCompare" onclick="event.stopPropagation()">
+          <div class="compare-option" id="optCompareNone" onclick="setCompareMode(false)">Không so sánh</div>
+          <div class="compare-option active" id="optComparePrev" onclick="setCompareMode(true)">So sánh với kỳ trước</div>
+          <div style="border-top: 1px solid #f1f3f5; margin: 4px 0;"></div>
+          <div style="font-size: 11px; font-weight: 600; color: #64748b; padding: 4px 10px;">SO SÁNH THEO QUÝ:</div>
+          <div class="compare-option" onclick="setCompareQuarter('Q1', '01/01/2026 - 31/03/2026')">Quý 1 (01/01 - 31/03)</div>
+          <div class="compare-option" onclick="setCompareQuarter('Q2', '01/04/2026 - 30/06/2026')">Quý 2 (01/04 - 30/06)</div>
+          <div class="compare-option" onclick="setCompareQuarter('Q3', '01/07/2026 - 30/09/2026')">Quý 3 (01/07 - 30/09)</div>
+          <div class="compare-option" onclick="setCompareQuarter('Q4', '01/10/2026 - 31/12/2026')">Quý 4 (01/10 - 31/12)</div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 1: TỔNG QUAN BÁO CÁO KHO (DASHBOARD TRỰC QUAN)          -->
+      <!-- ============================================================ -->
+      <div id="viewReportOverview">
+        <!-- 4 Thẻ KPI Tổng quan (Bố cục Ảnh 1) -->
+        <div class="kpi-grid-4">
+          <div class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title-underline">Giá trị tồn kho hiện tại</span>
+              <i class="fa-regular fa-circle-right kpi-arrow-btn" title="Xem chi tiết Báo cáo tồn kho" onclick="switchReportTab('inventory')"></i>
+            </div>
+            <div class="kpi-main-val">
+              <span id="kpiTotalStockValue">0₫</span>
+            </div>
+            <div class="kpi-sub-info">
+              <span id="kpiTotalStockUnits">0 đơn vị SP (32 SKU)</span>
+              <span class="trend-up" id="kpiTrendStock">+8.4% so với kỳ trước</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title-underline">Giá trị nhập kho trong kỳ</span>
+              <i class="fa-regular fa-circle-right kpi-arrow-btn" title="Xem chi tiết Xuất - Nhập - Tồn" onclick="switchReportTab('io_summary')"></i>
+            </div>
+            <div class="kpi-main-val">
+              <span id="kpiPeriodImportValue" style="color: var(--primary);">0₫</span>
+            </div>
+            <div class="kpi-sub-info">
+              <span id="kpiPeriodImportOrders">0 phiếu đã nhập kho</span>
+              <span class="trend-up" id="kpiTrendImport">+14.2% so với kỳ trước</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title-underline">Giá trị xuất &amp; hoàn trả</span>
+              <i class="fa-regular fa-circle-right kpi-arrow-btn" title="Xem Sổ kho chi tiết" onclick="switchReportTab('ledger')"></i>
+            </div>
+            <div class="kpi-main-val">
+              <span id="kpiPeriodExportValue">0₫</span>
+            </div>
+            <div class="kpi-sub-info">
+              <span id="kpiPeriodExportCount">0 giao dịch xuất/hoàn trả</span>
+              <span class="trend-down" id="kpiTrendExport">-3.1% so với kỳ trước</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title-underline">Cảnh báo định mức tồn kho</span>
+              <i class="fa-regular fa-circle-right kpi-arrow-btn" title="Xem các mã chạm định mức" onclick="openLowStockReportFilter()"></i>
+            </div>
+            <div class="kpi-main-val">
+              <span id="kpiAlertSkuCount" style="color: var(--danger);">0 mã SKU</span>
+            </div>
+            <div class="kpi-sub-info">
+              <span id="kpiAlertBreakdown">Hết hàng / Dưới định mức tối thiểu</span>
+              <a href="purchase_orders.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">+ Đặt mua bổ sung</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hàng Biểu đồ trực quan & Widget cảnh báo (Tối giản theo Q4-A: bỏ Cơ cấu nhóm hàng & Top 6 mã) -->
+        <div class="charts-grid-2">
+          <div class="widget-card">
+            <div class="widget-header">
+              <span class="widget-title">Biến động giá trị Nhập – Xuất kho theo thời gian</span>
+              <i class="fa-regular fa-circle-right kpi-arrow-btn" onclick="switchReportTab('io_summary')"></i>
+            </div>
+            <div style="display:flex;gap:16px;font-size:12px;margin-bottom:10px;">
+              <span><span style="display:inline-block;width:10px;height:10px;background:#0088ff;border-radius:2px;margin-right:4px;"></span>Giá trị Nhập kho</span>
+              <span><span style="display:inline-block;width:10px;height:10px;background:#f59f00;border-radius:2px;margin-right:4px;"></span>Giá trị Xuất / Hoàn trả</span>
+            </div>
+            <div id="chartTimeSeriesContainer" style="flex:1;display:flex;align-items:flex-end;"></div>
+          </div>
+
+          <div class="widget-card">
+            <div class="widget-header">
+              <span class="widget-title">Mặt hàng chạm định mức cảnh báo (Cần đặt mua bổ sung)</span>
+              <i class="fa-regular fa-circle-right kpi-arrow-btn" onclick="openLowStockReportFilter()"></i>
+            </div>
+            <div id="widgetAlertItemsBox" style="overflow-x:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 2: BÁO CÁO TỒN KHO & CẢNH BÁO ĐỊNH MỨC (MỤC IX.6)       -->
+      <!-- ============================================================ -->
+      <div id="viewReportInventory" style="display: none;">
+        <!-- 4 THẺ KPI NHANH CHO BÁO CÁO TỒN KHO -->
+        <div class="kpi-grid-4" style="margin-bottom: 16px;">
+          <div class="kpi-card" style="cursor: pointer;" onclick="filterRepInvQuick('')">
+            <div class="kpi-card-top"><span class="kpi-title-underline">Tổng mặt hàng</span></div>
+            <div class="kpi-main-val"><span id="kpiRepInvTotalCount">32 SKU</span></div>
+            <div class="kpi-sub-info"><span>Tất cả sản phẩm trong kho</span></div>
+          </div>
+          <div class="kpi-card" style="cursor: pointer;" onclick="filterRepInvQuick('ok')">
+            <div class="kpi-card-top"><span class="kpi-title-underline" style="color:#0ca678;">Còn hàng an toàn</span></div>
+            <div class="kpi-main-val"><span id="kpiRepInvInStock" style="color:#0ca678;">28 SKU</span></div>
+            <div class="kpi-sub-info"><span>Tồn khả dụng &gt; 5</span></div>
+          </div>
+          <div class="kpi-card" style="cursor: pointer;" onclick="filterRepInvQuick('low')">
+            <div class="kpi-card-top"><span class="kpi-title-underline" style="color:#d9480f;">Cần bổ sung (&le; 5)</span></div>
+            <div class="kpi-main-val"><span id="kpiRepInvLow" style="color:#d9480f;">3 SKU</span></div>
+            <div class="kpi-sub-info"><span>Chạm mức tối thiểu</span></div>
+          </div>
+          <div class="kpi-card" style="cursor: pointer;" onclick="filterRepInvQuick('out')">
+            <div class="kpi-card-top"><span class="kpi-title-underline" style="color:#e03131;">Hết hàng</span></div>
+            <div class="kpi-main-val"><span id="kpiRepInvOut" style="color:#e03131;">1 SKU</span></div>
+            <div class="kpi-sub-info"><span>Tồn khả dụng = 0</span></div>
+          </div>
+        </div>
+        <div class="card-table-wrapper">
+          <div class="filter-bar">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpRepInvSearch" placeholder="Tìm theo mã SKU, tên sản phẩm, vị trí lưu kho..." oninput="renderInventoryReportTable()">
+            </div>
+            <select id="selRepInvGroup" class="select-filter" onchange="renderInventoryReportTable()">
+              <option value="">Tất cả danh mục sản phẩm</option>
+            </select>
+            <select id="selRepInvModel" class="select-filter" onchange="renderInventoryReportTable()">
+              <option value="">Tất cả mẫu sản phẩm</option>
+            </select>
+            <select id="selRepInvNormStatus" class="select-filter" onchange="renderInventoryReportTable()">
+              <option value="">Tất cả trạng thái tồn</option>
+              <option value="alert">Cần bổ sung (≤ 5)</option>
+              <option value="low">Sắp hết (1–5)</option>
+              <option value="out">Hết hàng (= 0)</option>
+              <option value="ok">An toàn (&gt; 5)</option>
+            </select>
+          </div>
+
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã SKU</th>
+                  <th>Tên sản phẩm / Mẫu</th>
+                  <th>Danh mục</th>
+                  <th>ĐVT</th>
+                  <th>Kệ chính</th>
+                  <th style="text-align: right;">Tồn khả dụng</th>
+                  <th style="text-align: right;">Hàng lỗi (Khu E)</th>
+                  <th style="text-align: right;">Đang về (PO)</th>
+                  <th style="text-align: right;">Đơn giá vốn BQ</th>
+                  <th style="text-align: right;">Giá trị tồn kho</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align: center;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRepInventory"></tbody>
+              <tfoot id="tfootRepInventory"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 3: BÁO CÁO XUẤT – NHẬP – TỒN THEO KỲ (MỤC IX.6)         -->
+      <!-- ============================================================ -->
+      <div id="viewReportIOSummary" style="display: none;">
+        <div class="card-table-wrapper">
+          <div class="filter-bar">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpRepIOSearch" placeholder="Tìm theo mã SKU, tên sản phẩm..." oninput="renderIOReportTable()">
+            </div>
+            <select id="selRepIOGroup" class="select-filter" onchange="renderIOReportTable()">
+              <option value="">Tất cả danh mục sản phẩm</option>
+            </select>
+          </div>
+
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã SKU</th>
+                  <th>Tên vật tư / sản phẩm</th>
+                  <th>Danh mục sản phẩm</th>
+                  <th>ĐVT</th>
+                  <th style="text-align: right; background: #eef7ff;">Tồn đầu kỳ (SL)</th>
+                  <th style="text-align: right; background: #eef7ff;">Giá trị đầu kỳ</th>
+                  <th style="text-align: right; background: #ebfbee;">Nhập trong kỳ (SL)</th>
+                  <th style="text-align: right; background: #ebfbee;">Giá trị nhập</th>
+                  <th style="text-align: right; background: #fff9db;">Xuất trong kỳ (SL)</th>
+                  <th style="text-align: right; background: #fff9db;">Giá trị xuất</th>
+                  <th style="text-align: right; background: #f3f0ff;">Tồn cuối kỳ (SL)</th>
+                  <th style="text-align: right; background: #f3f0ff;">Giá trị cuối kỳ</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRepIO"></tbody>
+              <tfoot id="tfootRepIO"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 4: SỔ KHO - LỊCH SỬ BIẾN ĐỘNG CHI TIẾT (MỤC IX.6)       -->
+      <!-- ============================================================ -->
+      <div id="viewReportLedger" style="display: none;">
+        <div class="card-table-wrapper">
+          <div class="filter-bar">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpRepLedgerSearch" placeholder="Tìm theo mã chứng từ (REI, RTN, XK), mã SKU, tên sản phẩm..." oninput="renderLedgerReportTable()">
+            </div>
+            <select id="selRepLedgerType" class="select-filter" onchange="renderLedgerReportTable()">
+              <option value="">Tất cả nghiệp vụ</option>
+              <option value="PN">Nhập kho thực tế (PN)</option>
+              <option value="PO">Đơn mua hàng (PO)</option>
+              <option value="PX">Xuất kho nội bộ (PX)</option>
+              <option value="PTH">Xuất trả hàng NCC (PTH)</option>
+            </select>
+            <select id="selRepLedgerSku" class="select-filter" onchange="renderLedgerReportTable()">
+              <option value="">Tất cả mã hàng (SKU)</option>
+            </select>
+          </div>
+
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thời gian ghi nhận</th>
+                  <th>Mã chứng từ</th>
+                  <th>Nguồn nghiệp vụ</th>
+                  <th>Mã SKU</th>
+                  <th>Tên vật tư / sản phẩm</th>
+                  <th>ĐVT</th>
+                  <th style="text-align: right;">SL Nhập (+)</th>
+                  <th style="text-align: right;">SL Xuất (-)</th>
+                  <th style="text-align: right;">Tồn sau GD</th>
+                  <th style="text-align: right;">Đơn giá vốn BQ</th>
+                  <th style="text-align: right;">Giá trị biến động</th>
+                  <th>Vị trí lưu kho</th>
+                  <th>Người thực hiện</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRepLedger"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    let activeReportTab = 'overview';
+    let compareEnabled = true;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const initialTab = params.get('tab') || 'overview';
+      CanifaUI.initStandardLayout('reports', initialTab === 'overview' ? 'reports_overview' : 'reports_list');
+
+      // Populate SKU selector in Ledger and Category/Model filters
+      const st = CanifaStore.getState();
+      const catOpts = `<option value="">Tất cả danh mục sản phẩm</option>` + (st.categories || []).map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`).join('');
+      if (document.getElementById('selRepInvGroup')) document.getElementById('selRepInvGroup').innerHTML = catOpts;
+      if (document.getElementById('selRepIOGroup')) document.getElementById('selRepIOGroup').innerHTML = catOpts;
+
+      const modelMap = new Map();
+      (st.products || []).forEach(p => {
+        const mk = CanifaStore.getProductModelKey(p);
+        if (mk && !modelMap.has(mk)) modelMap.set(mk, p.name || mk);
+      });
+      const selMod = document.getElementById('selRepInvModel');
+      if (selMod) {
+        selMod.innerHTML = `<option value="">Tất cả mẫu sản phẩm</option>` + Array.from(modelMap.entries()).map(([k, n]) => `<option value="${k}">${k} — ${n}</option>`).join('');
+      }
+
+      const skuSel = document.getElementById('selRepLedgerSku');
+      skuSel.innerHTML = `<option value="">Tất cả mã hàng (SKU)</option>` + st.products.map(p => `<option value="${p.sku}">${p.sku} - ${p.name}</option>`).join('');
+
+      const filterParam = params.get('filter');
+      const modelParam = params.get('model');
+      if (filterParam && document.getElementById('selRepInvNormStatus')) {
+        document.getElementById('selRepInvNormStatus').value = filterParam === 'low' ? 'alert' : filterParam;
+      }
+      if (modelParam && selMod) {
+        selMod.value = modelParam;
+      }
+
+      switchReportTab(initialTab, false);
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#popoverPeriod') && !e.target.closest('#btnPeriodPicker')) {
+          document.getElementById('popoverPeriod').style.display = 'none';
+        }
+        if (!e.target.closest('#popoverCompare') && !e.target.closest('#btnComparePicker')) {
+          document.getElementById('popoverCompare').style.display = 'none';
+        }
+      });
+    });
+
+    function switchReportTab(tab, showNoti = false) {
+      activeReportTab = tab;
+      ['tabRepOverview', 'tabRepInventory', 'tabRepIO', 'tabRepLedger'].forEach(id => document.getElementById(id).classList.remove('active'));
+      ['viewReportOverview', 'viewReportInventory', 'viewReportIOSummary', 'viewReportLedger'].forEach(id => document.getElementById(id).style.display = 'none');
+
+      const titles = {
+        overview: 'Tổng quan báo cáo',
+        inventory: 'Báo cáo tồn kho & Cảnh báo định mức',
+        io_summary: 'Báo cáo Xuất – Nhập – Tồn theo kỳ',
+        ledger: 'Sổ kho (Lịch sử biến động chi tiết)'
+      };
+      document.getElementById('lblMainReportTitle').innerText = titles[tab] || 'Tổng quan báo cáo';
+
+      if (tab === 'overview') {
+        document.getElementById('tabRepOverview').classList.add('active');
+        document.getElementById('viewReportOverview').style.display = 'block';
+        CanifaUI.initStandardLayout('reports', 'reports_overview');
+      } else if (tab === 'inventory') {
+        document.getElementById('tabRepInventory').classList.add('active');
+        document.getElementById('viewReportInventory').style.display = 'block';
+        CanifaUI.initStandardLayout('reports', 'reports_list');
+      } else if (tab === 'io_summary') {
+        document.getElementById('tabRepIO').classList.add('active');
+        document.getElementById('viewReportIOSummary').style.display = 'block';
+        CanifaUI.initStandardLayout('reports', 'reports_list');
+      } else if (tab === 'ledger') {
+        document.getElementById('tabRepLedger').classList.add('active');
+        document.getElementById('viewReportLedger').style.display = 'block';
+        CanifaUI.initStandardLayout('reports', 'reports_list');
+      }
+
+      renderAllReportViews();
+      if (showNoti) CanifaUI.showToast(`Đã chuyển sang: ${titles[tab]}`);
+    }
+
+    function togglePeriodPopover(e) {
+      e.stopPropagation();
+      const el = document.getElementById('popoverPeriod');
+      document.getElementById('popoverCompare').style.display = 'none';
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function toggleComparePopover(e) {
+      e.stopPropagation();
+      const el = document.getElementById('popoverCompare');
+      document.getElementById('popoverPeriod').style.display = 'none';
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function selectReportPeriod(label, fStr, tStr, btn) {
+      document.querySelectorAll('#popoverPeriod .btn-preset-item').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('lblSelectedPeriod').innerText = label;
+      document.getElementById('inpRepDateFrom').value = fStr;
+      document.getElementById('inpRepDateTo').value = tStr;
+    }
+
+    function applyReportPeriodFilter() {
+      const f = document.getElementById('inpRepDateFrom').value.trim();
+      const t = document.getElementById('inpRepDateTo').value.trim();
+      const parseD = (s) => { const p = s.split('/'); return p.length === 3 ? new Date(p[2], p[1]-1, p[0]) : new Date(s); };
+      if (f && t && parseD(f) > parseD(t)) {
+        CanifaUI.showToast('"Từ ngày" không được lớn hơn "Đến ngày"! Vui lòng chọn lại khoảng thời gian.', true);
+        return;
+      }
+      if (f && t) {
+        document.getElementById('lblSelectedPeriod').innerText = `Kỳ báo cáo (${f} - ${t})`;
+      }
+      document.getElementById('popoverPeriod').style.display = 'none';
+      renderAllReportViews();
+      CanifaUI.showToast('Đã cập nhật dữ liệu báo cáo theo kỳ đã chọn!');
+    }
+
+    function setCompareMode(enabled) {
+      compareEnabled = enabled;
+      document.getElementById('optCompareNone').classList.toggle('active', !enabled);
+      document.getElementById('optComparePrev').classList.toggle('active', enabled);
+      document.getElementById('lblSelectedCompare').innerText = enabled ? 'So với: 17/08 - 15/09/2026' : 'Không so sánh';
+      document.getElementById('popoverCompare').style.display = 'none';
+      renderOverviewDashboard();
+      CanifaUI.showToast(enabled ? 'Đã bật chế độ So sánh với kỳ trước!' : 'Đã tắt chế độ so sánh kỳ trước!');
+    }
+
+    function setCompareQuarter(quarter, dateRangeStr) {
+      compareEnabled = true;
+      const optNone = document.getElementById('optCompareNone');
+      const optPrev = document.getElementById('optComparePrev');
+      if (optNone) optNone.classList.remove('active');
+      if (optPrev) optPrev.classList.remove('active');
+      const lbl = document.getElementById('lblSelectedCompare');
+      if (lbl) lbl.innerText = `So với: ${quarter} (${dateRangeStr})`;
+      const pop = document.getElementById('popoverCompare');
+      if (pop) pop.style.display = 'none';
+      renderOverviewDashboard();
+      CanifaUI.showToast(`Đã thiết lập so sánh với ${quarter} (${dateRangeStr})!`);
+    }
+
+    function toggleFullScreenReport() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        CanifaUI.showToast('Đã bật chế độ xem báo cáo toàn màn hình!');
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function handleGlobalReportSearch(val) {
+      if (activeReportTab === 'overview') {
+        switchReportTab('inventory');
+      }
+      if (activeReportTab === 'inventory') {
+        document.getElementById('inpRepInvSearch').value = val;
+        renderInventoryReportTable();
+      } else if (activeReportTab === 'io_summary') {
+        document.getElementById('inpRepIOSearch').value = val;
+        renderIOReportTable();
+      } else if (activeReportTab === 'ledger') {
+        document.getElementById('inpRepLedgerSearch').value = val;
+        renderLedgerReportTable();
+      }
+    }
+
+    function openLowStockReportFilter() {
+      switchReportTab('inventory');
+      document.getElementById('selRepInvNormStatus').value = 'alert';
+      renderInventoryReportTable();
+      CanifaUI.showToast('Đang lọc danh sách các mã hàng chạm/dưới định mức tồn kho tối thiểu!');
+    }
+
+    function filterRepInvQuick(status) {
+      switchReportTab('inventory');
+      const sel = document.getElementById('selRepInvNormStatus');
+      if (sel) {
+        sel.value = status;
+        renderInventoryReportTable();
+        const lbls = { '': 'Tất cả sản phẩm', 'ok': 'Còn hàng an toàn', 'low': 'Cần bổ sung (≤ 5)', 'out': 'Hết hàng' };
+        CanifaUI.showToast(`Đang lọc: ${lbls[status] || status}`);
+      }
+    }
+
+    function renderAllReportViews() {
+      [renderOverviewDashboard, renderInventoryReportTable, renderIOReportTable, renderLedgerReportTable].forEach(fn => {
+        try { fn(); } catch (err) { console.error('Report render error:', err); }
+      });
+      document.querySelectorAll('table.data-table').forEach(t => CanifaUI.initResizableTable(t));
+    }
+
+    function parseReportDateMs(str, endOfDay = false) {
+      if (!str) return null;
+      const datePart = String(str).trim().split(/\s+/)[0];
+      let d = null;
+      if (datePart.includes('/')) {
+        const [dd, mm, yyyy] = datePart.split('/').map(Number);
+        if (dd && mm && yyyy) d = new Date(yyyy, mm - 1, dd, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+      } else if (datePart.includes('-')) {
+        const [yyyy, mm, dd] = datePart.split('-').map(Number);
+        if (dd && mm && yyyy) d = new Date(yyyy, mm - 1, dd, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+      }
+      return d && !isNaN(d.getTime()) ? d.getTime() : null;
+    }
+
+    function getReportPeriodRange() {
+      const fStr = document.getElementById('inpRepDateFrom')?.value?.trim() || '';
+      const tStr = document.getElementById('inpRepDateTo')?.value?.trim() || '';
+      return {
+        fromMs: parseReportDateMs(fStr, false),
+        toMs: parseReportDateMs(tStr, true)
+      };
+    }
+
+    function isInReportPeriod(dateStr, range) {
+      if (!range.fromMs && !range.toMs) return true;
+      const ms = parseReportDateMs(dateStr, false);
+      if (ms === null) return true;
+      if (range.fromMs && ms < range.fromMs) return false;
+      if (range.toMs && ms > range.toMs) return false;
+      return true;
+    }
+
+    // =========================================================================
+    // 1. RENDER TỔNG QUAN BÁO CÁO KHO (4 THẺ KPI + 4 WIDGET TRỰC QUAN)
+    // =========================================================================
+    function renderOverviewDashboard() {
+      const st = CanifaStore.getState();
+      const products = st.products || [];
+      const activeProds = products.filter(p => p.status !== 'inactive');
+      const receives = (st.receiveOrders || []).filter(o =>
+        (o.stockStatus === 'stocked' || o.status === 'confirmed') &&
+        o.mainStatus !== 'cancelled' && o.status !== 'cancelled'
+      );
+      const range = getReportPeriodRange();
+      const ledger = (st.stockLedger || []).filter(l => isInReportPeriod(l.time, range));
+
+      const totalStockVal = activeProds.reduce((s, p) => s + (Number(p.available ?? p.stock ?? 0) * Number(p.weighted_avg_cost ?? p.costPrice ?? 0)), 0);
+      const totalStockUnits = activeProds.reduce((s, p) => s + Number(p.available ?? p.stock ?? 0), 0);
+
+      const inLedgers = ledger.filter(l => Number(l.changeQty) > 0);
+      const totalImportVal = inLedgers.length > 0
+        ? inLedgers.reduce((s, l) => s + (Number(l.changeQty) * Number(l.unitCost || 0)), 0)
+        : receives.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+      const outLedgers = ledger.filter(l => Number(l.changeQty) < 0);
+      const totalExportVal = outLedgers.reduce((s, l) => s + (Math.abs(Number(l.changeQty)) * Number(l.unitCost || 0)), 0);
+
+      const alertProds = activeProds.filter(p => Number(p.available ?? p.stock ?? 0) <= 5);
+      const outProds = alertProds.filter(p => Number(p.available ?? p.stock ?? 0) === 0);
+
+      document.getElementById('kpiTotalStockValue').innerText = `${totalStockVal.toLocaleString()}₫`;
+      document.getElementById('kpiTotalStockUnits').innerText = `${totalStockUnits.toLocaleString()} đơn vị (${activeProds.length} SKU)`;
+      document.getElementById('kpiPeriodImportValue').innerText = `${totalImportVal.toLocaleString()}₫`;
+      document.getElementById('kpiPeriodImportOrders').innerText = `${receives.length} phiếu đã nhập kho`;
+      document.getElementById('kpiPeriodExportValue').innerText = `${totalExportVal.toLocaleString()}₫`;
+      document.getElementById('kpiPeriodExportCount').innerText = `${outLedgers.length} giao dịch xuất/hoàn trả`;
+      document.getElementById('kpiAlertSkuCount').innerText = `${alertProds.length} mã SKU`;
+      document.getElementById('kpiAlertBreakdown').innerText = `${outProds.length} hết hàng, ${alertProds.length - outProds.length} dưới tối thiểu`;
+
+      ['kpiTrendStock', 'kpiTrendImport', 'kpiTrendExport'].forEach(id => {
+        document.getElementById(id).style.display = compareEnabled ? 'inline' : 'none';
+      });
+
+      // Widget 1: Biểu đồ cột đôi Biến động Nhập - Xuất theo ngày thực tế từ Sổ kho
+      const dateBuckets = new Map();
+      ledger.forEach(l => {
+        const dLabel = String(l.time || '').trim().split(/\s+/)[0] || 'Khác';
+        if (!dateBuckets.has(dLabel)) dateBuckets.set(dLabel, { label: dLabel, imp: 0, exp: 0 });
+        const b = dateBuckets.get(dLabel);
+        const qty = Number(l.changeQty || 0);
+        const val = Math.abs(qty) * Number(l.unitCost || 0);
+        if (qty > 0) b.imp += val;
+        else if (qty < 0) b.exp += val;
+      });
+      const chartPeriods = Array.from(dateBuckets.values()).slice(0, 8).reverse();
+      const maxBarVal = Math.max(...chartPeriods.map(p => Math.max(p.imp, p.exp)), 1);
+
+      document.getElementById('chartTimeSeriesContainer').innerHTML = chartPeriods.length === 0
+        ? `<div style="height:230px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px;">Chưa có giao dịch Nhập/Xuất trong kỳ đã chọn</div>`
+        : `
+        <div style="width:100%;height:230px;display:flex;align-items:flex-end;justify-content:space-around;padding:20px 10px 0;border-bottom:1px solid var(--border);gap:12px;">
+          ${chartPeriods.map(cp => {
+            const hImp = cp.imp > 0 ? Math.max(12, Math.round((cp.imp / maxBarVal) * 175)) : 2;
+            const hExp = cp.exp > 0 ? Math.max(8, Math.round((cp.exp / maxBarVal) * 175)) : 2;
+            return `
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:flex-end;gap:6px;height:180px;">
+                  <div title="Nhập kho: ${cp.imp.toLocaleString()}₫" style="width:22px;height:${hImp}px;background:#0088ff;border-radius:4px 4px 0 0;transition:height 0.3s;"></div>
+                  <div title="Xuất/Hoàn trả: ${cp.exp.toLocaleString()}₫" style="width:22px;height:${hExp}px;background:#f59f00;border-radius:4px 4px 0 0;transition:height 0.3s;"></div>
+                </div>
+                <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${cp.label}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // Widget 2: Cơ cấu giá trị tồn kho theo Danh mục sản phẩm (động từ st.categories)
+      const palette = ['#0088ff', '#0ca678', '#f59f00', '#7950f2', '#e03131'];
+      const grpContainer = document.getElementById('chartGroupStructureContainer');
+      if (grpContainer) {
+        grpContainer.innerHTML = (st.categories || []).map((c, idx) => {
+          const gProds = products.filter(p => p.categoryCode === c.code || p.category === c.name);
+          const gVal = gProds.reduce((s, p) => s + (Number(p.stock || 0) * Number(p.costPrice || 0)), 0);
+          const pct = totalStockVal > 0 ? ((gVal / totalStockVal) * 100).toFixed(1) : 0;
+          const color = palette[idx % palette.length];
+          return `
+            <div style="padding:10px 12px;border:1px solid var(--border-light);border-radius:8px;background:#fafbfc;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;">
+                <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:6px;"></span><strong>${c.name} (${c.code})</strong> (${gProds.length} SKU)</div>
+                <strong style="color:${color};">${gVal.toLocaleString()}₫ (${pct}%)</strong>
+              </div>
+              <div style="height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;">
+                <div style="height:100%;width:${pct}%;background:${color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Widget 3: Danh sách mặt hàng chạm/dưới định mức tồn kho tối thiểu
+      document.getElementById('widgetAlertItemsBox').innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="background:#f4f6f8;text-align:left;border-bottom:1px solid var(--border);">
+              <th style="padding:8px;">Mã SKU</th>
+              <th style="padding:8px;">Tên mặt hàng</th>
+              <th style="padding:8px;text-align:right;">Tồn hiện tại</th>
+              <th style="padding:8px;text-align:right;">Định mức Min</th>
+              <th style="padding:8px;">Cảnh báo</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${alertProds.slice(0, 6).map(p => `
+              <tr style="border-bottom:1px solid var(--border-light);">
+                <td style="padding:8px;font-weight:600;color:var(--primary);">${p.sku}</td>
+                <td style="padding:8px;">${p.name}</td>
+                <td style="padding:8px;text-align:right;font-weight:700;color:${p.stock === 0 ? 'var(--danger)' : 'var(--warning)'};">${p.stock} ${p.unit}</td>
+                <td style="padding:8px;text-align:right;">5 ${p.unit || 'Cái'}</td>
+                <td style="padding:8px;">
+                  ${p.stock === 0
+                    ? '<span class="badge-norm norm-out">Hết hàng</span>'
+                    : '<span class="badge-norm norm-low">Dưới tối thiểu</span>'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // Widget 4: Top 6 mặt hàng có giá trị tồn kho lớn nhất
+      const topValProds = [...products].sort((a, b) => (b.stock * b.costPrice) - (a.stock * a.costPrice)).slice(0, 6);
+      const topValBox = document.getElementById('widgetTopValueItemsBox');
+      if (topValBox) {
+        topValBox.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="background:#f4f6f8;text-align:left;border-bottom:1px solid var(--border);">
+                <th style="padding:8px;">Mã SKU</th>
+                <th style="padding:8px;">Tên mặt hàng</th>
+                <th style="padding:8px;text-align:right;">Số lượng tồn</th>
+                <th style="padding:8px;text-align:right;">Giá vốn BQ</th>
+                <th style="padding:8px;text-align:right;">Giá trị tồn</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${topValProds.map(p => `
+                <tr style="border-bottom:1px solid var(--border-light);">
+                  <td style="padding:8px;font-weight:600;color:var(--primary);">${p.sku}</td>
+                  <td style="padding:8px;">${p.name}</td>
+                  <td style="padding:8px;text-align:right;">${p.stock.toLocaleString()} ${p.unit}</td>
+                  <td style="padding:8px;text-align:right;">${Number(p.costPrice).toLocaleString()}₫</td>
+                  <td style="padding:8px;text-align:right;font-weight:600;">${(p.stock * p.costPrice).toLocaleString()}₫</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 2. BÁO CÁO TỒN KHO & CẢNH BÁO ĐỊNH MỨC (NGƯỠNG CỐ ĐỊNH 5)
+    // =========================================================================
+    function getNormStatus(p) {
+      if (p.status === 'inactive') return { key: 'inactive', label: 'Ngừng sử dụng', cls: '' };
+      const avail = Number(p.available ?? p.stock ?? 0);
+      if (avail === 0) return { key: 'out', label: 'Hết hàng (= 0)', cls: 'norm-out' };
+      if (avail <= 5) return { key: 'low', label: 'Sắp hết (≤ 5)', cls: 'norm-low' };
+      return { key: 'ok', label: 'An toàn (> 5)', cls: 'norm-ok' };
+    }
+
+    function renderInventoryReportTable() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpRepInvSearch').value || '').toLowerCase().trim();
+      const grp = document.getElementById('selRepInvGroup').value;
+      const modelFilter = document.getElementById('selRepInvModel') ? document.getElementById('selRepInvModel').value : '';
+      const normFilter = document.getElementById('selRepInvNormStatus').value;
+
+      // Tính số lượng đang có trên PO chưa hoàn tất (Đã duyệt / Nhận một phần)
+      const inPoBySku = {};
+      (st.purchaseOrders || []).forEach(po => {
+        if (po.status !== 'approved' && po.status !== 'partial' && po.status !== 'partially_received') return;
+        (po.items || []).forEach(it => {
+          const rem = Math.max(0, Number(it.qty || 0) - Number(it.receivedQty || 0));
+          inPoBySku[it.sku] = (inPoBySku[it.sku] || 0) + rem;
+        });
+      });
+
+      const filtered = (st.products || []).filter(p => {
+        const isAct = p.status !== 'inactive';
+        if ((normFilter === 'alert' || normFilter === 'low' || normFilter === 'out') && !isAct) return false;
+        if (grp && p.categoryCode !== grp && p.category !== grp) return false;
+        if (modelFilter && CanifaStore.getProductModelKey(p) !== modelFilter) return false;
+        const ns = getNormStatus(p);
+        if (normFilter === 'alert' && ns.key !== 'out' && ns.key !== 'low') return false;
+        else if (normFilter && normFilter !== 'alert' && ns.key !== normFilter) return false;
+        if (kw && !p.sku.toLowerCase().includes(kw) && !p.name.toLowerCase().includes(kw) && !(p.primary_shelf_id || p.location || '').toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      let sumQty = 0, sumDef = 0, sumPo = 0, sumVal = 0;
+      const allProds = (st.products || []).filter(p => p.status !== 'inactive');
+      const okCount = allProds.filter(p => Number(p.available ?? p.stock ?? 0) > 5).length;
+      const lowCount = allProds.filter(p => { const a = Number(p.available ?? p.stock ?? 0); return a > 0 && a <= 5; }).length;
+      const outCount = allProds.filter(p => Number(p.available ?? p.stock ?? 0) === 0).length;
+      if (document.getElementById('kpiRepInvTotalCount')) document.getElementById('kpiRepInvTotalCount').innerText = `${allProds.length} SKU`;
+      if (document.getElementById('kpiRepInvInStock')) document.getElementById('kpiRepInvInStock').innerText = `${okCount} SKU`;
+      if (document.getElementById('kpiRepInvLow')) document.getElementById('kpiRepInvLow').innerText = `${lowCount} SKU`;
+      if (document.getElementById('kpiRepInvOut')) document.getElementById('kpiRepInvOut').innerText = `${outCount} SKU`;
+
+      const tbodyEl = document.getElementById('tbodyRepInventory');
+      if (filtered.length === 0) {
+        tbodyEl.innerHTML = `<tr><td colspan="12" style="padding: 36px; text-align: center; color: var(--text-muted);">Chưa có dữ liệu phù hợp với bộ lọc này</td></tr>`;
+      } else {
+        tbodyEl.innerHTML = filtered.map(p => {
+          const ns = getNormStatus(p);
+          const avail = Number(p.available ?? p.stock ?? 0);
+          const defQty = Number(p.defective ?? p.defective_qty ?? 0);
+          const poQty = inPoBySku[p.sku] || 0;
+          const cost = Number(p.weighted_avg_cost ?? p.costPrice ?? 0);
+          const val = avail * cost;
+          const isAct = p.status !== 'inactive';
+          sumQty += avail;
+          sumDef += defQty;
+          sumPo += poQty;
+          sumVal += val;
+          const badgeHtml = ns.key === 'inactive'
+            ? `<span class="badge-norm" style="background:#f1f3f5;color:#868e96;border:1px solid #dee2e6;">Ngừng sử dụng</span>`
+            : `<span class="badge-norm ${ns.cls}">${ns.label}</span>`;
+          return `
+            <tr>
+              <td><a href="product_detail.html?id=${p.id}&sku=${encodeURIComponent(p.sku)}" style="color:var(--primary);font-weight:600;text-decoration:none;">${p.sku}</a></td>
+              <td><div style="display:flex;align-items:center;gap:10px;">${CanifaUI.renderProductThumb(p, 32)}<div><strong>${p.name}</strong> <span style="color:var(--text-muted);font-size:12px;">(${p.variant || ''})</span></div></div></td>
+              <td>${p.category || '—'}</td>
+              <td>${p.unit || 'Cái'}</td>
+              <td>${p.primary_shelf_id || p.location || 'A01'}</td>
+              <td style="text-align:right;font-weight:700;color:${!isAct ? 'var(--text-muted)' : (avail === 0 ? 'var(--danger)' : (avail <= 5 ? '#d9480f' : 'var(--text-main)'))};">${avail.toLocaleString()}</td>
+              <td style="text-align:right;color:${defQty > 0 ? 'var(--danger)' : 'var(--text-muted)'};">${defQty.toLocaleString()}</td>
+              <td style="text-align:right;color:${poQty > 0 ? 'var(--primary)' : 'var(--text-muted)'};font-weight:${poQty > 0 ? '600' : '400'};">${poQty.toLocaleString()}</td>
+              <td style="text-align:right;">${cost.toLocaleString()}₫</td>
+              <td style="text-align:right;font-weight:600;">${val.toLocaleString()}₫</td>
+              <td>${badgeHtml}</td>
+              <td style="text-align:center;">
+                ${isAct && avail <= 5 ? `<button class="btn-primary-main" style="height:28px;padding:0 10px;font-size:12px;" onclick="window.location.href='purchase_orders.html?action=create&sku=' + encodeURIComponent('${p.sku}')"><i class="fa-solid fa-plus"></i> Tạo PO</button>` : '<span style="color:var(--text-placeholder);">—</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tfootRepInventory').innerHTML = `
+        <tr>
+          <td colspan="5">TỔNG CỘNG (${filtered.length} mã hàng)</td>
+          <td style="text-align:right;">${sumQty.toLocaleString()}</td>
+          <td style="text-align:right;">${sumDef.toLocaleString()}</td>
+          <td style="text-align:right;">${sumPo.toLocaleString()}</td>
+          <td></td>
+          <td style="text-align:right;color:var(--primary);">${sumVal.toLocaleString()}₫</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 3. BÁO CÁO XUẤT – NHẬP – TỒN THEO KỲ (ĐẦU KỲ + NHẬP - XUẤT = CUỐI KỲ)
+    // =========================================================================
+    function computeIOData() {
+      const st = CanifaStore.getState();
+      const range = getReportPeriodRange();
+      const allLedger = st.stockLedger || [];
+      return (st.products || []).map(p => {
+        const skuLogs = allLedger.filter(l => l.sku === p.sku);
+        const periodLogs = skuLogs.filter(l => isInReportPeriod(l.time, range));
+        const afterLogs = range.toMs
+          ? skuLogs.filter(l => {
+              const ms = parseReportDateMs(l.time, false);
+              return ms !== null && ms > range.toMs;
+            })
+          : [];
+        const currentQty = Number(p.available ?? p.stock ?? 0);
+        const afterDelta = afterLogs.reduce((s, l) => s + Number(l.changeQty || 0), 0);
+        const closeQty = Math.max(0, currentQty - afterDelta);
+        const inQty = periodLogs.filter(l => Number(l.changeQty) > 0).reduce((s, l) => s + Number(l.changeQty), 0);
+        const outQty = periodLogs.filter(l => Number(l.changeQty) < 0).reduce((s, l) => s + Math.abs(Number(l.changeQty)), 0);
+        const openQty = Math.max(0, closeQty - inQty + outQty);
+        const cost = Number(p.weighted_avg_cost ?? p.costPrice ?? 0);
+        return {
+          ...p,
+          openQty,
+          openVal: openQty * cost,
+          inQty,
+          inVal: inQty * cost,
+          outQty,
+          outVal: outQty * cost,
+          closeQty,
+          closeVal: closeQty * cost
+        };
+      });
+    }
+
+    function renderIOReportTable() {
+      const kw = (document.getElementById('inpRepIOSearch').value || '').toLowerCase().trim();
+      const grp = document.getElementById('selRepIOGroup').value;
+      const rows = computeIOData().filter(r => {
+        if (grp && r.categoryCode !== grp && r.category !== grp) return false;
+        if (kw && !r.sku.toLowerCase().includes(kw) && !r.name.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      let sOpenQ = 0, sOpenV = 0, sInQ = 0, sInV = 0, sOutQ = 0, sOutV = 0, sCloseQ = 0, sCloseV = 0;
+      const tbodyIO = document.getElementById('tbodyRepIO');
+      if (rows.length === 0) {
+        tbodyIO.innerHTML = `<tr><td colspan="12" style="padding: 36px; text-align: center; color: var(--text-muted);">Chưa có dữ liệu phù hợp với bộ lọc này</td></tr>`;
+      } else {
+        tbodyIO.innerHTML = rows.map(r => {
+          sOpenQ += r.openQty; sOpenV += r.openVal;
+          sInQ += r.inQty; sInV += r.inVal;
+          sOutQ += r.outQty; sOutV += r.outVal;
+          sCloseQ += r.closeQty; sCloseV += r.closeVal;
+          return `
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">${r.sku}</td>
+              <td><strong>${r.name}</strong></td>
+              <td>${r.category || r.groupType || '—'}</td>
+              <td>${r.unit || 'Cái'}</td>
+              <td style="text-align:right;">${r.openQty.toLocaleString()}</td>
+              <td style="text-align:right;">${r.openVal.toLocaleString()}₫</td>
+              <td style="text-align:right;color:var(--success);font-weight:600;">+${r.inQty.toLocaleString()}</td>
+              <td style="text-align:right;color:var(--success);">${r.inVal.toLocaleString()}₫</td>
+              <td style="text-align:right;color:var(--danger);font-weight:600;">-${r.outQty.toLocaleString()}</td>
+              <td style="text-align:right;color:var(--danger);">${r.outVal.toLocaleString()}₫</td>
+              <td style="text-align:right;font-weight:700;">${r.closeQty.toLocaleString()}</td>
+              <td style="text-align:right;font-weight:700;color:var(--primary);">${r.closeVal.toLocaleString()}₫</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tfootRepIO').innerHTML = `
+        <tr>
+          <td colspan="4">TỔNG HỢP XUẤT – NHẬP – TỒN (${rows.length} SKU)</td>
+          <td style="text-align:right;">${sOpenQ.toLocaleString()}</td>
+          <td style="text-align:right;">${sOpenV.toLocaleString()}₫</td>
+          <td style="text-align:right;color:var(--success);">+${sInQ.toLocaleString()}</td>
+          <td style="text-align:right;color:var(--success);">${sInV.toLocaleString()}₫</td>
+          <td style="text-align:right;color:var(--danger);">-${sOutQ.toLocaleString()}</td>
+          <td style="text-align:right;color:var(--danger);">${sOutV.toLocaleString()}₫</td>
+          <td style="text-align:right;">${sCloseQ.toLocaleString()}</td>
+          <td style="text-align:right;color:var(--primary);">${sCloseV.toLocaleString()}₫</td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 4. SỔ KHO CHI TIẾT THEO SKU, THỜI GIAN & CHỨNG TỪ (MỤC IX.6)
+    // =========================================================================
+    function renderLedgerReportTable() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpRepLedgerSearch').value || '').toLowerCase().trim();
+      const docType = document.getElementById('selRepLedgerType').value;
+      const skuFilter = document.getElementById('selRepLedgerSku').value;
+      const range = getReportPeriodRange();
+
+      const list = (st.stockLedger || []).filter(l => {
+        if (!isInReportPeriod(l.time, range)) return false;
+        if (docType && l.docType !== docType) return false;
+        if (skuFilter && l.sku !== skuFilter) return false;
+        if (kw && !String(l.docCode || '').toLowerCase().includes(kw) && !String(l.sku || '').toLowerCase().includes(kw) && !String(l.productName || '').toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      const tbodyLedger = document.getElementById('tbodyRepLedger');
+      if (list.length === 0) {
+        tbodyLedger.innerHTML = `<tr><td colspan="13" style="padding: 36px; text-align: center; color: var(--text-muted);">Chưa có dữ liệu phù hợp với bộ lọc này</td></tr>`;
+        return;
+      }
+
+      tbodyLedger.innerHTML = list.map(l => {
+        const isPos = Number(l.changeQty) >= 0;
+        const valChange = Math.abs(Number(l.changeQty)) * Number(l.unitCost || 0);
+        const dc = String(l.docCode || '');
+        const docHref = (dc.startsWith('PN') || dc.startsWith('REI'))
+          ? `stock_receiving.html?code=${encodeURIComponent(dc)}`
+          : ((dc.startsWith('PX') || dc.startsWith('ISS'))
+            ? `internal_export.html?code=${encodeURIComponent(dc)}`
+            : ((dc.startsWith('PTH') || dc.startsWith('SRT'))
+              ? `return_orders.html?code=${encodeURIComponent(dc)}`
+              : (dc.startsWith('PO') ? `purchase_orders.html?code=${encodeURIComponent(dc)}` : '#')));
+        return `
+          <tr>
+            <td>${l.time}</td>
+            <td><a href="${docHref}" style="color:var(--primary);font-weight:600;text-decoration:none;">${l.docCode}</a></td>
+            <td>${l.docType}</td>
+            <td><strong>${l.sku}</strong></td>
+            <td>${l.productName}</td>
+            <td>${l.unit || 'Cái'}</td>
+            <td style="text-align:right;color:var(--success);font-weight:700;">${isPos ? '+' + l.changeQty : '—'}</td>
+            <td style="text-align:right;color:var(--danger);font-weight:700;">${!isPos ? l.changeQty : '—'}</td>
+            <td style="text-align:right;font-weight:600;">${Number(l.balanceQty || 0).toLocaleString()}</td>
+            <td style="text-align:right;">${Number(l.unitCost || 0).toLocaleString()}₫</td>
+            <td style="text-align:right;font-weight:500;">${valChange.toLocaleString()}₫</td>
+            <td>${l.location || 'Kho Canifa Hà Đông'}</td>
+            <td>${l.actor || 'Hệ thống'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('canifa:images-synced', () => {
+      if (typeof renderInventoryReportTable === 'function') renderInventoryReportTable();
+    });
+
+    function exportActiveReportCSV() {
+      const st = CanifaStore.getState();
+      if (activeReportTab === 'io_summary') {
+        const rows = computeIOData();
+        CanifaUI.downloadCSV('Bao_cao_Xuat_Nhap_Ton_Canifa.csv', [
+          { key: 'sku', label: 'Mã SKU' },
+          { key: 'name', label: 'Tên sản phẩm' },
+          { key: 'groupType', label: 'Danh mục sản phẩm' },
+          { key: 'unit', label: 'ĐVT' },
+          { key: 'openQty', label: 'SL Đầu kỳ' },
+          { key: 'openVal', label: 'Giá trị Đầu kỳ' },
+          { key: 'inQty', label: 'SL Nhập' },
+          { key: 'inVal', label: 'Giá trị Nhập' },
+          { key: 'outQty', label: 'SL Xuất' },
+          { key: 'outVal', label: 'Giá trị Xuất' },
+          { key: 'closeQty', label: 'SL Cuối kỳ' },
+          { key: 'closeVal', label: 'Giá trị Cuối kỳ' }
+        ], rows);
+        CanifaUI.showToast('Đã xuất file Báo cáo Xuất – Nhập – Tồn (.csv) thành công!');
+      } else if (activeReportTab === 'ledger') {
+        CanifaUI.downloadCSV('So_kho_chi_tiet_Canifa.csv', [
+          { key: 'time', label: 'Thời gian' },
+          { key: 'docCode', label: 'Mã chứng từ' },
+          { key: 'docType', label: 'Nguồn nghiệp vụ' },
+          { key: 'sku', label: 'Mã SKU' },
+          { key: 'productName', label: 'Tên sản phẩm' },
+          { key: 'changeQty', label: 'SL Biến động' },
+          { key: 'balanceQty', label: 'Tồn sau GD' },
+          { key: 'unitCost', label: 'Giá vốn BQ' },
+          { key: 'location', label: 'Vị trí' },
+          { key: 'actor', label: 'Người thực hiện' }
+        ], st.stockLedger || []);
+        CanifaUI.showToast('Đã xuất file Sổ kho chi tiết (.csv) thành công!');
+      } else {
+        CanifaUI.downloadCSV('Bao_cao_Ton_kho_Canifa.csv', [
+          { key: 'sku', label: 'Mã SKU' },
+          { key: 'name', label: 'Tên sản phẩm' },
+          { key: 'groupType', label: 'Danh mục sản phẩm' },
+          { key: 'unit', label: 'ĐVT' },
+          { key: 'location', label: 'Vị trí lưu kho' },
+          { key: 'minStock', label: 'Định mức Min' },
+          { key: 'maxStock', label: 'Định mức Max' },
+          { key: 'stock', label: 'Số lượng tồn' },
+          { key: 'costPrice', label: 'Giá vốn BQ' }
+        ], st.products || []);
+        CanifaUI.showToast('Đã xuất file Báo cáo Tồn kho (.csv) thành công!');
+      }
+    }
+  </script>
+</body>
+</html>

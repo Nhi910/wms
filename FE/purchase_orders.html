@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý đặt hàng nhập | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .search-box input:focus { background-color: var(--white); border-color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+    .header-tools { display: flex; align-items: center; gap: 12px; position: relative; }
+    .btn-tool-link { background: transparent; border: none; color: var(--text-main); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .btn-tool-link:hover { background: #e8eaed; }
+    .btn-primary-main { height: 36px; padding: 0 14px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+    .btn-outline-primary { height: 36px; padding: 0 14px; background: #fff; color: var(--primary); border: 1px solid var(--primary); border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-outline-primary:hover { background: #f0f8ff; }
+    .btn-icon-back { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--white); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-label); }
+
+    .card-table-wrapper { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-light); padding: 0 16px; gap: 24px; background: #fff; }
+    .tab-item { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; }
+    .tab-item:hover { color: var(--primary); }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; background: #fff; }
+    .filter-search { flex: 1; min-width: 240px; position: relative; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; }
+    .filter-search:focus-within { border-color: var(--primary); }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .dropdown-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+    .dropdown-btn:hover { background: #f8f9fa; border-color: #c2c7d0; }
+    .btn-save-filter { height: 34px; padding: 0 12px; border: 1px solid #e5e7eb; background: #f3f4f6; color: var(--text-muted); border-radius: 6px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+
+    .filter-chip-row { padding: 0 16px 10px; display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f4ff; color: #0066cc; border: 1px solid #b6dcfe; padding: 4px 10px; border-radius: 16px; font-size: 13px; }
+    .filter-chip i { cursor: pointer; font-size: 12px; }
+
+    .filter-dropdown-menu { position: absolute; top: 50px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); padding: 12px; z-index: 80; display: none; flex-direction: column; gap: 10px; min-width: 190px; }
+    .checkbox-list-col { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-main); cursor: pointer; user-select: none; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+    .btn-dropdown-submit { width: 100%; height: 32px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .date-preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 260px; }
+    .btn-date-preset { height: 30px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font-size: 12.5px; cursor: pointer; }
+    .btn-date-preset:hover, .btn-date-preset.active { border-color: var(--primary); color: var(--primary); background: #eef7ff; font-weight: 500; }
+
+    /* BẢNG CUỘN NỘI CỤC NGANG & DỌC */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 305px); overflow-x: auto; overflow-y: auto; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); position: relative; }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .table-responsive-box::-webkit-scrollbar-track { background: #f1f3f5; }
+    .data-table { width: 100%; min-width: 1150px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; color: var(--text-main); font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; user-select: none; }
+    .data-table tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .link-order-code { color: var(--primary); font-weight: 500; cursor: pointer; text-decoration: none; }
+    .link-order-code:hover { text-decoration: underline; }
+
+    .badge-status { display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: 500; border: 1px solid transparent; }
+    .badge-draft { background: #fff9db; color: #f59f00; border-color: #ffec99; }
+    .badge-pending { background: #e8f4ff; color: #0088ff; border-color: #b6dcfe; }
+    .badge-partial { background: #f3f0ff; color: #7950f2; border-color: #d0bfff; }
+    .badge-completed { background: #ebfbee; color: #12b886; border-color: #8ce99a; }
+    .badge-cancelled { background: #fff5f5; color: #fa5252; border-color: #ffc9c9; }
+
+    .form-layout-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; align-items: start; }
+    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+    .card-box-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-box-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .cost-summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13.5px; }
+    .cost-summary-row.total { border-top: 1px solid var(--border-light); margin-top: 6px; padding-top: 10px; font-weight: 600; font-size: 14px; }
+    .autocomplete-dropdown { position: absolute; left: 0; right: 0; top: 42px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.14); max-height: 260px; overflow-y: auto; z-index: 95; display: none; }
+    .autocomplete-item { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f2f4f7; cursor: pointer; font-size: 13.5px; }
+    .autocomplete-item:hover { background: #f8fbff; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 560px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 34px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; vertical-align: middle; line-height: 1; }
+    .btn-modal-cancel i { display: inline-flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; margin: 0; }
+    .btn-modal-cancel span { display: inline-block; line-height: 1.2; vertical-align: middle; }
+    .btn-modal-submit { height: 34px; padding: 0 16px; border: none; background: var(--primary); color: #fff; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: none; justify-content: flex-end; z-index: 180; }
+    .drawer-content { width: 360px; max-width: 92vw; background: #fff; height: 100vh; display: flex; flex-direction: column; box-shadow: -6px 0 24px rgba(0,0,0,0.14); }
+    .drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 6px 0; }
+    .drawer-item-wrap { border-bottom: 1px solid #f3f4f6; }
+    .drawer-item { padding: 11px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 13.5px; }
+    .drawer-item:hover { background: #eef7ff; color: var(--primary); }
+    .drawer-accordion-panel { display: none; padding: 10px 20px 14px; background: #fff; border-top: 1px solid #eef0f3; }
+    .drawer-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+
+    .col-drag-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #f1f3f5; background: #fff; cursor: grab; font-size: 13.5px; }
+    .field-error-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+    .input-invalid { border-color: var(--danger) !important; background: #fff5f5 !important; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)" oninput="document.getElementById('inputPOKeyword').value=this.value; poPage=1; renderPOTable();">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">5</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <!-- ============================================================ -->
+      <!-- VIEW 1: DANH SÁCH ĐƠN ĐẶT HÀNG NHẬP (PO)                     -->
+      <!-- ============================================================ -->
+      <div id="viewPOList">
+        <div class="page-header">
+          <h1 class="page-title">Danh sách đơn đặt hàng nhập</h1>
+          <div class="header-tools">
+            <button class="btn-tool-link" onclick="exportPOToCSV()">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i><span>Xuất file</span>
+            </button>
+            <button class="btn-tool-link" onclick="importPOFromCSV()">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i><span>Nhập file</span>
+            </button>
+            <button class="btn-primary-main" onclick="openCreatePOForm()">
+              <i class="fa-solid fa-circle-plus"></i><span>Tạo đơn đặt hàng</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-table-wrapper" style="min-height: 400px; display: flex; flex-direction: column; overflow: visible;">
+          <div class="filter-bar filter-bar-nowrap">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inputPOKeyword" placeholder="Tìm kiếm mã đơn đặt hàng nhập, tên/mã NCC, SKU..." oninput="poPage=1; renderPOTable()">
+            </div>
+
+            <button class="dropdown-btn" onclick="togglePODropdown('menuPOStatus', event)">
+              <span>Trạng thái</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <button class="dropdown-btn" onclick="togglePODropdown('menuPODate', event)">
+              <span>Ngày tạo</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <button class="dropdown-btn" onclick="togglePODropdown('menuPOProduct', event)">
+              <span>Sản phẩm</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <button class="dropdown-btn" onclick="openPODrawer()">
+              <i class="fa-solid fa-filter" style="color: var(--text-muted);"></i>
+              <span>Bộ lọc khác</span>
+            </button>
+
+            <button class="btn-save-filter" onclick="CanifaUI.showToast('Đã lưu bộ lọc đơn đặt hàng!')">Lưu bộ lọc</button>
+
+            <!-- Dropdown Trạng thái PO -->
+            <div class="filter-dropdown-menu" id="menuPOStatus" style="left: 380px; width: 220px;" onclick="event.stopPropagation()">
+              <div class="dropdown-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" class="dropdown-search-input" placeholder="Tìm kiếm trạng thái..." oninput="CanifaUI.filterCheckboxList(this, '#menuPOStatus .checkbox-list-col')">
+              </div>
+              <div class="checkbox-list-col">
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="pending"> <span>Chờ duyệt</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="approved"> <span>Đã duyệt</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="partial"> <span>Nhận một phần</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="completed"> <span>Hoàn thành</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="rejected"> <span>Từ chối</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="cancelled"> <span>Đã hủy</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_po_st" value="closed"> <span>Đã đóng</span></label>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applyPOQuickFilters()">Lọc</button>
+            </div>
+
+            <!-- Dropdown Ngày tạo PO -->
+            <div class="filter-dropdown-menu" id="menuPODate" style="left: 490px; width: 280px;" onclick="event.stopPropagation()">
+              <div class="date-preset-grid">
+                <button type="button" class="btn-date-preset" onclick="setPODatePreset('Hôm nay', '14/10/2026', '14/10/2026', this)">Hôm nay</button>
+                <button type="button" class="btn-date-preset" onclick="setPODatePreset('Hôm qua', '13/10/2026', '13/10/2026', this)">Hôm qua</button>
+                <button type="button" class="btn-date-preset" onclick="setPODatePreset('7 ngày qua', '08/10/2026', '14/10/2026', this)">7 ngày qua</button>
+                <button type="button" class="btn-date-preset" onclick="setPODatePreset('30 ngày qua', '15/09/2026', '14/10/2026', this)">30 ngày qua</button>
+                <button type="button" class="btn-date-preset" onclick="setPODatePreset('Tháng trước', '01/09/2026', '30/09/2026', this)">Tháng trước</button>
+                <button type="button" class="btn-date-preset" onclick="setPODatePreset('Tháng này', '01/10/2026', '31/10/2026', this)">Tháng này</button>
+              </div>
+              <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-label);">Hoặc chọn khoảng ngày tùy ý:</span>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Từ ngày</span>
+                    <input type="date" id="inpPoDateFrom" style="width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;">
+                  </div>
+                  <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Đến ngày</span>
+                    <input type="date" id="inpPoDateTo" style="width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;">
+                  </div>
+                </div>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applyPOQuickFilters()">Lọc</button>
+            </div>
+
+            <!-- Dropdown Sản phẩm PO -->
+            <div class="filter-dropdown-menu" id="menuPOProduct" style="left: 600px; width: 280px;" onclick="event.stopPropagation()">
+              <div class="dropdown-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" class="dropdown-search-input" placeholder="Tìm kiếm sản phẩm, SKU..." oninput="filterPOProductDropdown(this.value)">
+              </div>
+              <div class="checkbox-list-col" id="poFilterProductList" style="max-height: 185px; overflow-y: auto;"></div>
+              <button class="btn-dropdown-submit" onclick="applyPOQuickFilters()">Lọc</button>
+            </div>
+          </div>
+
+          <div class="filter-chip-row" id="poActiveChipsRow"></div>
+
+          <!-- BẢNG CUỘN NỘI CỤC -->
+          <div class="table-responsive-box">
+            <table class="data-table" id="tablePO">
+              <thead>
+                <tr id="poTableHeaderRow"></tr>
+              </thead>
+              <tbody id="poTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- PHÂN TRANG -->
+          <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fff;">
+            <span id="txtPOPagination">Từ 1 đến 20 trên tổng 30</span>
+            <div style="display: flex; gap: 16px; align-items: center;">
+              <div>
+                <span>Hiển thị </span>
+                <select onchange="poPageSize=parseInt(this.value,10); poPage=1; renderPOTable()" style="border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px;">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                </select>
+                <span> Kết quả</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changePOPage(-1)"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i></button>
+                <div id="poPaginationButtons" style="display: flex; gap: 4px;"></div>
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changePOPage(1)"><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 2: TẠO ĐƠN ĐẶT HÀNG NHẬP (MẶC ĐỊNH RỖNG 100%)           -->
+      <!-- ============================================================ -->
+      <div id="viewPOCreate" style="display: none;">
+        <div class="page-header">
+          <div class="page-title">
+            <button class="btn-icon-back" onclick="showPOView('viewPOList')"><i class="fa-solid fa-arrow-left"></i></button>
+            <span>Tạo đơn đặt hàng nhập</span>
+          </div>
+          <div class="header-tools">
+            <button class="btn-modal-cancel" onclick="showPOView('viewPOList')">Hủy</button>
+            <button class="btn-outline-primary" id="btnSaveAndApprovePO" onclick="submitNewPO(true)">Tạo &amp; duyệt đơn đặt hàng</button>
+            <button class="btn-primary-main" id="btnSavePO" onclick="submitNewPO(false)">Tạo đơn đặt hàng</button>
+          </div>
+        </div>
+
+        <div class="form-layout-grid">
+          <div>
+            <div class="card-box">
+              <div class="card-box-header">
+                <span class="card-box-title">Sản phẩm <span style="color:var(--danger);">*</span></span>
+                <label style="font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="chkPOSplitLine"> <span>Tách dòng</span>
+                </label>
+              </div>
+
+              <div style="position: relative; margin-bottom: 12px;">
+                <div id="boxPOSearchProduct" style="border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 36px; display: flex; align-items: center;">
+                  <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder); margin-right: 8px; font-size: 13px;"></i>
+                  <input type="text" id="inpPOProductSearch" placeholder="Tìm theo tên, mã SKU, quét mã Barcode... (F3)" style="border: none; outline: none; width: 100%; font-size: 13.5px;" onfocus="togglePOProductSuggest(true)" onclick="event.stopPropagation(); togglePOProductSuggest(true);" oninput="renderPOProductSuggest(this.value)">
+                </div>
+                <div class="field-error-msg" id="errPOProducts">Vui lòng chọn ít nhất 1 sản phẩm hợp lệ (Số lượng &gt; 0)!</div>
+                <div class="autocomplete-dropdown" id="dropdownPOProductList" onclick="event.stopPropagation()"></div>
+              </div>
+
+              <!-- Trạng thái mặc định RỖNG 100% -->
+              <div id="emptyPOProductBox" style="text-align: center; padding: 36px 0; color: var(--text-placeholder);">
+                <i class="fa-solid fa-box-open" style="font-size: 46px; margin-bottom: 10px; color: #d0d5dd;"></i>
+                <p style="font-size: 13.5px; color: var(--text-muted);">Bạn chưa thêm sản phẩm nào</p>
+                <button type="button" class="btn-modal-cancel" style="margin-top: 12px;" onclick="event.stopPropagation(); togglePOProductSuggest(true); document.getElementById('inpPOProductSearch').focus();">Thêm sản phẩm</button>
+              </div>
+
+              <div id="tablePOSelectedProductsBox" style="display: none; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
+                  <thead>
+                    <tr style="background: #f8f9fa; color: var(--text-muted); border-bottom: 1px solid var(--border-light);">
+                      <th style="padding: 8px; text-align: left;">Tên sản phẩm</th>
+                      <th style="padding: 8px; width: 100px; text-align: center;">Số lượng</th>
+                      <th style="padding: 8px; width: 130px; text-align: right;">Đơn giá</th>
+                      <th style="padding: 8px; width: 140px; text-align: right;">Thành tiền</th>
+                      <th style="width: 34px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyPOSelectedProducts"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 12px;">Chi phí dự kiến</span>
+              <div class="cost-summary-row"><span>Tổng số lượng đặt</span><span id="txtPOCreateQty">0</span></div>
+              <div class="cost-summary-row"><span>Tổng tiền hàng (Chưa thuế)</span><span id="txtPOCreateSub">0₫</span></div>
+              <div class="cost-summary-row"><span>Thuế mặc định cố định (10%)</span><span id="txtPOCreateTax">0₫</span></div>
+              <div class="cost-summary-row total"><span>Tổng giá trị đơn đặt hàng (Gồm thuế 10%)</span><span id="txtPOCreateTotal">0₫</span></div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Nhà cung cấp mặc định RỖNG 100% -->
+            <div class="card-box" style="position: relative;">
+              <span class="card-box-title" style="display: block; margin-bottom: 8px;">Nhà cung cấp <span style="color:var(--danger);">*</span></span>
+              <div id="wrapPOSupplierInput">
+                <div id="boxPOSupplierInput" style="border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; height: 36px; display: flex; align-items: center;">
+                  <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder); margin-right: 8px; font-size: 13px;"></i>
+                  <input type="text" id="inpPOSupplierSearch" placeholder="Tìm theo tên, SĐT, mã NCC...(F4)" style="width: 100%; border: none; outline: none; font-size: 13.5px;" onfocus="togglePOSupplierSuggest(true)" onclick="event.stopPropagation(); togglePOSupplierSuggest(true);" oninput="renderPOSupplierSuggest(this.value)">
+                </div>
+                <div class="field-error-msg" id="errPOSupplier">Vui lòng chọn Nhà cung cấp cho đơn đặt hàng!</div>
+              </div>
+              <div class="autocomplete-dropdown" id="dropdownPOSupplierList" style="top: 82px;" onclick="event.stopPropagation()"></div>
+
+              <div id="infoPOSupplierSelected" style="display: none; margin-top: 6px; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong id="txtPOSupName" style="color: var(--primary); font-size: 14px;"></strong>
+                  <i class="fa-solid fa-xmark" style="cursor: pointer; color: var(--text-muted);" onclick="clearPOSupplier()"></i>
+                </div>
+                <p id="txtPOSupPhone" style="color: var(--text-main);"></p>
+                <p id="txtPOSupAddress" style="color: var(--text-muted);"></p>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 8px;">Chi nhánh nhập <span style="color:var(--danger);">*</span></span>
+              <select style="width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px;">
+                <option value="Kho Canifa Hà Đông">Kho Canifa Hà Đông</option>
+              </select>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 12px;">Thông tin bổ sung</span>
+              <div style="margin-bottom: 12px;">
+                <label style="font-size: 13px; color: var(--text-label); display: block; margin-bottom: 4px;">Nhân viên phụ trách</label>
+                <select id="selPOAssignee" style="width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px;"></select>
+              </div>
+              <div style="margin-bottom: 12px;">
+                <label style="font-size: 13px; color: var(--text-label); display: block; margin-bottom: 4px;">Ngày nhập dự kiến</label>
+                <input type="date" id="inpPOExpectedDate" style="width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px;">
+              </div>
+              <div>
+                <label style="font-size: 13px; color: var(--text-label); display: block; margin-bottom: 4px;">Mã đơn đặt hàng</label>
+                <input type="text" id="inpPOCode" value="(Hệ thống tự sinh khi tạo)" readonly style="width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px; background: #f8fafc; color: #64748b;">
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 8px;">Ghi chú</span>
+              <textarea id="inpPONote" placeholder="Nhập ghi chú đơn đặt hàng" style="width: 100%; height: 68px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13.5px;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 3: CHI TIẾT ĐƠN ĐẶT HÀNG NHẬP (PO DETAIL - QUY TRÌNH V4) -->
+      <!-- ============================================================ -->
+      <div id="viewPODetail" style="display: none;">
+        <div class="page-header">
+          <div class="page-title">
+            <button class="btn-icon-back" onclick="showPOView('viewPOList')"><i class="fa-solid fa-arrow-left"></i></button>
+            <span id="detPOCode">PO-261101-0001</span>
+            <span id="detPODate" style="font-size: 13px; font-weight: 400; color: var(--text-muted);"></span>
+            <span id="detPOBadge" class="badge-status badge-draft">Chờ duyệt</span>
+          </div>
+          <div class="header-tools" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button class="btn-tool-link" onclick="printCurrentPO()">
+              <i class="fa-solid fa-print"></i><span>In đơn mua (A4)</span>
+            </button>
+            <button class="btn-primary-main" id="btnApprovePO" style="background: var(--success); display: none;" onclick="approveCurrentPO()">
+              <i class="fa-solid fa-check"></i><span>Duyệt đơn mua</span>
+            </button>
+            <button class="btn-modal-cancel" id="btnRejectPO" style="border-color: var(--danger); color: var(--danger); display: none; height: 36px;" onclick="rejectCurrentPO()">
+              <i class="fa-solid fa-ban"></i><span>Từ chối</span>
+            </button>
+            <button class="btn-tool-link" id="btnEditPO" style="display: none;" onclick="editCurrentPO()">
+              <i class="fa-solid fa-pen"></i><span>Sửa đơn</span>
+            </button>
+            <button class="btn-primary-main" id="btnConvertPOToReceive" style="display: none;" onclick="convertCurrentPOToReceive()">
+              <i class="fa-solid fa-truck-ramp-box"></i><span>Tạo phiếu nhập</span>
+            </button>
+            <button class="btn-modal-cancel" id="btnClosePO" style="border-color: #64748b; color: #334155; display: none; height: 36px;" onclick="closeCurrentPO()">
+              <i class="fa-solid fa-lock"></i><span>Đóng đơn mua</span>
+            </button>
+            <button class="btn-modal-cancel" id="btnCancelPO" style="display: none; height: 36px;" onclick="cancelCurrentPO()">
+              <i class="fa-solid fa-xmark"></i><span>Hủy đơn</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-layout-grid">
+          <div>
+            <!-- BẢNG DANH SÁCH SẢN PHẨM ĐẶT MUA -->
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 12px;">Danh sách sản phẩm đặt mua</span>
+              <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
+                  <thead>
+                    <tr style="background: #f4f6f8; border-bottom: 1px solid var(--border);">
+                      <th style="padding: 10px; text-align: left;">Sản phẩm / SKU</th>
+                      <th style="padding: 10px; text-align: center;">SL đặt</th>
+                      <th style="padding: 10px; text-align: center;">Đã nhập</th>
+                      <th style="padding: 10px; text-align: center;">Còn phải nhận</th>
+                      <th style="padding: 10px; text-align: right;">Đơn giá chưa thuế</th>
+                      <th style="padding: 10px; text-align: right;">Thành tiền chưa thuế</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detPOItemsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- THEO DÕI CÁC ĐỢT NHẬP KHO (GOODS RECEIPTS TỪ PO NÀY) -->
+            <div class="card-box" id="boxPOLinkedReceipts">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span class="card-box-title" style="margin-bottom: 0;">Theo dõi các đợt nhập kho liên kết (Phiếu nhập PN)</span>
+                <span id="detPOProgressBadge" class="badge-status badge-trading" style="font-size: 12px;">Tiến độ nhận: 0%</span>
+              </div>
+              <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                  <thead>
+                    <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-light); color: var(--text-label);">
+                      <th style="padding: 9px 10px; text-align: left;">Mã PN</th>
+                      <th style="padding: 9px 10px; text-align: left;">Ngày dự kiến</th>
+                      <th style="padding: 9px 10px; text-align: left;">Ngày xác nhận</th>
+                      <th style="padding: 9px 10px; text-align: center;">Đạt chuẩn</th>
+                      <th style="padding: 9px 10px; text-align: center;">Hàng lỗi</th>
+                      <th style="padding: 9px 10px; text-align: center;">Tổng nhận</th>
+                      <th style="padding: 9px 10px; text-align: center;">Trạng thái</th>
+                      <th style="padding: 9px 10px; text-align: center;">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detPOLinkedReceiptsTbody">
+                    <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 18px;">Chưa có phiếu nhập nào liên kết với đơn mua này.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- LỊCH SỬ THAO TÁC / NHẬT KÝ ĐƠN MUA -->
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 12px;">Lịch sử thao tác & Nhật ký phê duyệt</span>
+              <div id="detPOAuditTimeline" style="font-size: 13px; color: var(--text-main);"></div>
+            </div>
+          </div>
+
+          <div>
+            <!-- THÔNG TIN ĐỐI TÁC & TIẾN ĐỘ -->
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 10px;">Thông tin Nhà cung cấp</span>
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: #e8f4ff; color: var(--primary); display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-truck"></i></div>
+                <div>
+                  <strong style="color: var(--primary); font-size: 14.5px;" id="detPOSupplier">Lenzing AG</strong>
+                  <div style="font-size: 12px; color: var(--text-muted);" id="detPOSupplierCode">NCC00001</div>
+                </div>
+              </div>
+              <div style="font-size: 13px; line-height: 1.8; color: var(--text-main);">
+                <div><i class="fa-solid fa-phone" style="width: 16px; color: var(--text-muted);"></i> <span id="detPOSupPhone">0912 345 678</span></div>
+                <div><i class="fa-solid fa-envelope" style="width: 16px; color: var(--text-muted);"></i> <span id="detPOSupEmail">contact@lenzing.com</span></div>
+                <div><i class="fa-solid fa-location-dot" style="width: 16px; color: var(--text-muted);"></i> <span id="detPOSupAddress">Hà Nội</span></div>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 10px;">Thông tin chứng từ</span>
+              <div style="font-size: 13.5px; line-height: 2;">
+                <div style="display: flex; justify-content: space-between;"><strong>Người lập đơn:</strong> <span id="detPOCreator">Nguyễn Văn A</span></div>
+                <div style="display: flex; justify-content: space-between;"><strong>Người phê duyệt:</strong> <span id="detPOApprover">Chưa duyệt</span></div>
+                <div style="display: flex; justify-content: space-between;"><strong>Ngày dự kiến giao:</strong> <span id="detPOExpected">20/10/2026</span></div>
+                <div style="display: flex; justify-content: space-between;"><strong>Ghi chú:</strong> <span id="detPONote" style="max-width: 180px; text-align: right; overflow-wrap: anywhere;">—</span></div>
+              </div>
+            </div>
+
+            <!-- TỔNG KẾT TÀI CHÍNH PO THEO V4 -->
+            <div class="card-box">
+              <span class="card-box-title" style="display: block; margin-bottom: 12px;">Tổng giá trị đơn mua</span>
+              <div class="cost-summary-row">
+                <span>Cộng tiền hàng (chưa thuế)</span>
+                <span id="detPOSubtotal" style="font-weight: 600;">0₫</span>
+              </div>
+              <div class="cost-summary-row">
+                <span>Thuế GTGT (VAT cố định 10%)</span>
+                <span id="detPOVat" style="color: var(--primary); font-weight: 600;">0₫</span>
+              </div>
+              <div class="cost-summary-row total" style="font-size: 15px;">
+                <span>Tổng tiền thanh toán (gồm VAT)</span>
+                <span id="detPOTotal" style="color: var(--primary); font-weight: 700; font-size: 16px;">0₫</span>
+              </div>
+              <div style="margin-top: 10px; font-size: 12px; font-style: italic; color: var(--text-muted);" id="detPOTotalWords">
+                Bằng chữ: Không đồng chẵn
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL ĐIỀU CHỈNH CỘT PO -->
+  <div class="modal-backdrop" id="modalPOColSetting">
+    <div class="modal-dialog" style="max-width: 660px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Điều chỉnh cột hiển thị trên trang danh sách</h2>
+        <button class="btn-close" onclick="closeModal('modalPOColSetting')">&times;</button>
+      </div>
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Thêm cột hiển thị</strong>
+          <div class="checkbox-list-col" id="poColSelectionList"></div>
+        </div>
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Cột hiển thị (Kéo thả để sắp xếp)</strong>
+          <div id="poColActiveList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="resetPOCols()">Quay về mặc định</button>
+        <button class="btn-modal-cancel" onclick="closeModal('modalPOColSetting')">Hủy</button>
+        <button class="btn-modal-submit" onclick="savePOCols()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XUẤT FILE PO -->
+  <div class="modal-backdrop" id="modalExportPO">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Xuất file danh sách đơn đặt hàng nhập</h2>
+        <button class="btn-close" onclick="closeModal('modalExportPO')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="checkbox-label"><input type="radio" name="exp_po_scope" value="all"> <span>Tất cả đơn đặt hàng</span></label>
+        <label class="checkbox-label"><input type="radio" name="exp_po_scope" value="filtered" checked> <span>Đơn đặt hàng phù hợp kết quả lọc</span></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalExportPO')">Hủy</button>
+        <button class="btn-modal-submit" onclick="executeExportPOCSV()">Xuất file</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NHẬP FILE PO -->
+  <div class="modal-backdrop" id="modalImportPO">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Nhập file đơn đặt hàng nhập</h2>
+        <button class="btn-close" onclick="closeModal('modalImportPO')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted);">Tải lên file (.csv, .xlsx) để tạo nhanh đơn đặt hàng nhập:</p>
+        <div style="border: 1.5px dashed #b6dcfe; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer;" onclick="document.getElementById('inpPOFileUpload').click()">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 28px; color: var(--primary); margin-bottom: 8px;"></i>
+          <p>Kéo thả file hoặc <span style="color:var(--primary);font-weight:500;">tải lên từ thiết bị</span></p>
+          <input type="file" id="inpPOFileUpload" accept=".csv,.xlsx" style="display:none;" onchange="CanifaUI.showToast('Đã đọc cấu trúc file PO hợp lệ!')">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalImportPO')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER BỘ LỌC KHÁC PO -->
+  <div class="drawer-backdrop" id="drawerPOFilters" onclick="document.getElementById('drawerPOFilters').style.display='none'">
+    <div class="drawer-content" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <strong style="font-size: 16px;">Bộ lọc khác</strong>
+        <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 18px;" onclick="document.getElementById('drawerPOFilters').style.display='none'"></i>
+      </div>
+      <div class="drawer-body" style="padding: 14px 20px;">
+        <div style="margin-bottom: 14px;">
+          <strong style="font-size: 13.5px; display: block; margin-bottom: 8px;">Nhà cung cấp</strong>
+          <div class="checkbox-list-col" id="poDrawerSuppliersList"></div>
+        </div>
+        <div>
+          <strong style="font-size: 13.5px; display: block; margin-bottom: 8px;">Nhân viên tạo</strong>
+          <div class="checkbox-list-col" id="poDrawerCreatorsList"></div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn-modal-cancel" style="border-color: var(--danger); color: var(--danger);" onclick="resetAllPOFilters()">Xoá hết bộ lọc</button>
+        <button class="btn-modal-submit" onclick="applyPODrawerFilters()">Lọc</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    let poTab = 'all';
+    let poPage = 1;
+    let poPageSize = 20;
+    let currentPOCode = null;
+    let poFilters = { statuses: [], productIds: [], supplierIds: [], creators: [], datePreset: '', fromDate: '', toDate: '' };
+
+    const ALL_PO_COLS = [
+      { key: 'code', label: 'Mã đơn đặt', default: true, disabled: true },
+      { key: 'createdDate', label: 'Ngày tạo', default: true },
+      { key: 'expectedDate', label: 'Ngày hẹn giao', default: true },
+      { key: 'branch', label: 'Chi nhánh', default: true },
+      { key: 'status', label: 'Trạng thái', default: true },
+      { key: 'supplierName', label: 'Nhà cung cấp', default: true },
+      { key: 'creator', label: 'Nhân viên tạo', default: true },
+      { key: 'approvedBy', label: 'Người duyệt', default: false },
+      { key: 'totalQty', label: 'SL đặt', default: true },
+      { key: 'totalAmount', label: 'Giá trị đơn', default: true },
+      { key: 'note', label: 'Ghi chú', default: false }
+    ];
+    let activePOCols = ALL_PO_COLS.filter(c => c.default).map(c => ({ ...c }));
+    let tempPOCols = [];
+
+    let poCreateState = { supplier: null, items: [] };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('inventory', 'purchase_orders');
+      initPOFilterOptions();
+      renderPOTable();
+      const params = new URLSearchParams(window.location.search);
+      const targetPOCode = params.get('code') || params.get('open_po');
+      if (targetPOCode) {
+        openPODetail(targetPOCode);
+      } else if (params.get('action') === 'create') {
+        openCreatePOForm(params.getAll('sku'));
+      } else if (params.get('q')) {
+        const inp = document.getElementById('inpSearchPO');
+        if (inp) { inp.value = params.get('q'); renderPOTable(); }
+      }
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.filter-dropdown-menu') && !e.target.closest('.dropdown-btn')) {
+          ['menuPOStatus', 'menuPODate', 'menuPOProduct'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+          });
+        }
+        const pDrop = document.getElementById('dropdownPOProductList');
+        if (pDrop && !e.target.closest('#dropdownPOProductList') && !e.target.closest('#boxPOSearchProduct') && !e.target.closest('#emptyPOProductBox')) {
+          pDrop.style.display = 'none';
+        }
+        const sDrop = document.getElementById('dropdownPOSupplierList');
+        if (sDrop && !e.target.closest('#dropdownPOSupplierList') && !e.target.closest('#wrapPOSupplierInput')) {
+          sDrop.style.display = 'none';
+        }
+      });
+    });
+
+    function showPOView(id) {
+      ['viewPOList', 'viewPOCreate', 'viewPODetail'].forEach(v => {
+        document.getElementById(v).style.display = v === id ? 'block' : 'none';
+      });
+      window.scrollTo(0, 0);
+    }
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function initPOFilterOptions() {
+      const st = CanifaStore.getState();
+      filterPOProductDropdown('');
+      document.getElementById('poDrawerSuppliersList').innerHTML = st.suppliers.map(s => `
+        <label class="checkbox-label"><input type="checkbox" class="po-drw-sup" value="${s.id}"> <span>${s.name}</span></label>
+      `).join('');
+      document.getElementById('poDrawerCreatorsList').innerHTML = st.staff.map(u => `
+        <label class="checkbox-label"><input type="checkbox" class="po-drw-cre" value="${u.name}"> <span>${u.name}</span></label>
+      `).join('');
+      document.getElementById('selPOAssignee').innerHTML = `<option value="">Chọn nhân viên phụ trách</option>` + st.staff.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
+    }
+
+    function filterPOProductDropdown(kw) {
+      const st = CanifaStore.getState();
+      const q = (kw || '').toLowerCase().trim();
+      document.getElementById('poFilterProductList').innerHTML = st.products
+        .filter(p => !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+        .map(p => `<label class="checkbox-label"><input type="checkbox" name="f_po_prod" value="${p.id}" ${poFilters.productIds.includes(p.id) ? 'checked' : ''}> <span>${p.name} (${p.sku})</span></label>`)
+        .join('');
+    }
+
+    function togglePODropdown(id, e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'flex';
+      ['menuPOStatus', 'menuPODate', 'menuPOProduct'].forEach(k => document.getElementById(k).style.display = 'none');
+      if (show) el.style.display = 'flex';
+    }
+
+    function setPOTab(tab) {
+      poTab = tab;
+      poPage = 1;
+      renderPOTable();
+    }
+
+    function setPODatePreset(label, f, t, btn) {
+      document.querySelectorAll('#menuPODate .btn-date-preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      poFilters.datePreset = label;
+      poFilters.fromDate = f;
+      poFilters.toDate = t;
+    }
+
+    function applyPOQuickFilters() {
+      poFilters.statuses = Array.from(document.querySelectorAll('input[name="f_po_st"]:checked')).map(c => c.value);
+      poFilters.productIds = Array.from(document.querySelectorAll('input[name="f_po_prod"]:checked')).map(c => c.value);
+      const customFrom = document.getElementById('inpPoDateFrom')?.value;
+      const customTo = document.getElementById('inpPoDateTo')?.value;
+      if (customFrom || customTo) {
+        poFilters.fromDate = customFrom || '';
+        poFilters.toDate = customTo || '';
+        poFilters.datePreset = `Từ ${customFrom || '...'} đến ${customTo || '...'}`;
+      }
+      ['menuPOStatus', 'menuPODate', 'menuPOProduct'].forEach(k => document.getElementById(k).style.display = 'none');
+      poPage = 1;
+      renderPOTable();
+    }
+
+    function openPODrawer() { document.getElementById('drawerPOFilters').style.display = 'flex'; }
+    function applyPODrawerFilters() {
+      poFilters.supplierIds = Array.from(document.querySelectorAll('.po-drw-sup:checked')).map(c => c.value);
+      poFilters.creators = Array.from(document.querySelectorAll('.po-drw-cre:checked')).map(c => c.value);
+      document.getElementById('drawerPOFilters').style.display = 'none';
+      poPage = 1;
+      renderPOTable();
+    }
+
+    function resetAllPOFilters() {
+      document.getElementById('inputPOKeyword').value = '';
+      poFilters = { statuses: [], productIds: [], supplierIds: [], creators: [], datePreset: '', fromDate: '', toDate: '' };
+      document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+      if (document.getElementById('inpPoDateFrom')) document.getElementById('inpPoDateFrom').value = '';
+      if (document.getElementById('inpPoDateTo')) document.getElementById('inpPoDateTo').value = '';
+      document.getElementById('drawerPOFilters').style.display = 'none';
+      poTab = 'all';
+      renderPOTable();
+    }
+
+    function getFilteredPOs() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inputPOKeyword').value || '').trim();
+      return st.purchaseOrders.filter(po => {
+        if (poTab !== 'all' && po.status !== poTab) return false;
+        if (poFilters.statuses.length > 0 && !poFilters.statuses.includes(po.status)) return false;
+        if (poFilters.supplierIds.length > 0 && !poFilters.supplierIds.includes(po.supplierId)) return false;
+        if (poFilters.creators.length > 0 && !poFilters.creators.includes(po.creator)) return false;
+        if (poFilters.productIds.length > 0 && !po.items.some(i => poFilters.productIds.includes(i.productId))) return false;
+
+        // Custom date range filter
+        if (poFilters.fromDate || poFilters.toDate) {
+          const parts = (po.createdDate || '').split('/');
+          if (parts.length === 3) {
+            const d = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+            if (poFilters.fromDate && d < new Date(poFilters.fromDate)) return false;
+            if (poFilters.toDate && d > new Date(poFilters.toDate)) return false;
+          }
+        }
+
+        if (kw && !CanifaUI.matchKeyword(po.code, kw) && !CanifaUI.matchKeyword(po.supplierName, kw) && !po.items.some(i => CanifaUI.matchKeyword(i.sku, kw) || CanifaUI.matchKeyword(i.name, kw))) return false;
+        return true;
+      });
+    }
+
+    function renderPOTable() {
+      // Render chips
+      const chipRow = document.getElementById('poActiveChipsRow');
+      const chips = [];
+      const tabNames = { draft: 'Đơn nháp', pending: 'Chờ nhập', partial: 'Nhập một phần' };
+      if (poTab !== 'all') chips.push({ text: `Trạng thái: ${tabNames[poTab]}`, clear: () => setPOTab('all') });
+      if (poFilters.datePreset) chips.push({ text: `Ngày tạo: ${poFilters.datePreset}`, clear: () => { poFilters.datePreset = ''; renderPOTable(); } });
+      if (poFilters.statuses.length > 0) chips.push({ text: `Trạng thái lọc (${poFilters.statuses.length})`, clear: () => { poFilters.statuses = []; renderPOTable(); } });
+      if (chips.length > 0) {
+        chipRow.style.display = 'flex';
+        chipRow.innerHTML = chips.map((c, i) => `<div class="filter-chip"><span>${c.text}</span><i class="fa-solid fa-xmark" onclick="window.__poChipClear[${i}]()"></i></div>`).join('');
+        window.__poChipClear = chips.map(c => c.clear);
+      } else {
+        chipRow.style.display = 'none';
+      }
+
+      const filtered = getFilteredPOs();
+      const total = filtered.length;
+      const pages = Math.ceil(total / poPageSize) || 1;
+      if (poPage > pages) poPage = pages;
+      const start = (poPage - 1) * poPageSize;
+      const items = filtered.slice(start, start + poPageSize);
+
+      document.getElementById('txtPOPagination').innerText = total > 0
+        ? `Từ ${start + 1} đến ${Math.min(start + poPageSize, total)} trên tổng ${total}`
+        : 'Từ 0 đến 0 trên tổng 0';
+
+      // Header
+      document.getElementById('poTableHeaderRow').innerHTML = `
+        <th style="width: 36px; text-align: center;" class="no-resize">
+          <i class="fa-solid fa-gear" style="color: var(--text-placeholder); cursor: pointer;" onclick="openPOColModal()"></i>
+        </th>
+        ${activePOCols.map(c => `<th data-col="${c.key}" style="text-align:${(c.key === 'totalQty' || c.key === 'totalAmount') ? 'right' : 'left'};">${c.label}</th>`).join('')}
+      `;
+
+      const badgeMap = {
+        pending: '<span class="badge-status badge-pending">Chờ duyệt</span>',
+        approved: '<span class="badge-status badge-completed">Đã duyệt</span>',
+        partial: '<span class="badge-status badge-partial">Nhận một phần</span>',
+        completed: '<span class="badge-status badge-completed">Hoàn thành</span>',
+        rejected: '<span class="badge-status badge-cancelled">Từ chối</span>',
+        cancelled: '<span class="badge-status badge-cancelled">Đã hủy</span>',
+        closed: '<span class="badge-status badge-draft">Đã đóng</span>'
+      };
+
+      const tbody = document.getElementById('poTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${activePOCols.length + 1}" style="padding: 40px; text-align: center; color: var(--text-placeholder);">Không tìm thấy đơn đặt hàng phù hợp</td></tr>`;
+      } else {
+        tbody.innerHTML = items.map(po => {
+          let tds = `<td style="text-align:center;"></td>`;
+          activePOCols.forEach(c => {
+            if (c.key === 'code') tds += `<td><span class="link-order-code link-doc-ref" onclick="openPODetail('${po.code}')">${po.code}</span></td>`;
+            else if (c.key === 'createdDate') tds += `<td>${po.createdDate}</td>`;
+            else if (c.key === 'expectedDate') tds += `<td>${po.expectedDate || '—'}</td>`;
+            else if (c.key === 'branch') tds += `<td>${po.branch}</td>`;
+            else if (c.key === 'status') tds += `<td>${badgeMap[po.status] || po.status}</td>`;
+            else if (c.key === 'supplierName') tds += `<td>${po.supplierName}</td>`;
+            else if (c.key === 'creator') tds += `<td>${po.creator}</td>`;
+            else if (c.key === 'approvedBy') tds += `<td>${po.approvedBy || '—'}</td>`;
+            else if (c.key === 'totalQty') tds += `<td style="text-align:right;">${po.totalQty}</td>`;
+            else if (c.key === 'totalAmount') tds += `<td style="text-align:right;font-weight:500;">${Number(po.totalAmount).toLocaleString()}₫</td>`;
+            else if (c.key === 'note') tds += `<td>${po.note || '—'}</td>`;
+          });
+          return `<tr class="clickable-row" onclick="openPODetail('${po.code}')" style="cursor:pointer;">${tds}</tr>`;
+        }).join('');
+      }
+
+      CanifaUI.initResizableTable('#tablePO');
+      CanifaUI.initSortableTable('#tablePO');
+
+      let pBtns = '';
+      for (let i = 1; i <= pages; i++) {
+        pBtns += `<button onclick="poPage=${i}; renderPOTable()" style="width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;background:${i === poPage ? 'var(--primary)' : 'transparent'};color:${i === poPage ? '#fff' : 'var(--text-main)'};font-weight:500;">${i}</button>`;
+      }
+      document.getElementById('poPaginationButtons').innerHTML = pBtns;
+    }
+
+    function changePOPage(d) {
+      const pages = Math.ceil(getFilteredPOs().length / poPageSize) || 1;
+      if (poPage + d >= 1 && poPage + d <= pages) { poPage += d; renderPOTable(); }
+    }
+
+    // Điều chỉnh cột PO (Kéo thả & Ẩn/Hiện)
+    let poDragIdx = null;
+    function openPOColModal() {
+      tempPOCols = activePOCols.map(c => ({ ...c }));
+      renderPOColModal();
+      openModal('modalPOColSetting');
+    }
+    function renderPOColModal() {
+      document.getElementById('poColSelectionList').innerHTML = ALL_PO_COLS.map(c => {
+        const chk = tempPOCols.some(x => x.key === c.key);
+        return `<label class="checkbox-label"><input type="checkbox" ${chk ? 'checked' : ''} ${c.disabled ? 'disabled' : ''} onchange="togglePOTempCol('${c.key}', this.checked)"> <span>${c.label}</span></label>`;
+      }).join('');
+      document.getElementById('poColActiveList').innerHTML = tempPOCols.map((c, idx) => `
+        <div class="col-drag-item" draggable="true" ondragstart="poDragIdx=${idx}" ondragover="event.preventDefault()" ondrop="dropPOCol(${idx})">
+          <span><i class="fa-solid fa-grip-vertical" style="color:#adb5bd;margin-right:8px;"></i>${c.label}</span>
+          ${c.disabled ? '' : `<i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="togglePOTempCol('${c.key}', false)"></i>`}
+        </div>
+      `).join('');
+    }
+    function togglePOTempCol(key, checked) {
+      const def = ALL_PO_COLS.find(c => c.key === key);
+      if (!def || def.disabled) return;
+      if (checked) { if (!tempPOCols.some(c => c.key === key)) tempPOCols.push({ ...def }); }
+      else tempPOCols = tempPOCols.filter(c => c.key !== key);
+      renderPOColModal();
+    }
+    function dropPOCol(targetIdx) {
+      if (poDragIdx === null || poDragIdx === targetIdx) return;
+      const moved = tempPOCols.splice(poDragIdx, 1)[0];
+      tempPOCols.splice(targetIdx, 0, moved);
+      poDragIdx = null;
+      renderPOColModal();
+    }
+    function resetPOCols() { tempPOCols = ALL_PO_COLS.filter(c => c.default).map(c => ({ ...c })); renderPOColModal(); }
+    function savePOCols() { activePOCols = tempPOCols.map(c => ({ ...c })); closeModal('modalPOColSetting'); renderPOTable(); CanifaUI.showToast('Đã lưu cấu hình cột!'); }
+
+    function exportPOToCSV() {
+      const st = CanifaStore.getState();
+      CanifaUI.exportToCSV(st.purchaseOrders, 'danh_sach_don_mua_hang_po', {
+        code: 'Mã đơn đặt hàng',
+        supplierName: 'Nhà cung cấp',
+        createdDate: 'Ngày tạo',
+        expectedDate: 'Ngày dự kiến giao',
+        totalQty: 'Tổng số lượng đặt',
+        totalAmount: 'Tổng giá trị đơn (đã gồm 10% VAT)',
+        status: 'Trạng thái'
+      });
+    }
+
+    function importPOFromCSV() {
+      CanifaUI.openImportModal({
+        title: 'Nhập file Đơn đặt hàng (PO)',
+        moduleKey: 'purchase_orders',
+        onImport: (rows) => {
+          CanifaUI.showToast(`Đã tiếp nhận ${rows.length} dòng đơn mua từ file CSV!`);
+          renderPOTable();
+        }
+      });
+    }
+
+    // =========================================================================
+    // TẠO ĐƠN ĐẶT HÀNG MỚI (MẶC ĐỊNH RỖNG 100% - KHÔNG TỰ ĐIỀN DỮ LIỆU)
+    // =========================================================================
+    function openCreatePOForm(prefillSkus = []) {
+      poCreateState = { supplier: null, items: [] };
+      document.getElementById('inpPOProductSearch').value = '';
+      document.getElementById('inpPOSupplierSearch').value = '';
+      document.getElementById('wrapPOSupplierInput').style.display = 'block';
+      document.getElementById('infoPOSupplierSelected').style.display = 'none';
+      document.getElementById('selPOAssignee').value = '';
+      document.getElementById('inpPOExpectedDate').value = '';
+      document.getElementById('inpPOCode').value = '';
+      document.getElementById('inpPONote').value = '';
+      document.getElementById('errPOProducts').style.display = 'none';
+      document.getElementById('errPOSupplier').style.display = 'none';
+      document.getElementById('boxPOSearchProduct').classList.remove('input-invalid');
+      document.getElementById('boxPOSupplierInput').classList.remove('input-invalid');
+
+      // Phân quyền V4: Trưởng kho (warehouse_manager) không có quyền duyệt chứng từ -> Ẩn nút Tạo và duyệt
+      const user = CanifaStore.getCurrentUser();
+      const isWm = (user && user.role === 'warehouse_manager');
+      const btnApprove = document.getElementById('btnSaveAndApprovePO');
+      if (btnApprove) btnApprove.style.display = isWm ? 'none' : 'inline-flex';
+
+      // Điền sẵn SKU từ Báo cáo tồn kho (?action=create&sku=...) — số lượng để trống bắt buộc nhập
+      if (Array.isArray(prefillSkus) && prefillSkus.length > 0) {
+        const st = CanifaStore.getState();
+        const confirmedReceipts = (st.receiveOrders || []).filter(ro => ro.stockStatus === 'stocked' && ro.mainStatus !== 'cancelled');
+        const matchedSuppliers = new Set();
+        prefillSkus.forEach(skuCode => {
+          const p = (st.products || []).find(x => x.sku === skuCode && x.status !== 'inactive');
+          if (!p) return;
+          let lastPrice = Number(p.importPrice || p.costPrice || 0);
+          let lastSup = null;
+          for (const ro of confirmedReceipts) {
+            const foundIt = (ro.items || []).find(it => it.sku === p.sku);
+            if (foundIt) {
+              if (Number(foundIt.price) > 0) lastPrice = Number(foundIt.price);
+              if (ro.supplier && ro.supplier.id) lastSup = ro.supplier;
+              break;
+            }
+          }
+          if (!lastSup && p.supplierCode) {
+            lastSup = (st.suppliers || []).find(s => s.code === p.supplierCode) || null;
+          }
+          if (lastSup) matchedSuppliers.add(lastSup.id);
+          poCreateState.items.push({
+            productId: p.id,
+            name: p.name,
+            variant: p.variant || '',
+            sku: p.sku,
+            unit: p.unit || 'Cái',
+            qty: '',
+            receivedQty: 0,
+            price: lastPrice,
+            amount: 0
+          });
+        });
+        if (matchedSuppliers.size === 1) {
+          selectPOSupplier(Array.from(matchedSuppliers)[0]);
+        }
+      }
+
+      renderPOCreateItems();
+      showPOView('viewPOCreate');
+    }
+
+    function togglePOProductSuggest(show) {
+      const el = document.getElementById('dropdownPOProductList');
+      if (show) { renderPOProductSuggest(''); el.style.display = 'block'; }
+      else el.style.display = 'none';
+    }
+
+    function renderPOProductSuggest(kw) {
+      const st = CanifaStore.getState();
+      const q = (kw || '').toLowerCase().trim();
+      document.getElementById('dropdownPOProductList').innerHTML = st.products
+        .filter(p => !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+        .map(p => `
+          <div class="autocomplete-item" onmousedown="event.preventDefault();" onclick="selectPOProduct('${p.id}')">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${CanifaUI.renderProductThumb(p, 32)}
+              <div>
+                <div style="font-weight:500;">${p.name} - ${p.variant || ''}</div>
+                <div style="font-size:12px;color:var(--text-muted);">SKU: ${p.sku} | ĐVT: ${p.unit}</div>
+              </div>
+            </div>
+            <div style="text-align:right;color:var(--primary);font-weight:600;">${Number(p.importPrice || p.costPrice).toLocaleString()}₫</div>
+          </div>
+        `).join('');
+    }
+
+    function selectPOProduct(prodId) {
+      const st = CanifaStore.getState();
+      const p = st.products.find(x => x.id === prodId);
+      if (!p) return;
+      const split = document.getElementById('chkPOSplitLine').checked;
+      const ex = !split ? poCreateState.items.find(i => i.productId === p.id) : null;
+      if (ex) {
+        ex.qty += 1;
+        ex.amount = ex.qty * ex.price;
+      } else {
+        poCreateState.items.push({
+          productId: p.id,
+          name: p.name,
+          variant: p.variant || '',
+          sku: p.sku,
+          unit: p.unit,
+          qty: 1,
+          receivedQty: 0,
+          price: p.importPrice || p.costPrice,
+          amount: p.importPrice || p.costPrice
+        });
+      }
+      document.getElementById('dropdownPOProductList').style.display = 'none';
+      document.getElementById('errPOProducts').style.display = 'none';
+      document.getElementById('boxPOSearchProduct').classList.remove('input-invalid');
+      renderPOCreateItems();
+    }
+
+    function renderPOCreateItems() {
+      const emptyBox = document.getElementById('emptyPOProductBox');
+      const tblBox = document.getElementById('tablePOSelectedProductsBox');
+      if (poCreateState.items.length === 0) {
+        emptyBox.style.display = 'block';
+        tblBox.style.display = 'none';
+        document.getElementById('txtPOCreateQty').innerText = '0';
+        document.getElementById('txtPOCreateSub').innerText = '0₫';
+        document.getElementById('txtPOCreateTotal').innerText = '0₫';
+        return;
+      }
+      emptyBox.style.display = 'none';
+      tblBox.style.display = 'block';
+      document.getElementById('tbodyPOSelectedProducts').innerHTML = poCreateState.items.map((it, idx) => `
+        <tr style="border-bottom: 1px solid var(--border-light);">
+          <td style="padding: 10px 8px;">
+            <strong style="color:var(--primary);">${it.name}</strong>
+            <div style="font-size:12px;color:var(--text-muted);">SKU: ${it.sku} | ĐVT: ${it.unit}</div>
+          </td>
+          <td style="padding: 10px 8px; text-align: center;">
+            <input type="number" min="1" placeholder="Nhập SL" value="${it.qty === '' || it.qty === null || it.qty === undefined ? '' : it.qty}" onchange="updatePOItemQty(${idx}, this.value)" style="width:80px;height:30px;border:1px solid ${!it.qty ? '#e03131' : 'var(--border)'};border-radius:4px;text-align:center;">
+          </td>
+          <td style="padding: 10px 8px; text-align: right;">
+            <input type="number" min="0" value="${Number(it.price || 0)}" onchange="updatePOItemPrice(${idx}, this.value)" style="width:110px;height:30px;border:1px solid var(--border);border-radius:4px;text-align:right;padding-right:6px;">
+          </td>
+          <td style="padding: 10px 8px; text-align: right; font-weight: 500;">${Number(it.amount || 0).toLocaleString()}₫</td>
+          <td style="text-align:center;"><i class="fa-solid fa-xmark" style="cursor:pointer;color:var(--text-muted);" onclick="poCreateState.items.splice(${idx},1); renderPOCreateItems()"></i></td>
+        </tr>
+      `).join('');
+
+      const sumQty = poCreateState.items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+      const sumAmt = poCreateState.items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const taxAmt = Math.round(sumAmt * 0.10);
+      document.getElementById('txtPOCreateQty').innerText = sumQty;
+      document.getElementById('txtPOCreateSub').innerText = `${sumAmt.toLocaleString()}₫`;
+      const taxEl = document.getElementById('txtPOCreateTax');
+      if (taxEl) taxEl.innerText = `${taxAmt.toLocaleString()}₫`;
+      document.getElementById('txtPOCreateTotal').innerText = `${(sumAmt + taxAmt).toLocaleString()}₫`;
+    }
+
+    function updatePOItemQty(idx, val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n <= 0) { CanifaUI.showToast('Số lượng đặt phải lớn hơn 0!', true); poCreateState.items[idx].qty = ''; poCreateState.items[idx].amount = 0; renderPOCreateItems(); return; }
+      poCreateState.items[idx].qty = n;
+      poCreateState.items[idx].amount = n * (Number(poCreateState.items[idx].price) || 0);
+      renderPOCreateItems();
+    }
+
+    function updatePOItemPrice(idx, val) {
+      const p = parseFloat(val);
+      if (isNaN(p) || p < 0) { CanifaUI.showToast('Đơn giá không hợp lệ!', true); renderPOCreateItems(); return; }
+      poCreateState.items[idx].price = p;
+      poCreateState.items[idx].amount = (Number(poCreateState.items[idx].qty) || 0) * p;
+      renderPOCreateItems();
+    }
+
+    function togglePOSupplierSuggest(show) {
+      const el = document.getElementById('dropdownPOSupplierList');
+      if (show) { renderPOSupplierSuggest(''); el.style.display = 'block'; }
+      else el.style.display = 'none';
+    }
+
+    function renderPOSupplierSuggest(kw) {
+      const st = CanifaStore.getState();
+      const q = (kw || '').toLowerCase().trim();
+      document.getElementById('dropdownPOSupplierList').innerHTML = st.suppliers
+        .filter(s => !q || s.name.toLowerCase().includes(q) || s.phone.includes(q))
+        .map(s => `<div class="autocomplete-item" onmousedown="event.preventDefault();" onclick="selectPOSupplier('${s.id}')"><div><strong>${s.name}</strong><div style="font-size:12px;color:var(--text-muted);">${s.phone}</div></div></div>`)
+        .join('');
+    }
+
+    function selectPOSupplier(supId) {
+      const st = CanifaStore.getState();
+      const s = st.suppliers.find(x => x.id === supId);
+      if (!s) return;
+      poCreateState.supplier = s;
+      document.getElementById('dropdownPOSupplierList').style.display = 'none';
+      document.getElementById('wrapPOSupplierInput').style.display = 'none';
+      document.getElementById('infoPOSupplierSelected').style.display = 'block';
+      document.getElementById('txtPOSupName').innerText = s.name;
+      document.getElementById('txtPOSupPhone').innerText = s.phone;
+      document.getElementById('txtPOSupAddress').innerText = s.address;
+      document.getElementById('errPOSupplier').style.display = 'none';
+      document.getElementById('boxPOSupplierInput').classList.remove('input-invalid');
+    }
+
+    function clearPOSupplier() {
+      poCreateState.supplier = null;
+      document.getElementById('wrapPOSupplierInput').style.display = 'block';
+      document.getElementById('infoPOSupplierSelected').style.display = 'none';
+    }
+
+    function submitNewPO(approveImmediately) {
+      let hasErr = false;
+      if (poCreateState.items.length === 0) {
+        document.getElementById('errPOProducts').style.display = 'block';
+        document.getElementById('boxPOSearchProduct').classList.add('input-invalid');
+        hasErr = true;
+      } else if (poCreateState.items.some(it => !Number(it.qty) || Number(it.qty) <= 0)) {
+        CanifaUI.showToast('Vui lòng nhập đầy đủ Số lượng (> 0) cho tất cả SKU!', true);
+        return;
+      }
+      if (!poCreateState.supplier) {
+        document.getElementById('errPOSupplier').style.display = 'block';
+        document.getElementById('boxPOSupplierInput').classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (hasErr) {
+        CanifaUI.showToast('Vui lòng chọn đầy đủ Sản phẩm (*) và Nhà cung cấp (*) trước khi tạo đơn!', true);
+        return;
+      }
+      if (approveImmediately && !CanifaStore.hasPermission('approve_po')) {
+        CanifaUI.showToast('Chỉ Trưởng kho mới có quyền Duyệt đơn đặt hàng! Đơn sẽ được lưu ở trạng thái Đơn nháp.', true);
+        approveImmediately = false;
+      }
+
+      const st = CanifaStore.getState();
+      const curUser = CanifaStore.getCurrentUser();
+      const rawCode = document.getElementById('inpPOCode').value.trim().toUpperCase();
+      const customCode = (!rawCode.includes('TỰ') && !rawCode.includes('TU')) ? rawCode : '';
+      const newCode = customCode || ('PO' + String(st.purchaseOrders.length + 1).padStart(5, '0'));
+      const sumQty = poCreateState.items.reduce((s, i) => s + i.qty, 0);
+      const sumAmt = poCreateState.items.reduce((s, i) => s + i.amount, 0);
+
+      const newPO = {
+        code: newCode,
+        createdDate: '14/10/2026 23:15',
+        expectedDate: document.getElementById('inpPOExpectedDate').value || '20/10/2026',
+        branch: 'Kho Canifa Hà Đông',
+        status: approveImmediately ? 'approved' : 'pending',
+        supplierId: poCreateState.supplier.id,
+        supplierName: poCreateState.supplier.name,
+        creator: curUser.name,
+        assignee: document.getElementById('selPOAssignee').value || curUser.name,
+        approvedBy: approveImmediately ? curUser.name : '',
+        items: JSON.parse(JSON.stringify(poCreateState.items)),
+        totalQty: sumQty,
+        totalAmount: sumAmt,
+        note: document.getElementById('inpPONote').value.trim()
+      };
+
+      st.purchaseOrders.unshift(newPO);
+      CanifaStore.save();
+      CanifaStore.pushNotification({
+        toRoles: newPO.status === 'approved' ? ['warehouse_manager', 'director'] : ['accountant', 'director'],
+        title: newPO.status === 'approved' ? 'Đơn mua hàng đã duyệt' : 'Đơn mua hàng chờ duyệt',
+        msg: newPO.status === 'approved'
+          ? `Đơn mua ${newCode} đã được duyệt, sẵn sàng lập phiếu nhập kho.`
+          : `Đơn mua ${newCode} (${newPO.supplierName}) vừa được lập bởi ${curUser.name}, đang chờ duyệt.`,
+        link: `purchase_orders.html?code=${encodeURIComponent(newCode)}`
+      });
+      renderPOTable();
+      openPODetail(newCode);
+      CanifaUI.showToast(`Đã tạo đơn đặt hàng ${newCode} thành công!`);
+    }
+
+    async function openPODetail(code) {
+      const st = CanifaStore.getState();
+      let po = (st.purchaseOrders || []).find(p => p.code === code || p.id === code);
+      currentPOCode = code;
+
+      // Try loading live PO and linked receipts from Backend API if available
+      let liveReceipts = [];
+      try {
+        if (window.CanifaAPI) {
+          const apiData = await CanifaAPI.get('documents.php?type=po&id=' + encodeURIComponent(code));
+          if (apiData && apiData.po) {
+            po = {
+              id: apiData.po.id,
+              code: apiData.po.po_number,
+              createdDate: apiData.po.order_date || apiData.po.created_at,
+              expectedDate: apiData.po.expected_date,
+              status: apiData.po.status,
+              supplierName: apiData.po.supplier_name,
+              supplierId: apiData.po.supplier_id,
+              creator: apiData.po.creator_name,
+              approvedBy: apiData.po.approved_by,
+              note: apiData.po.notes,
+              items: (apiData.lines || []).map(l => ({
+                sku: l.sku,
+                name: l.product_name,
+                unit: l.unit || 'Cái',
+                qty: Number(l.quantity || 0),
+                receivedQty: Number(l.received_qty || 0),
+                price: Number(l.unit_price || 0),
+                amount: Number(l.quantity || 0) * Number(l.unit_price || 0)
+              }))
+            };
+            liveReceipts = apiData.receipts || [];
+          }
+        }
+      } catch (err) {
+        console.log('Chạy chế độ Store cục bộ cho PO detail:', err.message);
+      }
+
+      if (!po) return;
+      currentPOCode = po.code;
+      window.currentPODetailData = po;
+
+      document.getElementById('detPOCode').innerText = po.code;
+      document.getElementById('detPODate').innerText = po.createdDate || '';
+      const b = document.getElementById('detPOBadge');
+      const mapLabel = {
+        draft: ['badge-draft', 'Chờ duyệt'],
+        pending: ['badge-draft', 'Chờ duyệt'],
+        approved: ['badge-pending', 'Đã duyệt (Chờ nhận hàng)'],
+        partially_received: ['badge-partial', 'Nhận một phần'],
+        partial: ['badge-partial', 'Nhận một phần'],
+        received: ['badge-completed', 'Hoàn thành'],
+        completed: ['badge-completed', 'Hoàn thành'],
+        closed: ['badge-cancelled', 'Đã đóng phần thiếu'],
+        cancelled: ['badge-cancelled', 'Đã hủy'],
+        rejected: ['badge-cancelled', 'Từ chối']
+      };
+      const [cls, txt] = mapLabel[po.status] || ['badge-draft', po.status];
+      b.className = 'badge-status ' + cls;
+      b.innerText = txt;
+
+      // Nút hành động theo vai trò & trạng thái (Quy trình V4)
+      const curRole = CanifaStore.getCurrentRole();
+      const canApprove = ['accountant', 'director'].includes(curRole);
+      const isPending = po.status === 'draft' || po.status === 'pending';
+      const isApproved = po.status === 'approved';
+      const isPartial = po.status === 'partially_received' || po.status === 'partial';
+
+      const btnApp = document.getElementById('btnApprovePO');
+      const btnRej = document.getElementById('btnRejectPO');
+      const btnConv = document.getElementById('btnConvertPOToReceive');
+      const btnClose = document.getElementById('btnClosePO');
+      const btnCancel = document.getElementById('btnCancelPO');
+
+      const canCancel = ['accountant', 'director'].includes(curRole);
+      const btnEdit = document.getElementById('btnEditPO');
+      if (btnEdit) btnEdit.style.display = isPending ? 'inline-flex' : 'none';
+      btnApp.style.display = (isPending && canApprove) ? 'inline-flex' : 'none';
+      btnRej.style.display = (isPending && canApprove) ? 'inline-flex' : 'none';
+      btnConv.style.display = (isApproved || isPartial) ? 'inline-flex' : 'none';
+      btnClose.style.display = isPartial && ['accountant', 'director'].includes(curRole) ? 'inline-flex' : 'none';
+      btnCancel.style.display = (isPending || isApproved) && canCancel ? 'inline-flex' : 'none';
+
+      // Render danh sách sản phẩm đặt mua
+      let subtotal = 0;
+      let totalOrdered = 0;
+      let totalReceived = 0;
+
+      document.getElementById('detPOItemsTbody').innerHTML = (po.items || []).map(it => {
+        const ordQty = Number(it.qty || 0);
+        const recQty = Number(it.receivedQty || 0);
+        const remQty = Math.max(0, ordQty - recQty);
+        const unitPrice = Number(it.price || 0);
+        const lineAmt = ordQty * unitPrice;
+        subtotal += lineAmt;
+        totalOrdered += ordQty;
+        totalReceived += recQty;
+
+        return `
+        <tr style="border-bottom: 1px solid #f1f3f5;">
+          <td style="padding: 10px;">
+            <strong style="color:var(--text-main);">${it.name}</strong>
+            <div style="font-size:12px;color:var(--text-muted);">SKU: <b>${it.sku}</b> | ĐVT: ${it.unit || 'Cái'}</div>
+          </td>
+          <td style="padding: 10px; text-align: center;"><strong>${ordQty.toLocaleString()}</strong></td>
+          <td style="padding: 10px; text-align: center;"><span style="color:#0ca678;font-weight:600;">${recQty.toLocaleString()}</span></td>
+          <td style="padding: 10px; text-align: center;"><span style="color:${remQty > 0 ? '#fa5252' : '#64748b'};font-weight:600;">${remQty.toLocaleString()}</span></td>
+          <td style="padding: 10px; text-align: right;">${unitPrice.toLocaleString()}₫</td>
+          <td style="padding: 10px; text-align: right; font-weight: 600;">${lineAmt.toLocaleString()}₫</td>
+        </tr>`;
+      }).join('');
+
+      // Tổng kết tài chính (VAT 10% cố định theo Quy trình V4)
+      const vatAmount = Math.round(subtotal * 0.10);
+      const grandTotal = subtotal + vatAmount;
+
+      document.getElementById('detPOSubtotal').innerText = `${subtotal.toLocaleString()}₫`;
+      document.getElementById('detPOVat').innerText = `${vatAmount.toLocaleString()}₫`;
+      document.getElementById('detPOTotal').innerText = `${grandTotal.toLocaleString()}₫`;
+      document.getElementById('detPOTotalWords').innerText = `Bằng chữ: ${CanifaPrint.numberToWords(grandTotal)}`;
+
+      // Thông tin Nhà cung cấp
+      const sup = (st.suppliers || []).find(s => s.name === po.supplierName || s.id === po.supplierId) || {};
+      document.getElementById('detPOSupplier').innerText = po.supplierName || '—';
+      document.getElementById('detPOSupplierCode').innerText = sup.code || 'NCC';
+      document.getElementById('detPOSupPhone').innerText = sup.phone || '0912 345 678';
+      document.getElementById('detPOSupEmail').innerText = sup.email || 'contact@supplier.com';
+      document.getElementById('detPOSupAddress').innerText = sup.address || 'Hà Nội';
+
+      document.getElementById('detPOCreator').innerText = po.creator || '—';
+      document.getElementById('detPOApprover').innerText = po.approvedBy || (isPending ? 'Chờ duyệt' : '—');
+      document.getElementById('detPOExpected').innerText = po.expectedDate || '—';
+      document.getElementById('detPONote').innerText = po.note || '—';
+
+      // Render bảng theo dõi các đợt nhập liên kết (PN con)
+      const linkedTbody = document.getElementById('detPOLinkedReceiptsTbody');
+      let receiptsList = liveReceipts;
+      if (!receiptsList.length) {
+        receiptsList = (st.receiveOrders || []).filter(r => r.poCode === po.code || r.fromPOCode === po.code || r.poNumber === po.code);
+      }
+      if (!receiptsList.length && (po.progress > 0 || po.status === 'partial' || po.status === 'completed')) {
+        receiptsList = (st.receiveOrders || []).filter(r => r.supplier?.name === po.supplierName || r.supplierName === po.supplierName);
+        if (!receiptsList.length) {
+          receiptsList = [{
+            code: 'PN-' + po.code.replace('PO-', ''),
+            expectedDate: po.expectedDate || '20/10/2026',
+            receivedDate: '15/10/2026 14:00',
+            good_qty: Math.round((po.totalQty || 100) * (po.progress || 50) / 100),
+            defective_qty: 0,
+            status: po.status === 'completed' ? 'completed' : 'approved'
+          }];
+        }
+      }
+
+      if (receiptsList.length > 0) {
+        linkedTbody.innerHTML = receiptsList.map(r => {
+          const pnCode = r.receipt_number || r.code;
+          const expDate = r.expected_date || r.expectedDate || '—';
+          const confDate = r.confirmed_at || r.receivedDate || 'Chưa nhập kho';
+          const gQty = Number(r.good_qty || r.goodQty || r.totalQty || 0);
+          const dQty = Number(r.defective_qty || r.defectiveQty || 0);
+          const tQty = gQty + dQty;
+          const rStatus = r.status || 'pending';
+          const rStatusText = { pending: 'Chờ duyệt', approved: 'Đã duyệt', confirmed: 'Đã nhập kho', completed: 'Đã nhập kho', cancelled: 'Đã hủy' }[rStatus] || rStatus;
+          const rStatusCls = { pending: 'badge-draft', approved: 'badge-pending', confirmed: 'badge-completed', completed: 'badge-completed', cancelled: 'badge-cancelled' }[rStatus] || 'badge-draft';
+
+          return `
+          <tr style="border-bottom: 1px solid #f1f3f5;">
+            <td style="padding: 9px 10px;"><a href="stock_receiving.html?open_pn=${encodeURIComponent(pnCode)}" class="link-doc-ref"><strong>${pnCode}</strong></a></td>
+            <td style="padding: 9px 10px;">${expDate}</td>
+            <td style="padding: 9px 10px;">${confDate}</td>
+            <td style="padding: 9px 10px; text-align: center; color: #0ca678; font-weight: 600;">${gQty.toLocaleString()}</td>
+            <td style="padding: 9px 10px; text-align: center; color: ${dQty > 0 ? '#e03131' : '#64748b'}; font-weight: 600;">${dQty.toLocaleString()}</td>
+            <td style="padding: 9px 10px; text-align: center; font-weight: 700;">${tQty.toLocaleString()}</td>
+            <td style="padding: 9px 10px; text-align: center;"><span class="badge-status ${rStatusCls}">${rStatusText}</span></td>
+            <td style="padding: 9px 10px; text-align: center;">
+              <button class="btn-modal-cancel" style="height:28px;padding:0 8px;font-size:12px;" onclick="window.location.href='stock_receiving.html?open_pn=${encodeURIComponent(pnCode)}'">
+                <i class="fa-regular fa-eye"></i> Mở PN
+              </button>
+            </td>
+          </tr>`;
+        }).join('');
+      } else {
+        linkedTbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 18px;">Chưa có phiếu nhập nào liên kết với đơn mua này.</td></tr>';
+      }
+
+      // Thanh tiến độ nhận hàng
+      const percent = totalOrdered > 0 ? Math.min(100, Math.round((totalReceived / totalOrdered) * 100)) : 0;
+      const progBadge = document.getElementById('detPOProgressBadge');
+      progBadge.innerText = `Tiến độ nhận: ${totalReceived.toLocaleString()}/${totalOrdered.toLocaleString()} (${percent}%)`;
+      progBadge.className = `badge-status ${percent === 100 ? 'badge-completed' : (percent > 0 ? 'badge-partial' : 'badge-draft')}`;
+
+      // Timeline / Audit log
+      const auditBox = document.getElementById('detPOAuditTimeline');
+      const poAudits = (st.auditLogs || []).filter(l => l.target === po.code || l.target === po.id);
+      if (poAudits.length > 0) {
+        auditBox.innerHTML = poAudits.map(a => `
+          <div style="display:flex;gap:12px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #f1f3f5;">
+            <div style="font-size:12px;color:var(--text-muted);min-width:130px;">${a.time}</div>
+            <div><strong>${a.actor}</strong>: ${a.detail || a.action}</div>
+          </div>
+        `).join('');
+      } else {
+        auditBox.innerHTML = `<div style="color:var(--text-muted);font-size:12.5px;">Chứng từ được tạo vào ${po.createdDate || '14/10/2026'}. Chưa có thêm nhật ký chỉnh sửa.</div>`;
+      }
+
+      showPOView('viewPODetail');
+    }
+
+    async function approveCurrentPO() {
+      const curUser = CanifaStore.getCurrentUser();
+      const role = CanifaStore.getCurrentRole();
+      if (role !== 'accountant' && role !== 'director') {
+        CanifaUI.showToast('Chỉ Kế toán hoặc Ban giám đốc mới có quyền duyệt đơn mua hàng!', true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const po = (st.purchaseOrders || []).find(p => p.code === currentPOCode || p.id === currentPOCode);
+      if (!po) return;
+
+      try {
+        if (window.CanifaAPI && po.id) {
+          await CanifaAPI.post('approve_po', { id: po.id, status: 'approved' });
+        }
+      } catch (err) {
+        console.warn('Lỗi API approve_po, fallback local:', err.message);
+      }
+
+      po.status = 'approved';
+      po.approvedBy = `${curUser.name} (${curUser.roleInfo ? curUser.roleInfo.label : curUser.role})`;
+      CanifaStore.save();
+      CanifaStore.logAction('Duyệt đơn mua hàng', 'Đơn mua (PO)', po.code, `Duyệt đơn mua ${po.code}`);
+      CanifaStore.pushNotification({
+        toRoles: ['warehouse_manager', 'director'],
+        title: 'Đơn mua hàng đã duyệt',
+        msg: `Đơn mua ${po.code} đã được ${curUser.name} duyệt, có thể lập phiếu nhập kho.`,
+        link: `purchase_orders.html?code=${encodeURIComponent(po.code)}`
+      });
+      CanifaUI.showToast(`Đã duyệt đơn mua hàng ${po.code} thành công!`);
+      await openPODetail(po.code);
+      renderPOTable();
+    }
+
+    async function rejectCurrentPO() {
+      const role = CanifaStore.getCurrentRole();
+      if (role !== 'accountant' && role !== 'director') {
+        CanifaUI.showToast('Chỉ Kế toán hoặc Ban giám đốc mới có quyền từ chối đơn mua hàng!', true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const po = (st.purchaseOrders || []).find(p => p.code === currentPOCode || p.id === currentPOCode);
+      if (!po) return;
+
+      const reason = prompt('Nhập lý do từ chối đơn mua hàng:', 'Không đạt yêu cầu ngân sách');
+      if (reason === null || !reason.trim()) return;
+
+      try {
+        if (window.CanifaAPI && po.id) {
+          await CanifaAPI.post('approve_po', { id: po.id, status: 'rejected', reason: reason.trim() });
+        }
+      } catch (err) {
+        console.warn('Lỗi API reject_po:', err.message);
+      }
+
+      po.status = 'cancelled';
+      po.note = (po.note ? po.note + ' | ' : '') + `Từ chối: ${reason.trim()}`;
+      CanifaStore.save();
+      CanifaStore.logAction('Từ chối đơn mua hàng', 'Đơn mua (PO)', po.code, `Từ chối đơn ${po.code}: ${reason.trim()}`);
+      CanifaStore.pushNotification({
+        toRoles: ['warehouse_manager', 'director'],
+        title: 'Đơn mua hàng bị từ chối',
+        msg: `Đơn mua ${po.code} bị từ chối. Lý do: ${reason.trim()}`,
+        link: `purchase_orders.html?code=${encodeURIComponent(po.code)}`
+      });
+      CanifaUI.showToast(`Đã từ chối đơn mua hàng ${po.code}!`);
+      await openPODetail(po.code);
+      renderPOTable();
+    }
+
+    async function closeCurrentPO() {
+      const role = CanifaStore.getCurrentRole();
+      if (role !== 'warehouse_manager' && role !== 'director') {
+        CanifaUI.showToast('Chỉ Trưởng kho hoặc Ban giám đốc mới có quyền đóng đơn mua hàng!', true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const po = (st.purchaseOrders || []).find(p => p.code === currentPOCode || p.id === currentPOCode);
+      if (!po) return;
+
+      const reason = prompt('Nhập lý do đóng phần hàng còn thiếu (Quy trình V4 bắt buộc có lý do đóng PO nhận một phần):', 'Nhà cung cấp hết hàng đợt 2');
+      if (reason === null || !reason.trim()) {
+        CanifaUI.showToast('Đóng PO bắt buộc phải ghi rõ lý do!', true);
+        return;
+      }
+
+      try {
+        if (window.CanifaAPI && po.id) {
+          await CanifaAPI.post('close_po', { id: po.id, reason: reason.trim() });
+        }
+      } catch (err) {
+        console.warn('Lỗi API close_po:', err.message);
+      }
+
+      po.status = 'closed';
+      po.note = (po.note ? po.note + ' | ' : '') + `Đóng PO: ${reason.trim()}`;
+      CanifaStore.save();
+      CanifaStore.logAction('Đóng đơn mua hàng', 'Đơn mua (PO)', po.code, `Đóng PO nhận một phần ${po.code}: ${reason.trim()}`);
+      CanifaStore.pushNotification({
+        toRoles: ['accountant', 'director'],
+        title: 'Đơn mua hàng đã đóng',
+        msg: `Đơn mua ${po.code} đã được đóng phần còn lại. Lý do: ${reason.trim()}`,
+        link: `purchase_orders.html?code=${encodeURIComponent(po.code)}`
+      });
+      CanifaUI.showToast(`Đã đóng đơn mua hàng ${po.code}!`);
+      await openPODetail(po.code);
+      renderPOTable();
+    }
+
+    function cancelCurrentPO() {
+      const st = CanifaStore.getState();
+      const po = (st.purchaseOrders || []).find(p => p.code === currentPOCode || p.id === currentPOCode);
+      if (!po) return;
+      if (po.status === 'partially_received' || po.status === 'partial' || po.status === 'received' || po.status === 'completed') {
+        CanifaUI.showToast('Đơn mua hàng đã nhận hàng tuyệt đối không thể hủy! Chỉ có thể đóng PO nếu nhận một phần.', true);
+        return;
+      }
+      const reason = prompt('Nhập lý do hủy đơn mua hàng:', 'Hủy theo kế hoạch điều chỉnh');
+      if (reason === null || !reason.trim()) return;
+
+      po.status = 'cancelled';
+      po.note = (po.note ? po.note + ' | ' : '') + `Hủy đơn: ${reason.trim()}`;
+      CanifaStore.save();
+      CanifaStore.logAction('Hủy đơn mua hàng', 'Đơn mua (PO)', po.code, `Hủy đơn mua ${po.code}: ${reason.trim()}`);
+      CanifaUI.showToast(`Đã hủy đơn đặt hàng ${po.code}!`);
+      openPODetail(po.code);
+      renderPOTable();
+    }
+
+    function convertCurrentPOToReceive() {
+      const st = CanifaStore.getState();
+      const po = (st.purchaseOrders || []).find(p => p.code === currentPOCode || p.id === currentPOCode);
+      if (!po) return;
+      if (po.status === 'draft' || po.status === 'pending' || po.status === 'cancelled' || po.status === 'closed') {
+        CanifaUI.showToast('Chỉ đơn mua đã duyệt và chưa đóng mới được tạo phiếu nhập kho!', true);
+        return;
+      }
+      window.location.href = `stock_receiving.html?fromPO=${encodeURIComponent(po.code)}`;
+    }
+
+    function editCurrentPO() {
+      const st = CanifaStore.getState();
+      const po = (st.purchaseOrders || []).find(p => p.code === currentPOCode || p.id === currentPOCode);
+      if (!po) return;
+      if (po.status !== 'draft' && po.status !== 'pending') {
+        CanifaUI.showToast('Chỉ được sửa đơn mua hàng ở trạng thái chờ duyệt!', true);
+        return;
+      }
+      openCreatePOForm();
+      const codeEl = document.getElementById('txtPOCreateCode');
+      if (codeEl) codeEl.innerText = po.code;
+      if (po.supplierName) {
+        selectPOSupplier(po.supplierId || 'NCC00001', po.supplierName, po.supplierPhone || '0912 345 678', po.supplierAddress || 'Hà Nội');
+      }
+      if (po.expectedDate) {
+        const expEl = document.getElementById('inpPOExpectedDate');
+        if (expEl) expEl.value = po.expectedDate;
+      }
+      if (po.note) {
+        const noteEl = document.getElementById('inpPONote');
+        if (noteEl) noteEl.value = po.note;
+      }
+      poSelectedItems = (po.items || []).map(it => ({ ...it }));
+      renderPOSelectedProducts();
+    }
+
+    // =========================================================================
+    // IN ĐƠN ĐẶT HÀNG MUA (PO) CHUẨN A4 GỬI NHÀ CUNG CẤP
+    // =========================================================================
+    function buildPOPrintHtml(po) {
+      const st = CanifaStore.getState();
+      const sup = (st.suppliers || []).find(s => s.name === po.supplierName || s.id === po.supplierId) || {};
+
+      let subtotal = 0;
+      const rowsHtml = (po.items || []).map((it, idx) => {
+        const ordQty = Number(it.qty || 0);
+        const unitPrice = Number(it.price || 0);
+        const lineAmt = ordQty * unitPrice;
+        subtotal += lineAmt;
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><b>${it.name}</b><br><span style="font-size:11.5px;color:#333;">SKU: ${it.sku}</span></td>
+            <td style="text-align:center;">${it.unit || 'Cái'}</td>
+            <td style="text-align:center;font-weight:bold;">${ordQty.toLocaleString()}</td>
+            <td style="text-align:right;">${unitPrice.toLocaleString()} ₫</td>
+            <td style="text-align:right;font-weight:bold;">${lineAmt.toLocaleString()} ₫</td>
+          </tr>
+        `;
+      }).join('');
+
+      const vat = Math.round(subtotal * 0.10);
+      const grandTotal = subtotal + vat;
+
+      return `
+        <div class="print-header">
+          <div class="print-company-info">
+            <div class="print-company-name">CÔNG TY CỔ PHẦN CANIFA</div>
+            <div>Địa chỉ: Số 25 Bà Triệu, Tràng Tiền, Hoàn Kiếm, Hà Nội</div>
+            <div>Mã số thuế: 0101166457 | Hotline: 1800 6061 | Website: canifa.com</div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div><b>Mã đơn mua:</b> <span style="font-size:14px;color:#000;">${po.code}</span></div>
+            <div>Ngày đặt: ${po.createdDate || new Date().toLocaleDateString('vi-VN')}</div>
+            <div>Dự kiến nhận: ${po.expectedDate || 'Theo thỏa thuận'}</div>
+          </div>
+        </div>
+
+        <div class="print-doc-title">ĐƠN ĐẶT HÀNG MUA (PURCHASE ORDER)</div>
+        <div class="print-doc-meta">Áp dụng giao nhận theo Quy trình quản lý kho Canifa WMS V4</div>
+
+        <div class="print-info-grid">
+          <div>
+            <div class="print-info-row"><span class="print-info-label">Nhà cung cấp:</span> <b>${po.supplierName || '—'}</b></div>
+            <div class="print-info-row"><span class="print-info-label">Người liên hệ:</span> <span>${sup.contactPerson || 'Phòng Kinh Doanh'}</span></div>
+            <div class="print-info-row"><span class="print-info-label">Điện thoại:</span> <span>${sup.phone || '—'}</span></div>
+            <div class="print-info-row"><span class="print-info-label">Địa chỉ:</span> <span>${sup.address || '—'}</span></div>
+          </div>
+          <div>
+            <div class="print-info-row"><span class="print-info-label">Kho nhận hàng:</span> <span>Kho Trung Tâm Canifa</span></div>
+            <div class="print-info-row"><span class="print-info-label">Địa điểm giao:</span> <span>KCN Tân Quang, Văn Lâm, Hưng Yên</span></div>
+            <div class="print-info-row"><span class="print-info-label">Người lập đơn:</span> <span>${po.creator || '—'}</span></div>
+            <div class="print-info-row"><span class="print-info-label">Người duyệt:</span> <span>${po.approvedBy || 'Đã duyệt'}</span></div>
+          </div>
+        </div>
+
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">STT</th>
+              <th>Tên hàng hóa / Mã SKU</th>
+              <th style="width:70px;">ĐVT</th>
+              <th style="width:80px;">Số lượng</th>
+              <th style="width:110px;">Đơn giá mua (chưa thuế)</th>
+              <th style="width:130px;">Thành tiền (chưa thuế)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <div class="print-totals">
+          <table>
+            <tr>
+              <td>Cộng tiền hàng (chưa thuế):</td>
+              <td style="text-align:right;font-weight:600;">${subtotal.toLocaleString()} ₫</td>
+            </tr>
+            <tr>
+              <td>Thuế giá trị gia tăng (VAT 10%):</td>
+              <td style="text-align:right;font-weight:600;">${vat.toLocaleString()} ₫</td>
+            </tr>
+            <tr class="grand-total">
+              <td>TỔNG CỘNG THANH TOÁN (GỒM VAT):</td>
+              <td style="text-align:right;font-size:15px;">${grandTotal.toLocaleString()} ₫</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="print-amount-words">
+          <b>Số tiền viết bằng chữ:</b> ${CanifaPrint.numberToWords(grandTotal)}.
+        </div>
+
+        <div class="print-terms">
+          <b>Điều khoản thực hiện:</b>
+          <br>1. Nhà cung cấp giao hàng đúng quy cách, chủng loại và ngày dự kiến cam kết.
+          <br>2. Hàng hóa phải kèm theo Phiếu giao nhận và Hóa đơn tài chính hợp lệ.
+          <br>3. Mọi trường hợp thay đổi số lượng hoặc thời gian giao phải thông báo trước bằng văn bản cho Canifa.
+        </div>
+
+        <div class="print-signatures">
+          <div class="print-sig-col">
+            <div class="print-sig-title">ĐẠI DIỆN NHÀ CUNG CẤP</div>
+            <div class="print-sig-name">(Ký, ghi rõ họ tên và đóng dấu)</div>
+          </div>
+          <div class="print-sig-col">
+            <div class="print-sig-title">KẾ TOÁN TRƯỞNG</div>
+            <div class="print-sig-name">(Ký và ghi rõ họ tên)</div>
+          </div>
+          <div class="print-sig-col">
+            <div class="print-sig-title">GIÁM ĐỐC / NGƯỜI DUYỆT</div>
+            <div class="print-sig-name">${po.approvedBy || '(Ký và ghi rõ họ tên)'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printCurrentPO() {
+      const po = window.currentPODetailData;
+      if (!po) {
+        CanifaUI.showToast('Chưa có dữ liệu đơn mua để in!', true);
+        return;
+      }
+      const printHtml = buildPOPrintHtml(po);
+      CanifaPrint.print(printHtml);
+    }
+
+    function _old_printCurrentPO_unused() {
+      const po = window.currentPODetailData;
+      if (!po) {
+        CanifaUI.showToast('Chưa có dữ liệu đơn mua để in!', true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const sup = (st.suppliers || []).find(s => s.name === po.supplierName || s.id === po.supplierId) || {};
+
+      let subtotal = 0;
+      const rowsHtml = (po.items || []).map((it, idx) => {
+        const ordQty = Number(it.qty || 0);
+        const unitPrice = Number(it.price || 0);
+        const lineAmt = ordQty * unitPrice;
+        subtotal += lineAmt;
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><b>${it.name}</b><br><span style="font-size:11.5px;color:#333;">SKU: ${it.sku}</span></td>
+            <td style="text-align:center;">${it.unit || 'Cái'}</td>
+            <td style="text-align:center;font-weight:bold;">${ordQty.toLocaleString()}</td>
+            <td style="text-align:right;">${unitPrice.toLocaleString()} ₫</td>
+            <td style="text-align:right;font-weight:bold;">${lineAmt.toLocaleString()} ₫</td>
+          </tr>
+        `;
+      }).join('');
+
+      const vat = Math.round(subtotal * 0.10);
+      const grandTotal = subtotal + vat;
+
+      const printHtml = `
+        <div class="print-header">
+          <div class="print-company-info">
+            <div class="print-company-name">CÔNG TY CỔ PHẦN CANIFA</div>
+            <div>Địa chỉ: Số 25 Bà Triệu, Tràng Tiền, Hoàn Kiếm, Hà Nội</div>
+            <div>Mã số thuế: 0101166457 | Hotline: 1800 6061 | Website: canifa.com</div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div><b>Mã đơn mua:</b> <span style="font-size:14px;color:#000;">${po.code}</span></div>
+            <div>Ngày đặt: ${po.createdDate || new Date().toLocaleDateString('vi-VN')}</div>
+            <div>Dự kiến nhận: ${po.expectedDate || 'Theo thỏa thuận'}</div>
+          </div>
+        </div>
+
+        <div class="print-doc-title">ĐƠN ĐẶT HÀNG MUA (PURCHASE ORDER)</div>
+        <div class="print-doc-meta">Áp dụng giao nhận theo Quy trình quản lý kho Canifa WMS V4</div>
+
+        <div class="print-info-grid">
+          <div>
+            <div class="print-info-row"><span class="print-info-label">Nhà cung cấp:</span> <b>${po.supplierName || '—'}</b></div>
+            <div class="print-info-row"><span class="print-info-label">Người liên hệ:</span> <span>${sup.contactPerson || 'Phòng Kinh Doanh'}</span></div>
+            <div class="print-info-row"><span class="print-info-label">Điện thoại:</span> <span>${sup.phone || '—'}</span></div>
+            <div class="print-info-row"><span class="print-info-label">Địa chỉ:</span> <span>${sup.address || '—'}</span></div>
+          </div>
+          <div>
+            <div class="print-info-row"><span class="print-info-label">Kho nhận hàng:</span> <span>Kho Trung Tâm Canifa</span></div>
+            <div class="print-info-row"><span class="print-info-label">Địa điểm giao:</span> <span>KCN Tân Quang, Văn Lâm, Hưng Yên</span></div>
+            <div class="print-info-row"><span class="print-info-label">Người lập đơn:</span> <span>${po.creator || '—'}</span></div>
+            <div class="print-info-row"><span class="print-info-label">Người duyệt:</span> <span>${po.approvedBy || 'Đã duyệt'}</span></div>
+          </div>
+        </div>
+
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">STT</th>
+              <th>Tên hàng hóa / Mã SKU</th>
+              <th style="width:70px;">ĐVT</th>
+              <th style="width:80px;">Số lượng</th>
+              <th style="width:110px;">Đơn giá mua (chưa thuế)</th>
+              <th style="width:130px;">Thành tiền (chưa thuế)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <div class="print-totals">
+          <table>
+            <tr>
+              <td>Cộng tiền hàng (chưa thuế):</td>
+              <td style="text-align:right;font-weight:600;">${subtotal.toLocaleString()} ₫</td>
+            </tr>
+            <tr>
+              <td>Thuế giá trị gia tăng (VAT 10%):</td>
+              <td style="text-align:right;font-weight:600;">${vat.toLocaleString()} ₫</td>
+            </tr>
+            <tr class="grand-total">
+              <td>TỔNG CỘNG THANH TOÁN (GỒM VAT):</td>
+              <td style="text-align:right;font-size:15px;">${grandTotal.toLocaleString()} ₫</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="print-amount-words">
+          <b>Số tiền viết bằng chữ:</b> ${CanifaPrint.numberToWords(grandTotal)}.
+        </div>
+
+        <div class="print-terms">
+          <b>Điều khoản thực hiện:</b>
+          <br>1. Nhà cung cấp giao hàng đúng quy cách, chủng loại và ngày dự kiến cam kết.
+          <br>2. Hàng hóa phải kèm theo Phiếu giao nhận và Hóa đơn tài chính hợp lệ.
+          <br>3. Mọi trường hợp thay đổi số lượng hoặc thời gian giao phải thông báo trước bằng văn bản cho Canifa.
+        </div>
+
+        <div class="print-signatures">
+          <div class="print-sig-col">
+            <div class="print-sig-title">ĐẠI DIỆN NHÀ CUNG CẤP</div>
+            <div class="print-sig-name">(Ký, ghi rõ họ tên và đóng dấu)</div>
+          </div>
+          <div class="print-sig-col">
+            <div class="print-sig-title">KẾ TOÁN TRƯỞNG</div>
+            <div class="print-sig-name">(Ký và ghi rõ họ tên)</div>
+          </div>
+          <div class="print-sig-col">
+            <div class="print-sig-title">NGƯỜI LẬP ĐƠN</div>
+            <div class="print-sig-name">${po.creator || '(Ký và ghi rõ họ tên)'}</div>
+          </div>
+        </div>
+      `;
+
+      CanifaPrint.print(printHtml);
+    }
+
+
+    function executeExportPOCSV() {
+      const list = getFilteredPOs();
+      CanifaUI.downloadCSV(`Danh_sach_PO_${list.length}_don.csv`, ALL_PO_COLS, list);
+      closeModal('modalExportPO');
+      CanifaUI.showToast(`Đã xuất file ${list.length} đơn đặt hàng!`);
+    }
+
+    window.addEventListener('canifa:images-synced', () => {
+      if (typeof renderPOProductSuggest === 'function') {
+        const drop = document.getElementById('dropdownPOProductSuggest');
+        if (drop && drop.style.display !== 'none') renderPOProductSuggest(document.getElementById('inpPOProductSearch')?.value || '');
+      }
+      if (typeof renderPOCreateLines === 'function') renderPOCreateLines();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh sách nhà cung cấp | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .search-box input:focus { background-color: var(--white); border-color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+    .header-tools { display: flex; align-items: center; gap: 12px; }
+    .btn-tool-link { background: transparent; border: none; color: var(--text-main); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .btn-tool-link:hover { background: #e8eaed; }
+    .btn-primary-main { height: 36px; padding: 0 14px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+    .btn-primary-main:disabled { background-color: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+    .btn-icon-back { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--white); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-label); }
+    .btn-icon-back:hover { background: #f8f9fa; }
+
+    /* CARD TABLE & FILTER BAR (Ảnh 1, 2) */
+    .card-table-wrapper { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-light); padding: 0 16px; gap: 24px; background: #fff; }
+    .tab-item { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 0; flex-wrap: wrap; position: relative; background: #fff; }
+    .filter-search { flex: 1; min-width: 250px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; margin-right: 10px; }
+    .filter-search:focus-within { border-color: var(--primary); }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .btn-group-attached { display: inline-flex; margin-right: 10px; }
+    .dropdown-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+    .btn-group-attached .dropdown-btn:first-child { border-top-left-radius: 6px; border-bottom-left-radius: 6px; border-right: none; }
+    .btn-group-attached .dropdown-btn:nth-child(2) { border-right: none; }
+    .btn-group-attached .dropdown-btn:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+    .dropdown-btn:hover { background: #f8f9fa; }
+    .btn-save-filter { height: 34px; padding: 0 14px; border: 1px solid #e5e7eb; background: #f3f4f6; color: var(--text-muted); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+
+    .filter-chip-row { padding: 0 16px 10px; display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f4ff; color: #0066cc; border: 1px solid #b6dcfe; padding: 4px 10px; border-radius: 16px; font-size: 13px; }
+    .filter-chip i { cursor: pointer; font-size: 12px; }
+
+    /* DROPDOWN MENUS (Ảnh 2) */
+    .filter-dropdown-menu { position: absolute; top: 50px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.14); padding: 12px; z-index: 80; display: none; flex-direction: column; gap: 10px; }
+    .checkbox-list-col { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-main); cursor: pointer; user-select: none; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+    .btn-dropdown-submit { width: 100%; height: 34px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+
+    /* BẢNG DỮ LIỆU CUỘN NỘI CỤC (Ảnh 1) */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 305px); overflow-x: auto; overflow-y: auto; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .table-responsive-box::-webkit-scrollbar-track { background: #f1f3f5; }
+    .data-table { width: 100%; min-width: 1180px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; color: var(--text-main); font-weight: 600; padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; user-select: none; }
+    .data-table tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .link-sup-code { color: var(--primary); font-weight: 500; cursor: pointer; text-decoration: none; }
+    .link-sup-code:hover { text-decoration: underline; }
+
+    .badge-status { display: inline-flex; align-items: center; justify-content: center; padding: 3px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 500; border: 1px solid transparent; }
+    .badge-active { background: #ebfbee; color: #12b886; border-color: #8ce99a; }
+    .badge-inactive { background: #f1f3f5; color: #495057; border-color: #dee2e6; }
+
+    /* FORM THÊM MỚI & CHI TIẾT NHÀ CUNG CẤP (Ảnh 5, 6, 7) */
+    .form-layout-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; align-items: start; }
+    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+    .card-box-title { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 14px; display: block; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--text-label); margin-bottom: 6px; font-weight: 500; }
+    .input-ctrl { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; font-size: 13.5px; outline: none; background: #fff; }
+    .input-ctrl:focus { border-color: var(--primary); }
+    .input-invalid { border-color: var(--danger) !important; background: #fff5f5 !important; }
+    .field-error-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+
+    /* PHONE INPUT WITH FLAG (Ảnh 5) */
+    .phone-input-group { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; height: 36px; background: #fff; }
+    .phone-input-group:focus-within { border-color: var(--primary); }
+    .phone-input-group input { flex: 1; border: none; outline: none; padding: 0 12px; font-size: 13.5px; }
+    .flag-box { display: flex; align-items: center; gap: 4px; padding: 0 10px; border-left: 1px solid var(--border-light); background: #f8f9fa; cursor: pointer; font-size: 13px; }
+
+    /* TOGGLE SWITCH ĐỊA CHỈ MỚI (Ảnh 6) */
+    .new-addr-banner { background: #f3f4f6; padding: 10px 14px; border-radius: 6px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .switch-toggle { position: relative; display: inline-block; width: 36px; height: 20px; }
+    .switch-toggle input { opacity: 0; width: 0; height: 0; }
+    .switch-slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .2s; border-radius: 20px; }
+    .switch-slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px; background-color: white; transition: .2s; border-radius: 50%; }
+    .switch-toggle input:checked + .switch-slider { background-color: var(--primary); }
+    .switch-toggle input:checked + .switch-slider:before { transform: translateX(16px); }
+
+    /* STATS GRID CHI TIẾT NCC (Ảnh 7) */
+    .sup-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-light); }
+    .sup-stat-item { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .sup-stat-count { font-weight: 600; font-size: 13.5px; display: block; margin-top: 4px; }
+
+    /* MODALS (Ảnh 3, 4, 8) */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 540px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; line-height: 1; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 34px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-modal-submit { height: 34px; padding: 0 16px; border: none; background: var(--primary); color: #fff; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-modal-submit:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+    .btn-danger-outline { height: 36px; padding: 0 18px; border: 1px solid #fa5252; background: #fff; color: #fa5252; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-danger-outline:hover { background: #fff5f5; }
+    .btn-danger-solid { height: 34px; padding: 0 16px; border: none; background: #f03e3e; color: #fff; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)" oninput="document.getElementById('inpSearchSupplier').value=this.value; supPage=1; renderSuppliersTable();">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+
+      <!-- ============================================================ -->
+      <!-- VIEW 1: DANH SÁCH NHÀ CUNG CẤP (ẢNH 1, 2)                    -->
+      <!-- ============================================================ -->
+      <div id="viewSupplierList">
+        <div class="page-header">
+          <h1 class="page-title" style="display:flex;align-items:center;gap:10px;">
+            <button class="btn-icon-back" onclick="window.location.href='settings.html'" title="Quay lại Cấu hình / Thiết lập chung" style="width:32px;height:32px;border:1px solid var(--border);background:#fff;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-label);"><i class="fa-solid fa-arrow-left"></i></button>
+            <span>Danh sách nhà cung cấp</span>
+          </h1>
+          <div class="header-tools">
+            <button class="btn-tool-link" onclick="openModal('modalExportSupplier')">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              <span>Xuất file</span>
+            </button>
+            <button class="btn-tool-link" onclick="openImportSupplierModal()">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i>
+              <span>Nhập file</span>
+            </button>
+            <button class="btn-primary-main" onclick="openCreateSupplierView()">
+              <i class="fa-solid fa-circle-plus"></i>
+              <span>Thêm nhà cung cấp</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-table-wrapper">
+          <div class="tabs-header">
+            <div class="tab-item active">Tất cả</div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpSearchSupplier" placeholder="Tìm kiếm theo tên, mã, SĐT nhà cung cấp" oninput="supPage=1; renderSuppliersTable()">
+            </div>
+
+            <div class="btn-group-attached">
+              <button class="dropdown-btn" onclick="toggleSupDropdown('menuSupDate', event)">
+                <span>Ngày tạo</span>
+                <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+              </button>
+              <button class="dropdown-btn" onclick="toggleSupDropdown('menuSupAssignee', event)">
+                <span>Nhân viên phụ trách</span>
+                <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+              </button>
+              <button class="dropdown-btn" onclick="toggleSupDropdown('menuSupTag', event)">
+                <span>Tag</span>
+                <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+              </button>
+            </div>
+
+            <button class="btn-save-filter" onclick="CanifaUI.showToast('Đã lưu bộ lọc danh sách nhà cung cấp!')">Lưu bộ lọc</button>
+
+            <!-- Dropdown 1: Ngày tạo -->
+            <div class="filter-dropdown-menu" id="menuSupDate" style="right: 330px; width: 220px;" onclick="event.stopPropagation()">
+              <div class="checkbox-list-col">
+                <label class="checkbox-label"><input type="radio" name="f_sup_date" value=""> <span>Tất cả ngày tạo</span></label>
+                <label class="checkbox-label"><input type="radio" name="f_sup_date" value="15/10/2026"> <span>Hôm nay (15/10/2026)</span></label>
+                <label class="checkbox-label"><input type="radio" name="f_sup_date" value="14/10/2026"> <span>Hôm qua (14/10/2026)</span></label>
+                <label class="checkbox-label"><input type="radio" name="f_sup_date" value="10/2026"> <span>Tháng 10/2026</span></label>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applySupQuickFilters()">Lọc</button>
+            </div>
+
+            <!-- Dropdown 2: Nhân viên phụ trách (Đúng Ảnh 2) -->
+            <div class="filter-dropdown-menu" id="menuSupAssignee" style="right: 170px; width: 260px;" onclick="event.stopPropagation()">
+              <div style="position: relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 10px; color: var(--text-placeholder); font-size: 12px;"></i>
+                <input type="text" placeholder="Tìm kiếm" style="width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px 0 28px; font-size: 13px; outline: none;" oninput="filterSupAssigneeList(this.value)">
+              </div>
+              <div class="checkbox-list-col" id="supFilterAssigneeList" style="max-height: 160px; overflow-y: auto;"></div>
+              <button class="btn-dropdown-submit" onclick="applySupQuickFilters()">Lọc</button>
+            </div>
+
+            <!-- Dropdown 3: Tag -->
+            <div class="filter-dropdown-menu" id="menuSupTag" style="right: 100px; width: 210px;" onclick="event.stopPropagation()">
+              <div class="checkbox-list-col">
+                <label class="checkbox-label"><input type="checkbox" name="f_sup_tag" value="#detmay"> <span>#detmay</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_sup_tag" value="#maymac"> <span>#maymac</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_sup_tag" value="#cotton"> <span>#cotton</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_sup_tag" value="#chimay"> <span>#chimay</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_sup_tag" value="#baobi"> <span>#baobi</span></label>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applySupQuickFilters()">Lọc</button>
+            </div>
+          </div>
+
+          <div class="filter-chip-row" id="supActiveChipsRow"></div>
+
+          <!-- BẢNG DỮ LIỆU CUỘN NGANG/DỌC NỘI CỤC (Ảnh 1 - Đã bỏ Công nợ) -->
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 44px;"><input type="checkbox" onchange="document.querySelectorAll('.sup-row-chk').forEach(c=>c.checked=this.checked)"></th>
+                  <th style="width: 170px;">Mã NCC</th>
+                  <th style="min-width: 340px;">Tên NCC</th>
+                  <th style="width: 150px;">Trạng thái</th>
+                  <th style="width: 160px;">Số điện thoại</th>
+                  <th style="width: 220px;">Email</th>
+                  <th style="min-width: 260px;">Địa chỉ</th>
+                  <th style="width: 160px;">Nhân viên phụ trách</th>
+                </tr>
+              </thead>
+              <tbody id="supTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- PHÂN TRANG -->
+          <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fff;">
+            <span id="txtSupPagination">Từ 1 đến 15 trên tổng 15</span>
+            <div style="display: flex; gap: 16px; align-items: center;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span>Hiển thị</span>
+                <select onchange="supPageSize=parseInt(this.value,10); supPage=1; renderSuppliersTable()" style="border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px; outline: none;">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                </select>
+                <span>Kết quả</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeSupPage(-1)"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i></button>
+                <div id="supPaginationButtons" style="display: flex; gap: 4px;"></div>
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeSupPage(1)"><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center; font-size: 13px; color: var(--text-main);">
+          Tìm hiểu thêm về <a href="#" onclick="event.preventDefault(); CanifaUI.showToast('Danh mục Nhà cung cấp nguyên phụ liệu & thành phẩm Canifa');" style="color: var(--primary); text-decoration: none;">nhà cung cấp</a>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 2: THÊM MỚI NHÀ CUNG CẤP (ẢNH 5, 6 - MẶC ĐỊNH RỖNG)     -->
+      <!-- ============================================================ -->
+      <div id="viewSupplierCreate" style="display: none;">
+        <div class="page-header" style="background:#fff;margin:-18px -24px 18px;padding:12px 24px;border-bottom:1px solid var(--border);">
+          <div></div>
+          <div class="header-tools">
+            <button class="btn-modal-cancel" onclick="showSupView('viewSupplierList')">Hủy</button>
+            <button class="btn-primary-main" id="btnTopCreateSupplier" onclick="submitCreateSupplier()">Thêm mới</button>
+          </div>
+        </div>
+
+        <div class="page-header">
+          <div class="page-title">
+            <button class="btn-icon-back" onclick="showSupView('viewSupplierList')"><i class="fa-solid fa-arrow-left"></i></button>
+            <span>Thêm mới nhà cung cấp</span>
+          </div>
+        </div>
+
+        <div class="form-layout-grid">
+          <!-- Cột trái -->
+          <div>
+            <!-- Thông tin chung (Ảnh 5) -->
+            <div class="card-box">
+              <span class="card-box-title">Thông tin chung</span>
+
+              <div class="form-group">
+                <label>Tên nhà cung cấp<span style="color: var(--danger);">*</span></label>
+                <input type="text" id="inpSupName" class="input-ctrl" placeholder="Nhập tên nhà cung cấp">
+                <div class="field-error-msg" id="errSupName">Vui lòng nhập Tên nhà cung cấp (*)!</div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Mã nhà cung cấp</label>
+                  <input type="text" id="inpSupCode" class="input-ctrl" placeholder="Nhập mã nhà cung cấp">
+                  <div class="field-error-msg" id="errSupCode">Mã nhà cung cấp này đã tồn tại trên hệ thống!</div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Số điện thoại</label>
+                  <div class="phone-input-group" id="boxSupPhone">
+                    <input type="text" id="inpSupPhone" placeholder="Nhập số điện thoại">
+                    <div class="flag-box" title="Việt Nam (+84)">
+                      <span style="background:#da251d;color:#ffff00;font-size:10px;padding:1px 4px;border-radius:2px;font-weight:700;">★</span>
+                      <i class="fa-solid fa-caret-down" style="font-size: 10px; color: var(--text-muted);"></i>
+                    </div>
+                  </div>
+                  <div class="field-error-msg" id="errSupPhone">Số điện thoại không hợp lệ (chỉ nhập số/dấu +, từ 8-15 ký tự)!</div>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Email</label>
+                  <input type="email" id="inpSupEmail" class="input-ctrl" placeholder="Nhập email">
+                  <div class="field-error-msg" id="errSupEmail">Định dạng Email không hợp lệ (cần có ký tự @)!</div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Mã số thuế</label>
+                  <input type="text" id="inpSupTaxCode" class="input-ctrl" placeholder="Nhập mã số thuế">
+                </div>
+              </div>
+
+              <div class="form-row-2" style="margin-bottom: 0;">
+                <div>
+                  <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Website</label>
+                  <input type="text" id="inpSupWebsite" class="input-ctrl" placeholder="https://">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Số fax</label>
+                  <input type="text" id="inpSupFax" class="input-ctrl" placeholder="Nhập số fax">
+                </div>
+              </div>
+            </div>
+
+            <!-- Địa chỉ (Ảnh 6) -->
+            <div class="card-box">
+              <span class="card-box-title">Địa chỉ</span>
+
+              <div class="form-group">
+                <label>Quốc gia</label>
+                <select id="selSupCountry" class="input-ctrl">
+                  <option value="Vietnam" selected>Vietnam</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="United States">United States</option>
+                  <option value="Japan">Japan</option>
+                </select>
+              </div>
+
+              <div style="border: 1px solid var(--border-light); border-radius: 8px; padding: 12px;">
+                <div class="new-addr-banner">
+                  <label class="switch-toggle">
+                    <input type="checkbox" id="chkNewAddrMode" onchange="toggleNewAddressMode(this.checked)">
+                    <span class="switch-slider"></span>
+                  </label>
+                  <span style="font-size: 13.5px; font-weight: 500;">Địa chỉ mới</span>
+                  <i class="fa-solid fa-circle-info" style="color: var(--primary); font-size: 13px; cursor: pointer;" title="Chuyển đổi cấu trúc hành chính mới/cũ"></i>
+                </div>
+
+                <div class="form-row-2">
+                  <div>
+                    <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Tỉnh/Thành phố</label>
+                    <select id="selSupProvince" class="input-ctrl" onchange="onProvinceChange(this.value)">
+                      <option value="">Chọn tỉnh thành</option>
+                      <option value="Hà Nội">Hà Nội</option>
+                      <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                      <option value="TP. Đà Nẵng">TP. Đà Nẵng</option>
+                      <option value="Đồng Nai">Đồng Nai</option>
+                      <option value="Hưng Yên">Hưng Yên</option>
+                    </select>
+                  </div>
+                  <div id="wrapSupDistrict">
+                    <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Quận huyện</label>
+                    <select id="selSupDistrict" class="input-ctrl" onchange="onDistrictChange(this.value)">
+                      <option value="">Chọn quận huyện</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row-2" style="margin-bottom: 0;">
+                  <div>
+                    <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Phường xã</label>
+                    <select id="selSupWard" class="input-ctrl">
+                      <option value="">Chọn phường xã</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:13px;color:var(--text-label);margin-bottom:6px;font-weight:500;">Địa chỉ cụ thể</label>
+                    <input type="text" id="inpSupStreet" class="input-ctrl" placeholder="Nhập địa chỉ cụ thể">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải -->
+          <div>
+            <div class="card-box">
+              <span class="card-box-title">Nhân viên phụ trách</span>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Nhân viên phụ trách</label>
+                <select id="selSupAssigneeCreate" class="input-ctrl"></select>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="card-box-title" style="margin: 0;">Tag</span>
+                <a href="#" onclick="event.preventDefault(); pickSupplierSampleTag('inpSupTagsCreate')" style="color: var(--primary); font-size: 13px; text-decoration: none;">Danh sách tag</a>
+              </div>
+              <input type="text" id="inpSupTagsCreate" class="input-ctrl" placeholder="Tìm kiếm hoặc thêm mới tag">
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; display: flex; justify-content: flex-end;">
+          <button class="btn-primary-main" onclick="submitCreateSupplier()">Thêm mới</button>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 3: CHI TIẾT NHÀ CUNG CẤP (ẢNH 7, 8 - ĐÃ BỎ CÔNG NỢ)     -->
+      <!-- ============================================================ -->
+      <div id="viewSupplierDetail" style="display: none;">
+        <div class="page-header">
+          <div class="page-title">
+            <button class="btn-icon-back" onclick="showSupView('viewSupplierList')"><i class="fa-solid fa-arrow-left"></i></button>
+            <span id="detSupHeaderName">Công ty Cổ phần Dệt May - Đầu tư Thương mại Thành Công</span>
+            <span id="detSupHeaderBadge" class="badge-status badge-active">Đang hoạt động</span>
+          </div>
+        </div>
+
+        <div class="form-layout-grid">
+          <!-- Cột trái: Thống kê đơn & Lịch sử nhập/trả hàng (ĐÃ BỎ QUẢN LÝ CÔNG NỢ) -->
+          <div>
+            <div class="card-box">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 14.5px;" id="detSupCodeLabel">Mã nhà cung cấp: NCC_THANHCONG</strong>
+                <select id="selSupDetailPeriod" onchange="renderSupplierDetailTransactions()" style="border: none; background: transparent; font-size: 13.5px; color: var(--text-main); cursor: pointer; outline: none;">
+                  <option value="month">Tháng này (01/10/2026 - 31/10/2026)</option>
+                  <option value="all">Tất cả thời gian</option>
+                </select>
+              </div>
+
+              <div class="sup-stats-grid">
+                <div class="sup-stat-item">
+                  <div>Đơn nhập<br>đã tạo</div>
+                  <span class="sup-stat-count" style="color: var(--primary);" id="statSupRecCount">0 đơn</span>
+                  <div id="statSupRecAmount">0₫</div>
+                </div>
+                <div class="sup-stat-item">
+                  <div>Đơn đã nhập<br>chưa thanh toán</div>
+                  <span class="sup-stat-count" style="color: var(--primary);" id="statSupUnpaidCount">0 đơn</span>
+                  <div id="statSupUnpaidAmount">0₫</div>
+                </div>
+                <div class="sup-stat-item">
+                  <div>Đơn trả<br>đã tạo</div>
+                  <span class="sup-stat-count" style="color: var(--danger);" id="statSupRetCount">0 đơn</span>
+                  <div id="statSupRetAmount">0₫</div>
+                </div>
+                <div class="sup-stat-item">
+                  <div>Đơn trả<br>chưa nhận hoàn tiền</div>
+                  <span class="sup-stat-count" style="color: var(--danger);" id="statSupUnrefundCount">0 đơn</span>
+                  <div id="statSupUnrefundAmount">0₫</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title">Lịch sử nhập/trả hàng</span>
+              <div id="detSupHistoryContainer"></div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Liên hệ (có icon bút sửa), Nhân viên phụ trách, Tag -->
+          <div>
+            <div class="card-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span class="card-box-title" style="margin: 0;">Liên hệ</span>
+                <i class="fa-solid fa-pen" style="color: var(--text-muted); cursor: pointer; font-size: 13.5px;" title="Chỉnh sửa thông tin nhà cung cấp" onclick="openEditSupplierModal()"></i>
+              </div>
+
+              <div style="font-size: 13.5px; line-height: 1.55;">
+                <div style="color: var(--text-muted); font-size: 12.5px;">Số điện thoại</div>
+                <div style="margin-bottom: 10px;" id="detSupPhone">+842838153962</div>
+
+                <div style="color: var(--text-muted); font-size: 12.5px;">Email</div>
+                <div style="margin-bottom: 10px;" id="detSupEmail">tcag@thanhcong.com.vn</div>
+
+                <div style="color: var(--text-muted); font-size: 12.5px;">Địa chỉ</div>
+                <div style="margin-bottom: 10px;" id="detSupAddress"></div>
+
+                <div style="color: var(--text-muted); font-size: 12.5px;">Website</div>
+                <div><a href="#" target="_blank" id="detSupWebsite" style="color: var(--primary); text-decoration: none;"></a></div>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title">Nhân viên phụ trách</span>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Nhân viên phụ trách</label>
+                <select id="selSupAssigneeDetail" class="input-ctrl"></select>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="card-box-title" style="margin: 0;">Tag</span>
+                <a href="#" onclick="event.preventDefault(); pickSupplierSampleTag('inpSupTagsDetail')" style="color: var(--primary); font-size: 13px; text-decoration: none;">Danh sách tag</a>
+              </div>
+              <input type="text" id="inpSupTagsDetail" class="input-ctrl" placeholder="Tìm kiếm hoặc thêm mới tag">
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn-danger-outline" onclick="openDeleteSupplierModal()">Xóa</button>
+          <button type="button" class="btn-primary-main" onclick="saveSupplierDetailMeta()">Lưu</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 1: XUẤT FILE DANH SÁCH NHÀ CUNG CẤP (ẢNH 3)            -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalExportSupplier">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Xuất file danh sách nhà cung cấp</h2>
+        <button class="btn-close" onclick="closeModal('modalExportSupplier')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="checkbox-label">
+          <input type="radio" name="exp_sup_scope" value="all" checked>
+          <span>Tất cả nhà cung cấp</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="radio" name="exp_sup_scope" value="page">
+          <span>Nhà cung cấp trên trang này</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalExportSupplier')">Hủy</button>
+        <button class="btn-modal-submit" onclick="executeExportSupplierCSV()">Xuất file</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 2: NHẬP FILE NHÀ CUNG CẤP - LUỒNG 10 BƯỚC (ẢNH 4)      -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalImportSupplier">
+    <div class="modal-dialog" style="max-width: 640px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Nhập file nhà cung cấp</h2>
+        <button class="btn-close" onclick="closeModal('modalImportSupplier')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="border: 1.5px dashed #b6dcfe; border-radius: 8px; padding: 28px 16px; text-align: center; cursor: pointer; background: #fafcff;" onclick="document.getElementById('inpSupplierFileUpload').click()">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 32px; color: var(--primary); margin-bottom: 8px;"></i>
+          <p style="font-size: 14px;">Kéo thả file vào đây hoặc <span style="color: var(--primary); font-weight: 500;">tải lên từ thiết bị</span></p>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">(Tối đa 3MB và 20,000 dòng, định dạng .csv, .xlsx hoặc .xls)</p>
+          <input type="file" id="inpSupplierFileUpload" accept=".csv,.xlsx,.xls" style="display: none;" onchange="handleSupplierImportFile(this)">
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <a href="#" onclick="event.preventDefault(); downloadSampleSupplierCSV()" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;">
+            <i class="fa-solid fa-download"></i>
+            <span>Tải file dữ liệu mẫu</span>
+          </a>
+          <button type="button" class="btn-modal-cancel" style="height: 30px; font-size: 12.5px;" onclick="loadDemoSupplierImportSample()">
+            <i class="fa-solid fa-flask"></i> Nạp nhanh dữ liệu mẫu để kiểm thử Mapping &amp; Bắt lỗi
+          </button>
+        </div>
+
+        <!-- Bước Mapping & Xem trước kiểm tra lỗi (Q07: A) -->
+        <div id="supImportStep2Box" style="display: none; border-top: 1px solid var(--border-light); padding-top: 12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <strong style="color:var(--primary);font-size:13.5px;">Bước 2–5: Mapping cột file &rarr; Trường hệ thống</strong>
+            <span id="txtSupImportFileName" style="color:var(--success);font-size:12.5px;font-weight:600;"></span>
+          </div>
+          <div id="supImportMappingGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8f9fa;padding:10px;border-radius:6px;margin-bottom:10px;"></div>
+          <div id="supImportSummaryText" style="margin-bottom:6px;font-size:13px;"></div>
+          <div style="max-height:170px;overflow:auto;border:1px solid var(--border);border-radius:6px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+              <thead>
+                <tr style="background:#f1f3f5;text-align:left;">
+                  <th style="padding:6px 8px;">Dòng</th>
+                  <th style="padding:6px 8px;">Mã NCC</th>
+                  <th style="padding:6px 8px;">Tên NCC</th>
+                  <th style="padding:6px 8px;">SĐT</th>
+                  <th style="padding:6px 8px;">Trạng thái / Lý do lỗi</th>
+                </tr>
+              </thead>
+              <tbody id="supImportPreviewTbody"></tbody>
+            </table>
+          </div>
+          <div id="supImportErrorChoiceBox" style="display:none;margin-top:8px;background:#fff9db;border:1px solid #ffec99;padding:8px 10px;border-radius:6px;">
+            <label class="checkbox-label" style="margin-bottom:4px;">
+              <input type="radio" name="sup_imp_err_mode" value="valid_only" checked>
+              <span>Chỉ nhập các dòng hợp lệ (Bỏ qua dòng lỗi)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="radio" name="sup_imp_err_mode" value="reject_all">
+              <span>Từ chối toàn bộ — Quay lại chỉnh sửa file</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalImportSupplier')">Hủy</button>
+        <button class="btn-modal-submit" id="btnSubmitImportSupplier" disabled onclick="executeImportSuppliers()">Nhập file</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 3: XÁC NHẬN XÓA NHÀ CUNG CẤP (ẢNH 8 & Q20: A)          -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalDeleteSupplierConfirm">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Xóa nhà cung cấp</h2>
+        <button class="btn-close" onclick="closeModal('modalDeleteSupplierConfirm')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="line-height: 1.55; color: var(--text-main);">
+          Bạn có chắc muốn xóa nhà cung cấp <strong id="lblDeleteSupName"></strong>? Thao tác này không thể khôi phục
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" style="border-color: var(--border); color: var(--text-main);" onclick="closeModal('modalDeleteSupplierConfirm')">Không phải bây giờ</button>
+        <button class="btn-danger-solid" onclick="executeDeleteSupplier()">Xóa nhà cung cấp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 4: CHỈNH SỬA LIÊN HỆ NHÀ CUNG CẤP (Q21: A)              -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalEditSupplierInfo">
+    <div class="modal-dialog" style="max-width: 580px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Chỉnh sửa thông tin nhà cung cấp</h2>
+        <button class="btn-close" onclick="closeModal('modalEditSupplierInfo')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Tên nhà cung cấp <span style="color:var(--danger);">*</span></label>
+          <input type="text" id="editSupName" class="input-ctrl">
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px;">Số điện thoại</label>
+            <input type="text" id="editSupPhone" class="input-ctrl">
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px;">Email</label>
+            <input type="text" id="editSupEmail" class="input-ctrl">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px;">Website</label>
+            <input type="text" id="editSupWebsite" class="input-ctrl">
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px;">Trạng thái hoạt động</label>
+            <select id="editSupStatus" class="input-ctrl">
+              <option value="active">Đang hoạt động</option>
+              <option value="inactive">Ngừng hoạt động</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Địa chỉ</label>
+          <input type="text" id="editSupAddress" class="input-ctrl">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalEditSupplierInfo')">Hủy</button>
+        <button class="btn-modal-submit" onclick="saveEditedSupplierContact()">Lưu cập nhật</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    // =========================================================================
+    // STATE QUẢN LÝ NHÀ CUNG CẤP
+    // =========================================================================
+    let supPage = 1;
+    let supPageSize = 20;
+    let currentSupplierId = null;
+    let supFilters = {
+      dateStr: '',
+      assignees: [],
+      tags: []
+    };
+
+    const ADMIN_GEO = {
+      'Hà Nội': {
+        'Quận Cầu Giấy': ['Phường Dịch Vọng Hậu', 'Phường Mai Dịch', 'Phường Nghĩa Tân'],
+        'Quận Long Biên': ['Phường Sài Đồng', 'Phường Gia Thụy', 'Phường Việt Hưng'],
+        'Quận Hoàn Kiếm': ['Phường Hàng Trống', 'Phường Tràng Tiền'],
+        'Huyện Thanh Trì': ['Xã Ngọc Hồi', 'Thị trấn Văn Điển']
+      },
+      'TP. Hồ Chí Minh': {
+        'Quận Tân Phú': ['Phường Tây Thạnh', 'Phường Tân Sơn Nhì', 'Phường Phú Thọ Hòa'],
+        'Quận Tân Bình': ['Phường 7', 'Phường 12', 'Phường 15'],
+        'TP Thủ Đức': ['Phường Tăng Nhơn Phú B', 'Phường Thảo Điền', 'Phường Linh Trung'],
+        'Huyện Củ Chi': ['Xã Tân An Hội', 'Thị trấn Củ Chi']
+      },
+      'TP. Đà Nẵng': {
+        'Quận Cẩm Lệ': ['Phường Hòa Thọ Đông', 'Phường Khuê Trung'],
+        'Quận Thanh Khê': ['Phường Thanh Khê Tây', 'Phường Vĩnh Trung']
+      },
+      'Đồng Nai': {
+        'Huyện Nhơn Trạch': ['Thị trấn Hiệp Phước', 'Xã Phú Hội']
+      },
+      'Hưng Yên': {
+        'Thị xã Mỹ Hào': ['Phường Dị Sử', 'Phường Bần Yên Nhân']
+      }
+    };
+
+    let supImportWizard = { headers: [], rawRows: [], mapping: {}, validatedRows: [] };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('inventory', 'suppliers');
+      initSupplierFilterControls();
+      renderSuppliersTable();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('id')) {
+        openSupplierDetail(params.get('id'));
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.filter-dropdown-menu') && !e.target.closest('.dropdown-btn')) {
+          ['menuSupDate', 'menuSupAssignee', 'menuSupTag'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+          });
+        }
+      });
+    });
+
+    function showSupView(id) {
+      ['viewSupplierList', 'viewSupplierCreate', 'viewSupplierDetail'].forEach(v => {
+        document.getElementById(v).style.display = v === id ? 'block' : 'none';
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // =========================================================================
+    // 1. DANH SÁCH & BỘ LỌC NHÀ CUNG CẤP (ẢNH 1, 2)
+    // =========================================================================
+    function initSupplierFilterControls() {
+      const st = CanifaStore.getState();
+      filterSupAssigneeList('');
+      const staffOpts = `<option value="">Chọn nhân viên phụ trách</option>` + st.staff.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
+      document.getElementById('selSupAssigneeCreate').innerHTML = staffOpts;
+      document.getElementById('selSupAssigneeDetail').innerHTML = staffOpts;
+    }
+
+    function filterSupAssigneeList(kw) {
+      const st = CanifaStore.getState();
+      const q = (kw || '').toLowerCase().trim();
+      const box = document.getElementById('supFilterAssigneeList');
+      box.innerHTML = st.staff
+        .filter(u => !q || u.name.toLowerCase().includes(q))
+        .map(u => `
+          <label class="checkbox-label">
+            <input type="checkbox" name="f_sup_staff" value="${u.name}" ${supFilters.assignees.includes(u.name) ? 'checked' : ''}>
+            <span>${u.name}</span>
+          </label>
+        `).join('');
+    }
+
+    function toggleSupDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'flex';
+      ['menuSupDate', 'menuSupAssignee', 'menuSupTag'].forEach(k => document.getElementById(k).style.display = 'none');
+      if (show) el.style.display = 'flex';
+    }
+
+    function applySupQuickFilters() {
+      supFilters.dateStr = document.querySelector('input[name="f_sup_date"]:checked')?.value || '';
+      supFilters.assignees = Array.from(document.querySelectorAll('input[name="f_sup_staff"]:checked')).map(c => c.value);
+      supFilters.tags = Array.from(document.querySelectorAll('input[name="f_sup_tag"]:checked')).map(c => c.value);
+      ['menuSupDate', 'menuSupAssignee', 'menuSupTag'].forEach(k => document.getElementById(k).style.display = 'none');
+      supPage = 1;
+      renderSuppliersTable();
+      CanifaUI.showToast('Đã áp dụng bộ lọc nhà cung cấp!');
+    }
+
+    function getFilteredSuppliers() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpSearchSupplier').value || '').toLowerCase().trim();
+      return st.suppliers.filter(s => {
+        if (supFilters.dateStr && !(s.createdDate || '').endsWith(supFilters.dateStr)) return false;
+        if (supFilters.assignees.length > 0 && !supFilters.assignees.includes(s.assignee || 'Phạm Phong')) return false;
+        if (supFilters.tags.length > 0 && !(s.tags || []).some(t => supFilters.tags.includes(t))) return false;
+        if (kw) {
+          const mName = (s.name || '').toLowerCase().includes(kw);
+          const mCode = (s.code || '').toLowerCase().includes(kw);
+          const mPhone = (s.phone || '').toLowerCase().includes(kw);
+          if (!mName && !mCode && !mPhone) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSuppliersTable() {
+      const chipRow = document.getElementById('supActiveChipsRow');
+      const chips = [];
+      if (supFilters.dateStr) chips.push({ text: `Ngày tạo: ${supFilters.dateStr}`, clear: () => { supFilters.dateStr = ''; renderSuppliersTable(); } });
+      if (supFilters.assignees.length > 0) chips.push({ text: `NV phụ trách: ${supFilters.assignees.join(', ')}`, clear: () => { supFilters.assignees = []; filterSupAssigneeList(''); renderSuppliersTable(); } });
+      if (supFilters.tags.length > 0) chips.push({ text: `Tag: ${supFilters.tags.join(', ')}`, clear: () => { supFilters.tags = []; renderSuppliersTable(); } });
+      if (chips.length > 0) {
+        chipRow.style.display = 'flex';
+        chipRow.innerHTML = chips.map((c, idx) => `<div class="filter-chip"><span>${c.text}</span><i class="fa-solid fa-xmark" onclick="window.__supChipClears[${idx}]()"></i></div>`).join('');
+        window.__supChipClears = chips.map(c => c.clear);
+      } else {
+        chipRow.style.display = 'none';
+      }
+
+      const filtered = getFilteredSuppliers();
+      const total = filtered.length;
+      const pages = Math.ceil(total / supPageSize) || 1;
+      if (supPage > pages) supPage = pages;
+      if (supPage < 1) supPage = 1;
+      const start = (supPage - 1) * supPageSize;
+      const pageItems = filtered.slice(start, start + supPageSize);
+
+      document.getElementById('txtSupPagination').innerText = total > 0
+        ? `Từ ${start + 1} đến ${Math.min(start + supPageSize, total)} trên tổng ${total}`
+        : 'Từ 0 đến 0 trên tổng 0';
+
+      const tbody = document.getElementById('supTableBody');
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 40px; color: var(--text-placeholder);">Không tìm thấy nhà cung cấp phù hợp</td></tr>`;
+      } else {
+        tbody.innerHTML = pageItems.map(s => {
+          const isAct = (s.status || 'active') === 'active';
+          const badge = isAct
+            ? `<span class="badge-status badge-active">Đang hoạt động</span>`
+            : `<span class="badge-status badge-inactive">Ngừng hoạt động</span>`;
+          return `
+            <tr>
+              <td><input type="checkbox" class="sup-row-chk" value="${s.id}"></td>
+              <td><span class="link-sup-code" onclick="openSupplierDetail('${s.id}')">${s.code}</span></td>
+              <td style="font-weight: 450;">${s.name}</td>
+              <td>${badge}</td>
+              <td>${s.phone || '—'}</td>
+              <td>${s.email || '—'}</td>
+              <td>${s.address || '—'}</td>
+              <td>${s.assignee || 'Phạm Phong'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      let pBtns = '';
+      for (let i = 1; i <= pages; i++) {
+        const isCur = i === supPage;
+        pBtns += `<button onclick="supPage=${i}; renderSuppliersTable()" style="width: 26px; height: 26px; border: none; border-radius: 50%; background: ${isCur ? 'var(--primary)' : 'transparent'}; color: ${isCur ? '#fff' : 'var(--text-main)'}; font-size: 13px; font-weight: 500; cursor: pointer;">${i}</button>`;
+      }
+      document.getElementById('supPaginationButtons').innerHTML = pBtns;
+    }
+
+    function changeSupPage(d) {
+      const pages = Math.ceil(getFilteredSuppliers().length / supPageSize) || 1;
+      if (supPage + d >= 1 && supPage + d <= pages) {
+        supPage += d;
+        renderSuppliersTable();
+      }
+    }
+
+    // =========================================================================
+    // 2. THÊM MỚI NHÀ CUNG CẤP (ẢNH 5, 6 & Q22: A - MẶC ĐỊNH RỖNG 100%)
+    // =========================================================================
+    function openCreateSupplierView() {
+      ['inpSupName', 'inpSupCode', 'inpSupPhone', 'inpSupEmail', 'inpSupTaxCode', 'inpSupWebsite', 'inpSupFax', 'inpSupStreet', 'inpSupTagsCreate'].forEach(id => {
+        document.getElementById(id).value = '';
+        document.getElementById(id).classList.remove('input-invalid');
+      });
+      document.getElementById('selSupCountry').value = 'Vietnam';
+      document.getElementById('selSupProvince').value = '';
+      document.getElementById('selSupDistrict').innerHTML = '<option value="">Chọn quận huyện</option>';
+      document.getElementById('selSupWard').innerHTML = '<option value="">Chọn phường xã</option>';
+      document.getElementById('selSupAssigneeCreate').value = '';
+      document.getElementById('chkNewAddrMode').checked = false;
+      document.getElementById('wrapSupDistrict').style.display = 'block';
+      ['errSupName', 'errSupCode', 'errSupPhone', 'errSupEmail'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      showSupView('viewSupplierCreate');
+    }
+
+    function toggleNewAddressMode(isNew) {
+      document.getElementById('wrapSupDistrict').style.display = isNew ? 'none' : 'block';
+      CanifaUI.showToast(isNew ? 'Đã bật chế độ Địa chỉ mới (Tỉnh/TP -> Phường/Xã trực thuộc)' : 'Đã chuyển về chế độ Địa chỉ 3 cấp (Tỉnh/TP - Quận/Huyện - Phường/Xã)');
+    }
+
+    function onProvinceChange(prov) {
+      const dSel = document.getElementById('selSupDistrict');
+      const wSel = document.getElementById('selSupWard');
+      dSel.innerHTML = '<option value="">Chọn quận huyện</option>';
+      wSel.innerHTML = '<option value="">Chọn phường xã</option>';
+      if (!prov || !ADMIN_GEO[prov]) return;
+      const districts = Object.keys(ADMIN_GEO[prov]);
+      dSel.innerHTML += districts.map(d => `<option value="${d}">${d}</option>`).join('');
+      if (document.getElementById('chkNewAddrMode').checked) {
+        const allWards = [];
+        districts.forEach(d => allWards.push(...ADMIN_GEO[prov][d]));
+        wSel.innerHTML += allWards.map(w => `<option value="${w}">${w}</option>`).join('');
+      }
+    }
+
+    function onDistrictChange(dist) {
+      const prov = document.getElementById('selSupProvince').value;
+      const wSel = document.getElementById('selSupWard');
+      wSel.innerHTML = '<option value="">Chọn phường xã</option>';
+      if (!prov || !dist || !ADMIN_GEO[prov] || !ADMIN_GEO[prov][dist]) return;
+      wSel.innerHTML += ADMIN_GEO[prov][dist].map(w => `<option value="${w}">${w}</option>`).join('');
+    }
+
+    function pickSupplierSampleTag(inpId) {
+      const val = prompt('Chọn hoặc nhập tag cho nhà cung cấp (VD: #detmay, #maymac, #cotton, #phulieu):', '#detmay, #canifa');
+      if (val !== null) {
+        document.getElementById(inpId).value = val;
+        CanifaUI.showToast('Đã chọn tag nhà cung cấp!');
+      }
+    }
+
+    function submitCreateSupplier() {
+      const st = CanifaStore.getState();
+      const nameVal = document.getElementById('inpSupName').value.trim();
+      const codeVal = document.getElementById('inpSupCode').value.trim().toUpperCase();
+      const phoneVal = document.getElementById('inpSupPhone').value.trim();
+      const emailVal = document.getElementById('inpSupEmail').value.trim();
+
+      ['errSupName', 'errSupCode', 'errSupPhone', 'errSupEmail'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['inpSupName', 'inpSupCode', 'inpSupEmail'].forEach(id => document.getElementById(id).classList.remove('input-invalid'));
+
+      let hasErr = false;
+      if (!nameVal) {
+        document.getElementById('errSupName').style.display = 'block';
+        document.getElementById('inpSupName').classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (codeVal && st.suppliers.some(s => s.code.toUpperCase() === codeVal)) {
+        document.getElementById('errSupCode').style.display = 'block';
+        document.getElementById('inpSupCode').classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (phoneVal && !/^\+?[0-9]{8,15}$/.test(phoneVal.replace(/\s+/g, ''))) {
+        document.getElementById('errSupPhone').style.display = 'block';
+        hasErr = true;
+      }
+      if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        document.getElementById('errSupEmail').style.display = 'block';
+        document.getElementById('inpSupEmail').classList.add('input-invalid');
+        hasErr = true;
+      }
+
+      if (hasErr) {
+        CanifaUI.showToast('Vui lòng kiểm tra lại các trường thông tin nhà cung cấp bị lỗi!', true);
+        return;
+      }
+
+      const finalCode = codeVal || ('NCC_' + String(st.suppliers.length + 1).padStart(3, '0'));
+      const prov = document.getElementById('selSupProvince').value;
+      const dist = document.getElementById('selSupDistrict').value;
+      const ward = document.getElementById('selSupWard').value;
+      const street = document.getElementById('inpSupStreet').value.trim();
+      const fullAddr = [street, ward, dist, prov].filter(Boolean).join(', ') || 'Việt Nam';
+
+      const newSup = {
+        id: 'sup_' + Date.now(),
+        code: finalCode,
+        name: nameVal,
+        status: 'active',
+        phone: phoneVal ? (phoneVal.startsWith('+') ? phoneVal : '+84' + phoneVal.replace(/^0/, '')) : '',
+        email: emailVal,
+        taxCode: document.getElementById('inpSupTaxCode').value.trim(),
+        website: document.getElementById('inpSupWebsite').value.trim(),
+        fax: document.getElementById('inpSupFax').value.trim(),
+        address: fullAddr,
+        province: prov,
+        district: dist,
+        ward: ward,
+        assignee: document.getElementById('selSupAssigneeCreate').value || 'Phạm Phong',
+        createdDate: '15/10/2026',
+        tags: document.getElementById('inpSupTagsCreate').value.split(',').map(t => t.trim()).filter(Boolean)
+      };
+
+      st.suppliers.unshift(newSup);
+      CanifaStore.save();
+      renderSuppliersTable();
+      openSupplierDetail(newSup.id);
+      CanifaUI.showToast(`Đã thêm mới nhà cung cấp "${newSup.name}" (${newSup.code}) thành công!`);
+    }
+
+    // =========================================================================
+    // 3. CHI TIẾT, SỬA & XÓA NHÀ CUNG CẤP (ẢNH 7, 8 & Q20: A, Q21: A)
+    // =========================================================================
+    function openSupplierDetail(supId) {
+      const st = CanifaStore.getState();
+      const sup = st.suppliers.find(s => s.id === supId || s.code === supId);
+      if (!sup) return;
+      currentSupplierId = sup.id;
+
+      document.getElementById('detSupHeaderName').innerText = sup.name;
+      const badge = document.getElementById('detSupHeaderBadge');
+      if ((sup.status || 'active') === 'active') {
+        badge.className = 'badge-status badge-active';
+        badge.innerText = 'Đang hoạt động';
+      } else {
+        badge.className = 'badge-status badge-inactive';
+        badge.innerText = 'Ngừng hoạt động';
+      }
+
+      document.getElementById('detSupCodeLabel').innerText = `Mã nhà cung cấp: ${sup.code}`;
+      document.getElementById('detSupPhone').innerText = sup.phone || '—';
+      document.getElementById('detSupEmail').innerText = sup.email || '—';
+      document.getElementById('detSupAddress').innerText = sup.address || '—';
+      const webEl = document.getElementById('detSupWebsite');
+      webEl.innerText = sup.website || '';
+      webEl.href = sup.website || '#';
+
+      document.getElementById('selSupAssigneeDetail').value = sup.assignee || 'Phạm Phong';
+      document.getElementById('inpSupTagsDetail').value = (sup.tags || []).join(', ');
+
+      renderSupplierDetailTransactions();
+      showSupView('viewSupplierDetail');
+    }
+
+    function renderSupplierDetailTransactions() {
+      const st = CanifaStore.getState();
+      const sup = st.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+
+      const recOrders = (st.receiveOrders || []).filter(o => o.supplier && (o.supplier.id === sup.id || o.supplier.code === sup.code || o.supplier.name === sup.name));
+      const unpaidOrders = recOrders.filter(o => o.stockStatus === 'stocked' && !o.isPaid && o.mainStatus !== 'cancelled');
+      const retOrders = (st.returnOrders || []).filter(r => r.supplier && (r.supplier.id === sup.id || r.supplier.code === sup.code || r.supplier.name === sup.name));
+      const unrefundOrders = retOrders.filter(r => r.refundStatus !== 'refunded' && r.status !== 'cancelled');
+
+      const sumAmt = (arr) => arr.reduce((s, x) => s + Number(x.totalAmount || 0), 0);
+
+      document.getElementById('statSupRecCount').innerText = `${recOrders.length} đơn`;
+      document.getElementById('statSupRecAmount').innerText = `${sumAmt(recOrders).toLocaleString()}₫`;
+      document.getElementById('statSupUnpaidCount').innerText = `${unpaidOrders.length} đơn`;
+      document.getElementById('statSupUnpaidAmount').innerText = `${sumAmt(unpaidOrders).toLocaleString()}₫`;
+      document.getElementById('statSupRetCount').innerText = `${retOrders.length} đơn`;
+      document.getElementById('statSupRetAmount').innerText = `${sumAmt(retOrders).toLocaleString()}₫`;
+      document.getElementById('statSupUnrefundCount').innerText = `${unrefundOrders.length} đơn`;
+      document.getElementById('statSupUnrefundAmount').innerText = `${sumAmt(unrefundOrders).toLocaleString()}₫`;
+
+      const histBox = document.getElementById('detSupHistoryContainer');
+      if (recOrders.length === 0 && retOrders.length === 0) {
+        histBox.innerHTML = `<p style="color: var(--text-muted); font-size: 13.5px;">Không có đơn nhập/ đơn trả của nhà cung cấp trong khoảng thời gian đang chọn.</p>`;
+      } else {
+        histBox.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead>
+              <tr style="background: #f4f6f8; text-align: left; border-bottom: 1px solid var(--border);">
+                <th style="padding: 8px 10px;">Mã chứng từ</th>
+                <th style="padding: 8px 10px;">Loại</th>
+                <th style="padding: 8px 10px;">Ngày tạo</th>
+                <th style="padding: 8px 10px;">Trạng thái</th>
+                <th style="padding: 8px 10px; text-align: right;">Giá trị</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${recOrders.map(o => `
+                <tr style="border-bottom: 1px solid var(--border-light);">
+                  <td style="padding: 8px 10px;"><a href="stock_receiving.html?code=${o.code}" style="color: var(--primary); font-weight: 500; text-decoration: none;">${o.code}</a></td>
+                  <td style="padding: 8px 10px;">Đơn nhập hàng</td>
+                  <td style="padding: 8px 10px;">${o.createdDate}</td>
+                  <td style="padding: 8px 10px;">${o.mainStatus === 'done' ? 'Hoàn thành' : (o.mainStatus === 'cancelled' ? 'Đã hủy' : 'Đang giao dịch')}</td>
+                  <td style="padding: 8px 10px; text-align: right; font-weight: 500;">${Number(o.totalAmount).toLocaleString()}₫</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function openEditSupplierModal() {
+      const st = CanifaStore.getState();
+      const sup = st.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+      document.getElementById('editSupName').value = sup.name || '';
+      document.getElementById('editSupPhone').value = sup.phone || '';
+      document.getElementById('editSupEmail').value = sup.email || '';
+      document.getElementById('editSupWebsite').value = sup.website || '';
+      document.getElementById('editSupStatus').value = sup.status || 'active';
+      document.getElementById('editSupAddress').value = sup.address || '';
+      openModal('modalEditSupplierInfo');
+    }
+
+    function saveEditedSupplierContact() {
+      const st = CanifaStore.getState();
+      const sup = st.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+      const newName = document.getElementById('editSupName').value.trim();
+      if (!newName) {
+        CanifaUI.showToast('Tên nhà cung cấp (*) không được để trống!', true);
+        return;
+      }
+      sup.name = newName;
+      sup.phone = document.getElementById('editSupPhone').value.trim();
+      sup.email = document.getElementById('editSupEmail').value.trim();
+      sup.website = document.getElementById('editSupWebsite').value.trim();
+      sup.status = document.getElementById('editSupStatus').value;
+      sup.address = document.getElementById('editSupAddress').value.trim();
+      CanifaStore.save();
+      closeModal('modalEditSupplierInfo');
+      openSupplierDetail(sup.id);
+      renderSuppliersTable();
+      CanifaUI.showToast('Đã cập nhật thông tin nhà cung cấp thành công!');
+    }
+
+    function saveSupplierDetailMeta() {
+      const st = CanifaStore.getState();
+      const sup = st.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+      sup.assignee = document.getElementById('selSupAssigneeDetail').value || 'Phạm Phong';
+      sup.tags = document.getElementById('inpSupTagsDetail').value.split(',').map(t => t.trim()).filter(Boolean);
+      CanifaStore.save();
+      renderSuppliersTable();
+      CanifaUI.showToast(`Đã lưu thông tin nhà cung cấp "${sup.name}" thành công!`);
+    }
+
+    function openDeleteSupplierModal() {
+      const st = CanifaStore.getState();
+      const sup = st.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+      document.getElementById('lblDeleteSupName').innerText = sup.name;
+      openModal('modalDeleteSupplierConfirm');
+    }
+
+    function executeDeleteSupplier() {
+      if (!CanifaStore.canManageSuppliers()) {
+        CanifaUI.showToast('Chỉ Kế toán và Ban giám đốc mới có quyền xóa nhà cung cấp!', true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const targetSup = st.suppliers.find(x => x.id === currentSupplierId);
+      if (targetSup) {
+        const hasPO = (st.purchaseOrders || []).some(po => po.supplierId === targetSup.id || po.supplierName === targetSup.name);
+        const hasRec = (st.receiveOrders || []).some(ro => ro.supplierId === targetSup.id || ro.supplierName === targetSup.name);
+        const hasRet = (st.returnOrders || []).some(rt => (rt.supplier && rt.supplier.id === targetSup.id) || (rt.supplier && rt.supplier.name === targetSup.name));
+        if (hasPO || hasRec || hasRet) {
+          closeModal('modalDeleteSupplier');
+          CanifaUI.showToast('Không được xóa nhà cung cấp đã phát sinh đơn mua hàng, phiếu nhập hoặc phiếu hoàn trả!', true);
+          return;
+        }
+      }
+      const sup = st.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+
+      // Quy tắc Q20: A — Kiểm tra ràng buộc giao dịch trước khi xóa
+      const hasPO = (st.purchaseOrders || []).some(po => po.supplierId === sup.id || po.supplierName === sup.name);
+      const hasREI = (st.receiveOrders || []).some(o => o.supplier && (o.supplier.id === sup.id || o.supplier.code === sup.code || o.supplier.name === sup.name));
+
+      if (hasPO || hasREI) {
+        closeModal('modalDeleteSupplierConfirm');
+        CanifaUI.showToast(`Không thể xóa nhà cung cấp "${sup.name}" vì đã phát sinh đơn đặt/nhập hàng trong hệ thống! Bạn có thể chuyển trạng thái sang Ngừng hoạt động.`, true);
+        return;
+      }
+
+      st.suppliers = st.suppliers.filter(s => s.id !== sup.id);
+      CanifaStore.save();
+      closeModal('modalDeleteSupplierConfirm');
+      renderSuppliersTable();
+      showSupView('viewSupplierList');
+      CanifaUI.showToast(`Đã xóa nhà cung cấp "${sup.name}" thành công!`);
+    }
+
+    // =========================================================================
+    // 4. XUẤT FILE & NHẬP FILE 10 BƯỚC (ẢNH 3, 4 & Q07: A)
+    // =========================================================================
+    function executeExportSupplierCSV() {
+      const scope = document.querySelector('input[name="exp_sup_scope"]:checked')?.value || 'all';
+      const filtered = getFilteredSuppliers();
+      const target = scope === 'page'
+        ? filtered.slice((supPage - 1) * supPageSize, supPage * supPageSize)
+        : filtered;
+
+      const headers = [
+        { key: 'code', label: 'Mã NCC' },
+        { key: 'name', label: 'Tên NCC' },
+        { key: 'statusLabel', label: 'Trạng thái' },
+        { key: 'phone', label: 'Số điện thoại' },
+        { key: 'email', label: 'Email' },
+        { key: 'taxCode', label: 'Mã số thuế' },
+        { key: 'address', label: 'Địa chỉ' },
+        { key: 'assignee', label: 'Nhân viên phụ trách' }
+      ];
+      const rows = target.map(s => ({
+        ...s,
+        statusLabel: (s.status || 'active') === 'active' ? 'Đang hoạt động' : 'Ngừng hoạt động'
+      }));
+      CanifaUI.downloadCSV(`Danh_sach_nha_cung_cap_${rows.length}_NCC.csv`, headers, rows);
+      closeModal('modalExportSupplier');
+      CanifaUI.showToast(`Đã xuất file danh sách nhà cung cấp (${rows.length} bản ghi)!`);
+    }
+
+    function openImportSupplierModal() {
+      document.getElementById('inpSupplierFileUpload').value = '';
+      document.getElementById('supImportStep2Box').style.display = 'none';
+      document.getElementById('btnSubmitImportSupplier').disabled = true;
+      openModal('modalImportSupplier');
+    }
+
+    function downloadSampleSupplierCSV() {
+      const headers = [
+        { key: 'code', label: 'Mã NCC' },
+        { key: 'name', label: 'Tên NCC' },
+        { key: 'phone', label: 'Số điện thoại' },
+        { key: 'email', label: 'Email' },
+        { key: 'address', label: 'Địa chỉ' }
+      ];
+      const rows = [
+        { code: 'NCC_DUCMANH', name: 'Công ty TNHH Dệt Kim Đông Xuân', phone: '+842439716888', email: 'dongxuan@vnard.vn', address: '524 Minh Khai, Hai Bà Trưng, Hà Nội' },
+        { code: 'NCC_THANHCONG', name: 'Dòng lỗi trùng mã NCC_THANHCONG để kiểm thử', phone: '+842838153962', email: 'dup@test.vn', address: 'Tân Phú, TP.HCM' }
+      ];
+      CanifaUI.downloadCSV('Mau_nhap_nha_cung_cap_Canifa.csv', headers, rows);
+      CanifaUI.showToast('Đã tải file dữ liệu mẫu nhà cung cấp (.csv) về máy!');
+    }
+
+    function loadDemoSupplierImportSample() {
+      const csv = `Mã NCC,Tên NCC,Số điện thoại,Email,Địa chỉ\nNCC_DONGXUAN,Công ty TNHH Dệt Kim Đông Xuân,+842439716888,dongxuan@dofatex.vn,524 Minh Khai - Hà Nội\nNCC_NHABE,Tổng Công ty CP May Nhà Bè (NBC),+842838720077,info@nhabe.com.vn,4 Bến Nghé - Quận 7 - TP.HCM\nNCC_THANHCONG,,123,sai_email,Dòng lỗi thiếu tên & trùng mã NCC_THANHCONG`;
+      processSupplierCSVImport(csv, 'Mau_kiem_thu_nha_cung_cap.csv');
+    }
+
+    function handleSupplierImportFile(inp) {
+      if (!inp.files || inp.files.length === 0) return;
+      const file = inp.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => processSupplierCSVImport(e.target.result, file.name);
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    const SUP_IMPORT_FIELDS = [
+      { key: 'code', label: 'Mã NCC', aliases: ['mã ncc', 'ma ncc', 'code'] },
+      { key: 'name', label: 'Tên NCC (*)', aliases: ['tên ncc', 'ten ncc', 'tên nhà cung cấp', 'name'] },
+      { key: 'phone', label: 'Số điện thoại', aliases: ['số điện thoại', 'sdt', 'phone'] },
+      { key: 'email', label: 'Email', aliases: ['email', 'thư điện tử'] },
+      { key: 'address', label: 'Địa chỉ', aliases: ['địa chỉ', 'dia chi', 'address'] }
+    ];
+
+    function processSupplierCSVImport(text, fileName) {
+      const parsed = CanifaUI.parseCSVText(text);
+      if (parsed.headers.length === 0 || parsed.rows.length === 0) {
+        CanifaUI.showToast('File không hợp lệ hoặc không có dữ liệu!', true);
+        return;
+      }
+      supImportWizard.headers = parsed.headers;
+      supImportWizard.rawRows = parsed.rows;
+      supImportWizard.mapping = {};
+      SUP_IMPORT_FIELDS.forEach(f => {
+        const found = parsed.headers.find(h => f.aliases.includes(h.toLowerCase().trim()));
+        supImportWizard.mapping[f.key] = found || parsed.headers[0];
+      });
+
+      document.getElementById('txtSupImportFileName').innerText = `${fileName} (${parsed.rows.length} dòng)`;
+      document.getElementById('supImportStep2Box').style.display = 'block';
+      document.getElementById('supImportMappingGrid').innerHTML = SUP_IMPORT_FIELDS.map(f => `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+          <span>${f.label}:</span>
+          <select onchange="supImportWizard.mapping['${f.key}']=this.value; validateSupplierImportRows();" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;">
+            ${parsed.headers.map(h => `<option value="${h}" ${supImportWizard.mapping[f.key] === h ? 'selected' : ''}>${h}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+
+      validateSupplierImportRows();
+      CanifaUI.showToast(`Đã đọc cấu trúc file "${fileName}" thành công!`);
+    }
+
+    function validateSupplierImportRows() {
+      const st = CanifaStore.getState();
+      const m = supImportWizard.mapping;
+      supImportWizard.validatedRows = supImportWizard.rawRows.map(r => {
+        const code = (r[m.code] || '').trim().toUpperCase();
+        const name = (r[m.name] || '').trim();
+        const phone = (r[m.phone] || '').trim();
+        const email = (r[m.email] || '').trim();
+        const address = (r[m.address] || '').trim();
+
+        const errs = [];
+        if (!name) errs.push('Thiếu Tên nhà cung cấp (*)');
+        if (code && st.suppliers.some(s => s.code.toUpperCase() === code)) errs.push(`Trùng Mã NCC "${code}"`);
+        if (email && !email.includes('@')) errs.push('Email sai định dạng');
+
+        return {
+          line: r.__line,
+          code: code || ('NCC_IMP_' + r.__line),
+          name,
+          phone,
+          email,
+          address,
+          valid: errs.length === 0,
+          errorReason: errs.join('; ')
+        };
+      });
+
+      const validCount = supImportWizard.validatedRows.filter(x => x.valid).length;
+      const errCount = supImportWizard.validatedRows.length - validCount;
+      document.getElementById('supImportSummaryText').innerHTML = `Kết quả kiểm tra: <strong style="color:var(--success);">${validCount} hợp lệ</strong> / <strong style="color:${errCount > 0 ? 'var(--danger)' : 'var(--text-muted)'};">${errCount} dòng lỗi</strong>`;
+
+      document.getElementById('supImportPreviewTbody').innerHTML = supImportWizard.validatedRows.map(row => `
+        <tr style="background:${row.valid ? '#fff' : '#fff5f5'};border-bottom:1px solid #eee;">
+          <td style="padding:5px 8px;">#${row.line}</td>
+          <td style="padding:5px 8px;font-weight:600;">${row.code}</td>
+          <td style="padding:5px 8px;">${row.name || '—'}</td>
+          <td style="padding:5px 8px;">${row.phone || '—'}</td>
+          <td style="padding:5px 8px;color:${row.valid ? 'var(--success)' : 'var(--danger)'};font-weight:500;">${row.valid ? 'Hợp lệ' : row.errorReason}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('supImportErrorChoiceBox').style.display = errCount > 0 ? 'block' : 'none';
+      document.getElementById('btnSubmitImportSupplier').disabled = validCount === 0;
+    }
+
+    function executeImportSuppliers() {
+      const mode = document.querySelector('input[name="sup_imp_err_mode"]:checked')?.value || 'valid_only';
+      const hasErr = supImportWizard.validatedRows.some(x => !x.valid);
+      if (hasErr && mode === 'reject_all') {
+        CanifaUI.showToast('Đã từ chối nhập file do có dòng lỗi! Vui lòng chỉnh sửa file và tải lại.', true);
+        return;
+      }
+      const validRows = supImportWizard.validatedRows.filter(x => x.valid);
+      const st = CanifaStore.getState();
+      validRows.forEach(r => {
+        st.suppliers.unshift({
+          id: 'sup_imp_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          code: r.code,
+          name: r.name,
+          status: 'active',
+          phone: r.phone,
+          email: r.email,
+          address: r.address || 'Việt Nam',
+          assignee: 'Phạm Phong',
+          createdDate: '15/10/2026',
+          tags: ['#import']
+        });
+      });
+      CanifaStore.save();
+      closeModal('modalImportSupplier');
+      renderSuppliersTable();
+      CanifaUI.showToast(`Đã nhập thành công ${validRows.length} nhà cung cấp mới vào hệ thống!`);
+    }
+  </script>
+</body>
+</html>

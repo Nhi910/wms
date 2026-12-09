@@ -1,0 +1,2964 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danh sách phiếu xuất kho nội bộ | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="shared_store.js"></script>
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; font-size: 13.5px; }
+    a { color: #0088ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Standard Layout: Sidebar + Main Wrapper + Top Header */
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .search-box input:focus { background-color: var(--white); border-color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 48px; }
+
+    /* Top bar */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+    .page-title { font-size: 20px; font-weight: 600; color: #111827; display: flex; align-items: center; gap: 10px; }
+    .header-tools { display: flex; align-items: center; gap: 10px; }
+
+    /* KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 960px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-mini-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+    .kpi-mini-label { font-size: 12.5px; color: #6b7280; margin-bottom: 4px; }
+    .kpi-mini-val { font-size: 17px; font-weight: 700; color: #111827; }
+    .kpi-mini-icon { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; border: 1px solid #d1d5db; background: #fff; color: #374151; transition: all 0.15s; white-space: nowrap; }
+    .btn:hover { background: #f9fafb; border-color: #9ca3af; }
+    .btn-ghost { border-color: transparent; background: transparent; color: #374151; }
+    .btn-ghost:hover { background: #e5e7eb; }
+    .btn-primary { background: #0088ff; border-color: #0088ff; color: #fff; }
+    .btn-primary:hover { background: #0073d9; border-color: #0073d9; }
+    .btn-success { background: #0ca678; border-color: #0ca678; color: #fff; }
+    .btn-success:hover { background: #099268; border-color: #099268; }
+    .btn-danger { background: #ef4444; border-color: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; border-color: #dc2626; }
+    .btn-outline-danger { background: #fff; border-color: #ef4444; color: #ef4444; }
+    .btn-outline-danger:hover { background: #fef2f2; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; }
+
+    /* Card & Tabs */
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); margin-bottom: 16px; }
+    .card-header { padding: 14px 16px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14.5px; color: #111827; }
+    .card-body { padding: 16px; }
+
+    .tabs-bar { display: flex; align-items: center; border-bottom: 1px solid #e5e7eb; padding: 0 16px; gap: 22px; overflow-x: auto; }
+    .tab-item { padding: 12px 4px; font-size: 13.5px; font-weight: 500; color: #6b7280; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    .tab-item:hover { color: #111827; }
+    .tab-item.active { color: #0088ff; border-bottom-color: #0088ff; font-weight: 600; }
+    .tab-count { background: #f3f4f6; color: #4b5563; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; }
+    .tab-item.active .tab-count { background: #e0f2fe; color: #0088ff; }
+
+    /* Filter Bar */
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid #f3f4f6; }
+    .search-input-wrap { position: relative; flex: 1; min-width: 240px; }
+    .search-input-wrap i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 13.5px; }
+    .search-input { width: 100%; height: 36px; padding: 0 12px 0 34px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13.5px; outline: none; }
+    .search-input:focus { border-color: #0088ff; box-shadow: 0 0 0 2px rgba(0,136,255,0.12); }
+
+    .dropdown-btn { height: 36px; padding: 0 12px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 13px; color: #374151; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .dropdown-btn:hover { background: #f9fafb; }
+
+    .filter-btn { height: 36px; padding: 0 12px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+    .filter-btn:hover { background: #f9fafb; }
+
+    .filter-chip-row { padding: 8px 16px; display: none; align-items: center; gap: 8px; flex-wrap: wrap; background: #f8fafc; border-bottom: 1px solid #f3f4f6; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+
+    .popover-menu { position: absolute; top: calc(100% + 6px); left: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); z-index: 950; min-width: 240px; padding: 8px 0; display: none; }
+    .popover-menu.open { display: block; }
+    .popover-item { padding: 9px 14px; font-size: 13.5px; color: #374151; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .popover-item:hover { background: #f3f4f6; color: #0088ff; }
+
+    /* Table */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 345px); overflow-x: auto; overflow-y: auto; position: relative; }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .table-responsive-box::-webkit-scrollbar-track { background: #f1f3f5; }
+    table.data-table { width: 100%; border-collapse: collapse; min-width: 1180px; }
+    table.data-table thead th { position: sticky; top: 0; z-index: 10; background: #f4f6f8; color: #374151; font-weight: 600; font-size: 13px; padding: 11px 14px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    table.data-table tbody td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; color: #1f2937; vertical-align: middle; font-size: 13.5px; white-space: nowrap; }
+    table.data-table tbody tr:hover { background: #f8fbff; }
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+
+    /* Badges */
+    .badge-pill { display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+    .badge-completed { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+    .badge-approved { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .badge-pending { background: #fffbeb; color: #d97706; border-color: #fcd34d; }
+    .badge-cancelled { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .badge-type { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+
+    /* Pagination */
+    .table-footer { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #e5e7eb; font-size: 13px; color: #4b5563; flex-wrap: wrap; gap: 10px; }
+    .page-btn { width: 30px; height: 30px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: #374151; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+    .page-btn.active { background: #0088ff; color: #fff; font-weight: 600; }
+    .page-btn:hover:not(.active):not(:disabled) { background: #f3f4f6; }
+
+    /* Sticky Action Topbar for Create/Edit */
+    .sticky-action-bar { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 10px 24px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; position: sticky; top: -18px; z-index: 25; margin: -18px -24px 16px; }
+
+    /* 2-Column Layout for Create/Edit/Detail */
+    .detail-container { max-width: 1140px; margin: 0 auto; }
+    .detail-top-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .back-btn { width: 32px; height: 32px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #4b5563; }
+    .back-btn:hover { background: #f3f4f6; }
+
+    /* Stepper */
+    .step-wizard { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+    .step-node { display: inline-flex; align-items: center; gap: 6px; color: #6b7280; font-weight: 500; }
+    .step-node.done { color: #059669; }
+    .step-node.current { color: #0088ff; font-weight: 600; }
+    .step-circle { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+    .step-node.done .step-circle { background: #059669; color: #fff; border-color: #059669; }
+    .step-node.current .step-circle { background: #0088ff; color: #fff; border-color: #0088ff; }
+
+    .grid-2col { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .grid-2col { grid-template-columns: 1fr; } }
+
+    .status-dot-amber { width: 18px; height: 18px; border-radius: 50%; background: #fef3c7; border: 4px solid #f59e0b; display: inline-block; }
+    .status-dot-blue { width: 18px; height: 18px; border-radius: 50%; background: #dbeafe; border: 4px solid #2563eb; display: inline-block; }
+    .status-dot-green { width: 18px; height: 18px; border-radius: 50%; background: #10b981; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+
+    /* Product Search Dropdown in Form */
+    .prod-search-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 12px 28px rgba(0,0,0,0.15); max-height: 360px; overflow-y: auto; z-index: 960; display: none; }
+    .prod-drop-add { padding: 11px 14px; border-bottom: 1px solid #f3f4f6; color: #0088ff; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .prod-drop-add:hover { background: #f0f7ff; }
+    .prod-drop-item { padding: 10px 14px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    .prod-drop-item:hover { background: #f9fafb; }
+    .prod-thumb { width: 38px; height: 38px; border-radius: 6px; border: 1px solid #e5e7eb; background: #f9fafb; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6b7280; flex-shrink: 0; }
+
+    .lot-chip { display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; margin-top: 4px; }
+    .lot-warning { display: inline-flex; align-items: center; gap: 5px; color: #dc2626; font-size: 12px; margin-top: 4px; font-weight: 500; }
+
+    /* Summary lines */
+    .summary-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 13.5px; color: #374151; }
+    .summary-row.total { font-weight: 600; font-size: 14.5px; color: #111827; padding-top: 10px; border-top: 1px solid #f3f4f6; margin-top: 4px; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 5px; }
+    .form-control { width: 100%; height: 36px; padding: 0 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13.5px; color: #1f2937; background: #fff; outline: none; }
+    .form-control:focus { border-color: #0088ff; box-shadow: 0 0 0 2px rgba(0,136,255,0.12); }
+
+    /* Timeline */
+    .timeline-date { font-size: 12.5px; font-weight: 600; color: #4b5563; margin: 8px 0 10px; }
+    .timeline-list { list-style: none; position: relative; padding-left: 18px; }
+    .timeline-list::before { content: ""; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 2px; background: #3b82f6; }
+    .timeline-item { position: relative; padding-bottom: 14px; font-size: 13px; color: #374151; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot { position: absolute; left: -18px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #0088ff; border: 2px solid #fff; box-shadow: 0 0 0 1px #0088ff; }
+
+    /* Drag & Drop Column List */
+    .col-drag-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; cursor: grab; user-select: none; }
+    .col-drag-item.dragging { opacity: 0.5; background: #eff6ff; border-color: #0088ff; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(17,24,39,0.5); z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; }
+    .modal-dialog.lg { max-width: 820px; }
+    .modal-dialog.sm { max-width: 480px; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; color: #111827; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: flex-end; gap: 10px; background: #fff; }
+    .modal-close { background: none; border: none; font-size: 18px; color: #6b7280; cursor: pointer; }
+
+    /* Print Preview Modal */
+    .print-modal-wrap { background: #525659; width: 100%; max-width: 980px; height: 84vh; border-radius: 8px; display: grid; grid-template-columns: 1fr 310px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.4); }
+    .print-paper-area { padding: 24px; overflow-y: auto; display: flex; justify-content: center; }
+    .print-a4-sheet { background: #fff; width: 100%; max-width: 580px; min-height: 740px; padding: 32px 36px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); color: #000; font-size: 12px; }
+    .print-sidebar { background: #292a2d; color: #e8eaed; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .print-ctrl-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: 13px; }
+    .print-select { width: 175px; height: 34px; background: #202124; border: 1px solid #5f6368; color: #e8eaed; border-radius: 4px; padding: 0 8px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm phiếu xuất nội bộ, LSX, SKU (Ctrl + K)" oninput="const el=document.getElementById('inpListSearch'); if(el){el.value=this.value; currentPage=1; renderExportList();}">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: DANH SÁCH PHIẾU XUẤT KHO NỘI BỘ                               -->
+      <!-- ===================================================================== -->
+      <div id="viewExportList">
+        <div class="page-header">
+          <div class="page-title">Danh sách phiếu xuất kho nội bộ</div>
+          <div class="header-tools">
+            <button class="btn btn-ghost" onclick="openModal('modalExportFile')">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i> Xuất file
+            </button>
+            <button class="btn btn-ghost" onclick="openModal('modalImportFile')">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i> Nhập file
+            </button>
+            <button class="btn btn-primary" onclick="openCreateExportForm()">
+              <i class="fa-solid fa-circle-plus"></i> Tạo phiếu xuất nội bộ
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Overview Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-mini-card">
+            <div>
+              <div class="kpi-mini-label">Tổng phiếu xuất nội bộ</div>
+              <div class="kpi-mini-val" id="kpiTotalDocs">30 phiếu</div>
+            </div>
+            <div class="kpi-mini-icon" style="background:#eff6ff;color:#0088ff;"><i class="fa-solid fa-file-export"></i></div>
+          </div>
+          <div class="kpi-mini-card">
+            <div>
+              <div class="kpi-mini-label">Chờ duyệt / Chờ xuất kho</div>
+              <div class="kpi-mini-val" id="kpiPendingDocs" style="color:#d97706;">12 phiếu</div>
+            </div>
+            <div class="kpi-mini-icon" style="background:#fffbeb;color:#d97706;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          </div>
+          <div class="kpi-mini-card">
+            <div>
+              <div class="kpi-mini-label">Tổng SL đã cấp phát / xuất</div>
+              <div class="kpi-mini-val" id="kpiTotalQty" style="color:#059669;">1,240 đv</div>
+            </div>
+            <div class="kpi-mini-icon" style="background:#ecfdf5;color:#059669;"><i class="fa-solid fa-boxes-packing"></i></div>
+          </div>
+          <div class="kpi-mini-card">
+            <div>
+              <div class="kpi-mini-label">Tổng giá trị vốn đã xuất</div>
+              <div class="kpi-mini-val" id="kpiTotalVal">148,500,000₫</div>
+            </div>
+            <div class="kpi-mini-icon" style="background:#f3f0ff;color:#7950f2;"><i class="fa-solid fa-coins"></i></div>
+          </div>
+        </div>
+
+        <div class="card card-table-wrapper" style="height:calc(100vh - 185px);display:flex;flex-direction:column;overflow:hidden;">
+          <div class="filter-bar filter-bar-nowrap">
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="inpListSearch" class="search-input" placeholder="Tìm theo mã phiếu ISS, mã LSX, bộ phận, mã SKU..." oninput="currentPage=1; renderExportList()" />
+            </div>
+
+            <button class="dropdown-btn" onclick="toggleExpDropdown('menuExpStatus', event)">
+              <span>Trạng thái</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <button class="dropdown-btn" onclick="toggleExpDropdown('menuExpDate', event)">
+              <span>Ngày tạo</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <!-- Dropdown Trạng thái Xuất -->
+            <div class="filter-dropdown-menu" id="menuExpStatus" style="left: 360px; width: 220px;" onclick="event.stopPropagation()">
+              <div class="dropdown-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" class="dropdown-search-input" placeholder="Tìm kiếm trạng thái..." oninput="CanifaUI.filterCheckboxList(this, '#menuExpStatus .checkbox-list-col')">
+              </div>
+              <div class="checkbox-list-col">
+                <label class="checkbox-label"><input type="checkbox" name="f_exp_st" value="pending_approval" checked> <span>Chờ duyệt</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_exp_st" value="pending_director" checked> <span>Chờ GĐ duyệt</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_exp_st" value="approved" checked> <span>Đã duyệt - Chờ xuất</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_exp_st" value="completed" checked> <span>Đã xuất kho</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_exp_st" value="cancelled" checked> <span>Đã hủy</span></label>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applyExpQuickFilters()">Lọc</button>
+            </div>
+
+            <!-- Dropdown Ngày tạo Xuất -->
+            <div class="filter-dropdown-menu" id="menuExpDate" style="left: 470px; width: 280px;" onclick="event.stopPropagation()">
+              <div class="date-preset-grid">
+                <button type="button" class="btn-date-preset" onclick="setExpDatePreset('Hôm nay', '15/10/2026', '15/10/2026', this)">Hôm nay</button>
+                <button type="button" class="btn-date-preset" onclick="setExpDatePreset('Hôm qua', '14/10/2026', '14/10/2026', this)">Hôm qua</button>
+                <button type="button" class="btn-date-preset" onclick="setExpDatePreset('Tháng 10/2026', '01/10/2026', '31/10/2026', this)">Tháng 10/2026</button>
+              </div>
+              <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-label);">Hoặc chọn khoảng ngày tùy ý:</span>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Từ ngày</span>
+                    <input type="date" id="inpExpDateFrom" style="width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;">
+                  </div>
+                  <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Đến ngày</span>
+                    <input type="date" id="inpExpDateTo" style="width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;">
+                  </div>
+                </div>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applyExpQuickFilters()">Lọc</button>
+            </div>
+
+            <select id="selFilterDep" class="filter-btn" style="max-width:185px;" onchange="currentPage=1; renderExportList()">
+              <option value="">Bộ phận nhận hàng</option>
+              <option value="Kinh doanh">Bộ phận Kinh doanh</option>
+              <option value="Marketing">Bộ phận Marketing</option>
+              <option value="QC">Bộ phận Kiểm định chất lượng (QC)</option>
+            </select>
+
+            <select id="selFilterProd" class="filter-btn" style="max-width:165px;" onchange="currentPage=1; renderExportList()">
+              <option value="">Sản phẩm</option>
+            </select>
+
+            <button class="filter-btn" onclick="openModal('modalOtherFilter')">
+              <i class="fa-solid fa-filter" style="color:#6b7280;"></i> Bộ lọc khác
+            </button>
+
+            <button class="filter-btn" style="background:#f3f4f6;color:#4b5563;" onclick="saveCurrentFilterChip()">
+              Lưu bộ lọc
+            </button>
+
+            <button class="filter-btn" title="Điều chỉnh & sắp xếp cột hiển thị" onclick="openListColumnModal()">
+              <i class="fa-solid fa-gear" style="color:#6b7280;"></i>
+            </button>
+          </div>
+
+          <div id="boxSavedFilterChips" class="filter-chip-row"></div>
+
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead id="theadExportList"></thead>
+              <tbody id="tbodyExportList"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <div id="lblPaginationInfo">Từ 1 đến 20 trên tổng 30</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>Hiển thị</span>
+              <select id="selPageSize" class="form-control" style="width:68px;height:30px;padding:0 6px;" onchange="changePageSize()">
+                <option value="20">20</option>
+                <option value="10">10</option>
+                <option value="50">50</option>
+              </select>
+              <span>Kết quả</span>
+            </div>
+            <div id="boxPaginationBtns" style="display:flex;align-items:center;gap:4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: TẠO MỚI / CHỈNH SỬA PHIẾU XUẤT KHO NỘI BỘ                     -->
+      <!-- ===================================================================== -->
+      <div id="viewExportForm" style="display:none;">
+        <div class="sticky-action-bar">
+          <button class="btn" onclick="cancelExportForm()">Hủy</button>
+          <button class="btn btn-primary" id="btnSubmitExportForm" onclick="submitExportForm()">Tạo phiếu xuất nội bộ</button>
+        </div>
+
+        <div class="detail-container" style="max-width:100%;box-sizing:border-box;overflow-x:hidden;">
+          <div class="detail-top-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button class="back-btn" onclick="cancelExportForm()"><i class="fa-solid fa-arrow-left"></i></button>
+              <h2 id="lblFormTitle" style="font-size:19px;font-weight:600;color:#111827;">Tạo phiếu xuất kho nội bộ</h2>
+            </div>
+<div></div>
+          </div>
+
+          <div class="grid-2col" style="max-width:100%;box-sizing:border-box;">
+            <!-- Left Column -->
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <span>Danh sách vật tư / thành phẩm xuất kho</span>
+                  <button class="modal-close" style="font-size:15px;" title="Điều chỉnh cột hiển thị" onclick="openFormColumnModal()">
+                    <i class="fa-solid fa-gear"></i>
+                  </button>
+                </div>
+
+                <div class="card-body" style="padding:14px 16px;">
+                  <!-- Product Search Bar -->
+                  <div style="display:flex;gap:8px;margin-bottom:14px;position:relative;">
+                    <div class="search-input-wrap" id="wrapFormProdSearch">
+                      <i class="fa-solid fa-magnifying-glass"></i>
+                      <input type="text" id="inpFormProdSearch" class="search-input" placeholder="Tìm theo tên, mã SKU, quét mã Barcode... (F3)"
+                        onclick="event.stopPropagation(); openFormProdDropdown()"
+                        onfocus="openFormProdDropdown()"
+                        oninput="renderFormProdDropdown()" />
+                      <div id="dropdownFormProd" class="prod-search-dropdown"></div>
+                    </div>
+                    <button class="btn" onclick="openMultiSelectProdModal()">Chọn nhiều</button>
+                  </div>
+
+                  <!-- Empty state when no products selected (Default 100% empty per Q13) -->
+                  <div id="boxFormEmptyProducts" style="text-align:center;padding:32px 16px;">
+                    <div style="font-size:46px;color:#d1d5db;margin-bottom:8px;"><i class="fa-solid fa-boxes-packing"></i></div>
+                    <div style="color:#6b7280;margin-bottom:12px;">Bạn chưa thêm vật tư hoặc thành phẩm nào vào phiếu xuất nội bộ</div>
+                    <button class="btn" style="border-color:#0088ff;color:#0088ff;" onclick="event.stopPropagation(); document.getElementById('inpFormProdSearch').focus(); openFormProdDropdown();">Thêm sản phẩm xuất kho</button>
+                  </div>
+
+                  <!-- Product Table -->
+                  <div id="boxFormProductTableWrap" class="table-responsive-box" style="max-height:390px;display:none;">
+                    <table class="data-table" style="min-width:680px;">
+                      <thead id="theadFormItems"></thead>
+                      <tbody id="tbodyFormItems"></tbody>
+                    </table>
+                  </div>
+
+                  <!-- Approval & Immediate Stock Deduction Option -->
+                  <div id="boxExportImmediatelyWrap" style="border-top:1px solid #f3f4f6;padding-top:12px;margin-top:10px;display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;color:#374151;">
+                      <input type="checkbox" id="chkApproveAndExportNow" />
+                      <span>Duyệt và xác nhận xuất kho ngay khi tạo phiếu (Trừ tồn kho thực tế & ghi Sổ kho)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Valuation Summary Card -->
+              <div class="card">
+                <div class="card-header">Giá trị xuất kho (Tính theo Giá vốn bình quân gia quyền)</div>
+                <div class="card-body">
+                  <div class="summary-row">
+                    <span>Tổng số mặt hàng</span>
+                    <span id="lblFormSkuCount" style="font-weight:500;">0 mặt hàng</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Tổng số lượng xuất</span>
+                    <span id="lblFormTotalQty" style="font-weight:600;color:#0088ff;">0</span>
+                  </div>
+                  <div class="summary-row total">
+                    <span>Tổng giá trị vốn xuất kho</span>
+                    <span id="lblFormFinalAmount">0₫</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+              <!-- Receiving Department / Workshop Card -->
+              <div class="card">
+                <div class="card-header">Bộ phận / Đơn vị nhận hàng <span style="color:#ef4444;">*</span></div>
+                <div class="card-body">
+                  <div id="boxFormDepSearchWrap" style="position:relative;">
+                    <div class="search-input-wrap">
+                      <i class="fa-solid fa-magnifying-glass"></i>
+                      <input type="text" id="inpFormDepSearch" class="search-input" placeholder="Tìm phân xưởng, chuyền may, cửa hàng...(F4)"
+                        onclick="event.stopPropagation(); openFormDepDropdown()"
+                        onfocus="openFormDepDropdown()"
+                        oninput="renderFormDepDropdown()" />
+                    </div>
+                    <div id="dropdownFormDep" class="prod-search-dropdown"></div>
+                  </div>
+                  <div id="boxFormSelectedDep" style="display:none;"></div>
+                </div>
+              </div>
+
+              <!-- Document Classification & Branch Card -->
+              <div class="card">
+                <div class="card-header">Thông tin phiếu xuất nội bộ</div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">Bộ phận nhận hàng nội bộ <span style="color:#ef4444;">*</span></label>
+                    <select id="selFormExportType" class="form-control">
+                      <option value="business">Bộ phận Kinh doanh</option>
+                      <option value="marketing">Bộ phận Marketing</option>
+                      <option value="qc">Bộ phận Kiểm định chất lượng (QC)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" id="grpFormExportCode">
+                    <label class="form-label">Mã phiếu xuất</label>
+                    <input type="text" id="inpFormExportCode" class="form-control" placeholder="Để trống tự sinh (VD: ISS00031)" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Lý do / Nội dung xuất kho <span style="color:#ef4444;">*</span></label>
+                    <input type="text" id="inpFormReason" class="form-control" placeholder="Nhập lý do xuất kho nội bộ" />
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: CHI TIẾT PHIẾU XUẤT KHO NỘI BỘ                                -->
+      <!-- ===================================================================== -->
+      <div id="viewExportDetail" style="display:none;">
+        <div class="detail-container">
+          <div class="detail-top-header">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button class="back-btn" onclick="showExportView('viewExportList')"><i class="fa-solid fa-arrow-left"></i></button>
+              <h2 id="lblDetailCode" style="font-size:20px;font-weight:700;color:#111827;">ISS00030</h2>
+              <span id="lblDetailDate" style="color:#6b7280;font-size:13px;">15/10/2026 07:10</span>
+              <span id="badgeDetailStatus" class="badge-pill badge-completed">Đã xuất kho</span>
+              <span id="badgeDetailType" class="badge-pill badge-type">Cấp phát sản xuất</span>
+            </div>
+            <div id="boxDetailTopActions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+          </div>
+
+          <!-- Stepper Progress Bar -->
+          <div class="card" style="padding:12px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div class="step-wizard" id="boxDetailStepper"></div>
+            <div id="lblDetailRefBadge" style="font-size:13px;color:#374151;font-weight:500;"></div>
+          </div>
+
+          <!-- Inline Toast Banner -->
+          <div id="bannerDetailSuccess" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;padding:10px 18px;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,0.2);z-index:1500;align-items:center;gap:10px;font-weight:500;">
+            <i class="fa-regular fa-circle-check"></i>
+            <span id="lblBannerDetailMsg">Thao tác thành công</span>
+            <button onclick="document.getElementById('bannerDetailSuccess').style.display='none'" style="background:none;border:none;color:#fff;cursor:pointer;margin-left:6px;"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <div class="grid-2col">
+            <!-- Left Column -->
+            <div>
+              <!-- Items Status Card -->
+              <div class="card">
+                <div class="card-header">
+                  <div style="display:flex;align-items:center;gap:8px;" id="boxDetailItemsHeader"></div>
+                  <button class="modal-close" style="font-size:15px;" title="Điều chỉnh cột hiển thị" onclick="openFormColumnModal()">
+                    <i class="fa-solid fa-gear"></i>
+                  </button>
+                </div>
+                <div class="card-body" style="padding:0;">
+                  <div class="table-responsive-box" style="max-height:380px;">
+                    <table class="data-table" style="min-width:640px;">
+                      <thead>
+                        <tr>
+                          <th>Tên vật tư / thành phẩm</th>
+                          <th>Vị trí lấy hàng</th>
+                          <th class="text-center" style="width:105px;">SL xuất</th>
+                          <th class="text-right" style="width:125px;">Đơn giá vốn</th>
+                          <th class="text-right" style="width:130px;">Thành tiền</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tbodyDetailItems"></tbody>
+                    </table>
+                  </div>
+                  <div id="boxDetailPrimaryAction" style="padding:14px 16px;display:none;justify-content:flex-end;gap:10px;border-top:1px solid #f3f4f6;"></div>
+                </div>
+              </div>
+
+              <!-- Cost Summary Card -->
+              <div class="card">
+                <div class="card-header">Tổng hợp giá trị xuất kho (Hạch toán giá vốn bình quân)</div>
+                <div class="card-body">
+                  <div class="summary-row">
+                    <span>Tổng số lượng vật tư / thành phẩm</span>
+                    <span id="lblDetailQtyText" style="font-weight:600;">140 sản phẩm</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Giá trị hàng xuất kho</span>
+                    <span id="lblDetailGoodsVal">20,700,000₫</span>
+                  </div>
+                  <div class="summary-row">
+                    <span>Chi phí điều chuyển nội bộ</span>
+                    <span id="lblDetailShippingFee">0₫</span>
+                  </div>
+                  <div class="summary-row total">
+                    <span>Tổng giá trị xuất kho</span>
+                    <span id="lblDetailFinalVal">20,700,000₫</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- History Timeline Card -->
+              <div class="card">
+                <div class="card-header">Lịch sử phiếu xuất kho nội bộ</div>
+                <div class="card-body" id="boxDetailHistory"></div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+              <!-- Receiving Department Card -->
+              <div class="card">
+                <div class="card-header">Bộ phận / Đơn vị nhận hàng</div>
+                <div class="card-body" id="boxDetailDep"></div>
+              </div>
+
+              <!-- Metadata Card -->
+              <div class="card">
+                <div class="card-header">Thông tin chứng từ</div>
+                <div class="card-body" style="font-size:13px;line-height:1.8;color:#374151;">
+                  <div style="display:flex;justify-content:space-between;"><span>Mục đích xuất:</span><strong id="lblDetailType">Xuất nội bộ</strong></div>
+                  <div style="display:flex;justify-content:space-between;"><span>Người lập phiếu:</span><strong id="lblDetailCreator">Phạm Phong</strong></div>
+                  <div style="display:flex;justify-content:space-between;"><span>Người phê duyệt:</span><strong id="lblDetailApprover">Hoàng Văn Bách</strong></div>
+                  <div style="display:flex;justify-content:space-between;"><span>Nhân viên xuất kho:</span><strong id="lblDetailHandler">Phạm Phong</strong></div>
+                  <div style="margin-top:10px;">
+                    <label class="form-label">Lý do / Ghi chú xuất kho</label>
+                    <input type="text" id="inpDetailReason" class="form-control" onchange="saveDetailQuickInfo()" />
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: NẠP ĐỊNH MỨC TỪ LỆNH SẢN XUẤT (BOM)                            -->
+  <!-- ======================================================================= -->
+  <div id="modalSelectBOM" class="modal-backdrop">
+    <div class="modal-dialog lg">
+      <div class="modal-header">
+        <span>Chọn Lệnh sản xuất / Yêu cầu điều chuyển (Nạp định mức BOM)</span>
+        <button class="modal-close" onclick="closeModal('modalSelectBOM')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#4b5563;margin-bottom:12px;">Chọn một Lệnh sản xuất hoặc Yêu cầu điều chuyển dưới đây để tự động nạp danh sách vật tư/thành phẩm và bộ phận nhận vào phiếu xuất kho nội bộ:</p>
+        <table class="data-table" style="min-width:100%;">
+          <thead>
+            <tr>
+              <th>Mã Lệnh SX / YC</th>
+              <th>Loại nghiệp vụ</th>
+              <th>Bộ phận nhận</th>
+              <th>Danh mục vật tư / SP định mức</th>
+              <th class="text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600;color:#0088ff;">LSX-2026-109</td>
+              <td>Cấp phát sản xuất</td>
+              <td>Phân xưởng Cắt - Nhà máy Văn Giang</td>
+              <td>Vải Cotton Compact (150 Kg) + Combo Tất Trẻ Em (40 Combo)</td>
+              <td class="text-right"><button class="btn btn-sm btn-primary" onclick="loadBOMTemplate('LSX-2026-109')">Nạp định mức</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#0088ff;">LSX-2026-110</td>
+              <td>Cấp phát sản xuất</td>
+              <td>Chuyền May Số 1 (Áo Phông & Polo)</td>
+              <td>Áo Phông Cổ Tròn Nữ Form Rộng (80 Cái - Quản lý Lô)</td>
+              <td class="text-right"><button class="btn btn-sm btn-primary" onclick="loadBOMTemplate('LSX-2026-110')">Nạp định mức</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:#0088ff;">DC-SR-2026-88</td>
+              <td>Điều chuyển nội bộ</td>
+              <td>Cửa hàng Canifa Royal City - Thanh Xuân</td>
+              <td>Bộ Quần Áo Bé Trai In Hình 110 & 100 (50 Bộ)</td>
+              <td class="text-right"><button class="btn btn-sm btn-primary" onclick="loadBOMTemplate('DC-SR-2026-88')">Nạp định mức</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalSelectBOM')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: SỐ LƯỢNG LÔ KHÔNG KHỚP SỐ LƯỢNG XUẤT KHO                       -->
+  <!-- ======================================================================= -->
+  <div id="modalLotMismatch" class="modal-backdrop">
+    <div class="modal-dialog sm">
+      <div class="modal-header">
+        <span>Số lượng lô không khớp số lượng xuất kho</span>
+        <button class="modal-close" onclick="closeModal('modalLotMismatch')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="line-height:1.55;color:#374151;">
+        Một số vật tư/thành phẩm trong phiếu xuất kho nội bộ có quản lý lô và hạn sử dụng, nhưng số lượng lô được phân bổ chưa khớp với số lượng cần xuất. Vui lòng chỉnh sửa phiếu để chọn đủ số lượng lô trước khi xác nhận xuất kho.
+      </div>
+      <div class="modal-footer">
+        <button class="btn" style="border-color:#0088ff;color:#0088ff;" onclick="closeModal('modalLotMismatch')">Đóng</button>
+        <button class="btn btn-primary" onclick="closeModal('modalLotMismatch'); openEditExportOrder(currentDetailExportCode);">Sửa phiếu xuất kho</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: CHỌN LÔ XUẤT KHO                                               -->
+  <!-- ======================================================================= -->
+  <div id="modalSelectLot" class="modal-backdrop">
+    <div class="modal-dialog lg" style="max-width:740px;">
+      <div class="modal-header">
+        <span>Chọn lô xuất kho nội bộ</span>
+        <button class="modal-close" onclick="closeModal('modalSelectLot')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:12px 16px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="color:#4b5563;">Số lượng cần xuất:</span>
+            <strong id="lblLotRequiredQty">50 sản phẩm</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:#4b5563;">Số lượng phân bổ lô đang chọn:</span>
+            <strong id="lblLotSelectedQty">50 sản phẩm thuộc 1 lô</strong>
+          </div>
+          <div id="boxLotMismatchWarn" style="text-align:right;color:#d97706;font-size:12.5px;margin-top:4px;display:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i> Không khớp số lượng cần xuất ban đầu
+          </div>
+        </div>
+
+        <table class="data-table" style="min-width:100%;">
+          <thead>
+            <tr>
+              <th>Mã lô</th>
+              <th>Trạng thái</th>
+              <th>Ngày sản xuất</th>
+              <th>Hạn sử dụng</th>
+              <th>SL tồn lô</th>
+              <th style="width:120px;">SL xuất</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyLotModal"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" style="border-color:#0088ff;color:#0088ff;" onclick="closeModal('modalSelectLot')">Hủy</button>
+        <button class="btn btn-outline-danger" onclick="clearLotAllocation()">Xoá phân bổ lô</button>
+        <button class="btn btn-primary" onclick="confirmLotAllocation()">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: THÊM MỚI BỘ PHẬN / ĐƠN VỊ NHẬN HÀNG NỘI BỘ                     -->
+  <!-- ======================================================================= -->
+  <div id="modalQuickAddDep" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span>Thêm mới Bộ phận / Phân xưởng nhận hàng</span>
+        <button class="modal-close" onclick="closeModal('modalQuickAddDep')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Tên bộ phận / phân xưởng <span style="color:#ef4444;">*</span></label>
+            <input type="text" id="inpQuickDepName" class="form-control" placeholder="VD: Chuyền May Số 4 (Áo Sơ Mi)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mã bộ phận</label>
+            <input type="text" id="inpQuickDepCode" class="form-control" placeholder="VD: CHUYEN_MAY_04" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Loại đơn vị</label>
+            <select id="selQuickDepType" class="form-control">
+              <option value="Sản xuất">Phân xưởng / Chuyền sản xuất</option>
+              <option value="Cửa hàng bán lẻ">Cửa hàng / Showroom Canifa</option>
+              <option value="Kiểm định / R&D">Phòng QC / Thiết kế R&D</option>
+              <option value="Hoàn thiện">Bộ phận Đóng gói & Hoàn thiện</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Người phụ trách nhận</label>
+            <input type="text" id="inpQuickDepManager" class="form-control" placeholder="Nhập họ tên người nhận" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Số điện thoại liên hệ</label>
+            <input type="text" id="inpQuickDepPhone" class="form-control" placeholder="Nhập SĐT nội bộ" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Địa chỉ / Khu vực</label>
+            <input type="text" id="inpQuickDepAddr" class="form-control" placeholder="Nhập vị trí nhà máy / cửa hàng" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalQuickAddDep')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveQuickAddDep()">Lưu bộ phận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: THÊM NHANH SẢN PHẨM & CHỌN NHIỀU SẢN PHẨM                      -->
+  <!-- ======================================================================= -->
+  <!-- MODAL MULTI-SELECT PRODUCTS                                           -->
+  <!-- ======================================================================= -->
+  <div id="modalMultiSelectProd" class="modal-backdrop">
+    <div class="modal-dialog lg" style="max-width:680px;">
+      <div class="modal-header">
+        <span>Chọn nhiều vật tư / thành phẩm xuất kho</span>
+        <button class="modal-close" onclick="closeModal('modalMultiSelectProd')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="search-input-wrap" style="margin-bottom:12px;">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="inpMultiProdSearch" class="search-input" placeholder="Tìm theo tên, mã SKU sản phẩm" oninput="renderMultiSelectProdList()" />
+        </div>
+        <div id="boxMultiProdList" style="max-height:380px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalMultiSelectProd')">Hủy</button>
+        <button class="btn btn-primary" onclick="applyMultiSelectProd()">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: HỦY PHIẾU XUẤT KHO NỘI BỘ                                      -->
+  <!-- ======================================================================= -->
+  <div id="modalCancelExport" class="modal-backdrop">
+    <div class="modal-dialog sm">
+      <div class="modal-header">
+        <span>Hủy phiếu xuất kho nội bộ</span>
+        <button class="modal-close" onclick="closeModal('modalCancelExport')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="line-height:1.55;color:#374151;">
+        Thao tác này sẽ hủy phiếu xuất kho nội bộ đang chọn và giải phóng toàn bộ số lượng vật tư đang giữ chỗ giao dịch. Bạn có chắc chắn muốn hủy phiếu này?
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalCancelExport')">Không phải bây giờ</button>
+        <button class="btn btn-danger" onclick="executeCancelExportOrder()">Xác nhận hủy phiếu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 7: XUẤT FILE & NHẬP FILE PHIẾU XUẤT KHO NỘI BỘ                    -->
+  <!-- ======================================================================= -->
+  <div id="modalExportFile" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span>Xuất file danh sách phiếu xuất kho nội bộ</span>
+        <button class="modal-close" onclick="closeModal('modalExportFile')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="radExpScope" value="all" checked />
+            <span>Tất cả phiếu xuất theo bộ lọc hiện tại</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="radExpScope" value="page" />
+            <span>Các phiếu trên trang hiện tại</span>
+          </label>
+        </div>
+        <div style="margin-bottom:8px;font-weight:500;">Loại xuất file:</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="radExpType" value="overview" checked />
+            <span>File tổng quan theo phiếu xuất kho nội bộ</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="radio" name="radExpType" value="detail" />
+            <span>File chi tiết từng dòng vật tư / thành phẩm xuất</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalExportFile')">Hủy</button>
+        <button class="btn btn-primary" onclick="executeExportCSV()">Xuất file (.csv)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalImportFile" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span>Nhập file phiếu xuất kho nội bộ</span>
+        <button class="modal-close" onclick="closeModal('modalImportFile')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div>
+            <label class="form-label">Chi nhánh xuất</label>
+            <select id="selImpBranch" class="form-control">
+              <option value="Cửa hàng chính">Cửa hàng chính</option>
+              <option value="Kho Tổng Canifa - Văn Giang">Kho Tổng Canifa - Văn Giang</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Bộ phận nhận hàng</label>
+            <select id="selImpDep" class="form-control"></select>
+          </div>
+        </div>
+        <div style="border:1.5px dashed #d1d5db;border-radius:8px;padding:28px 16px;text-align:center;background:#fafafa;margin-bottom:12px;">
+          <div style="font-size:32px;color:#0088ff;margin-bottom:8px;"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <div>Kéo thả file vào đây hoặc <a href="javascript:void(0)" onclick="document.getElementById('inpImportExportFile').click()">tải lên từ thiết bị</a></div>
+          <div style="color:#6b7280;font-size:12px;margin-top:4px;">(Hỗ trợ kiểm tra hợp lệ từng dòng định dạng .csv, .xlsx)</div>
+          <input type="file" id="inpImportExportFile" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleImportExportFileChosen(this)" />
+          <div id="lblImpChosen" style="margin-top:8px;font-weight:600;color:#059669;"></div>
+        </div>
+        <a href="javascript:void(0)" onclick="downloadSampleExportCSV()"><i class="fa-solid fa-download"></i> Tải file dữ liệu mẫu xuất kho nội bộ</a>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalImportFile')">Hủy</button>
+        <button class="btn btn-primary" onclick="executeImportCSV()">Nhập file</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 8: BỘ LỌC KHÁC & ĐIỀU CHỈNH CỘT KÉO THẢ (DRAG & DROP)             -->
+  <!-- ======================================================================= -->
+  <div id="modalOtherFilter" class="modal-backdrop">
+    <div class="modal-dialog sm">
+      <div class="modal-header">
+        <span>Bộ lọc khác</span>
+        <button class="modal-close" onclick="closeModal('modalOtherFilter')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Chi nhánh xuất kho</label>
+          <select id="selOtherBranch" class="form-control">
+            <option value="">Tất cả chi nhánh</option>
+            <option value="Cửa hàng chính">Cửa hàng chính</option>
+            <option value="Kho Tổng Canifa - Văn Giang">Kho Tổng Canifa - Văn Giang</option>
+            <option value="Kho Phụ Liệu - Từ Sơn">Kho Phụ Liệu - Từ Sơn</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Nhân viên lập phiếu</label>
+          <select id="selOtherCreator" class="form-control">
+            <option value="">Tất cả nhân viên</option>
+            <option value="Phạm Phong">Phạm Phong</option>
+            <option value="Hoàng Văn Bách">Hoàng Văn Bách</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="resetOtherFilter()">Xóa bộ lọc</button>
+        <button class="btn btn-primary" onclick="closeModal('modalOtherFilter'); renderExportList();">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalListColumns" class="modal-backdrop">
+    <div class="modal-dialog sm">
+      <div class="modal-header">
+        <span>Điều chỉnh & Kéo thả sắp xếp cột hiển thị</span>
+        <button class="modal-close" onclick="closeModal('modalListColumns')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:#6b7280;margin-bottom:10px;">Bỏ tích để ẩn cột hoặc kéo thả biểu tượng <i class="fa-solid fa-grip-vertical"></i> để thay đổi thứ tự cột trên bảng:</p>
+        <div id="boxListColumnsDrag" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="resetListColumns()">Quay về mặc định</button>
+        <button class="btn btn-primary" onclick="closeModal('modalListColumns'); renderExportList(); CanifaUI.showToast('Đã cập nhật cấu hình cột hiển thị!');">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalFormColumns" class="modal-backdrop">
+    <div class="modal-dialog sm">
+      <div class="modal-header">
+        <span>Điều chỉnh cột bảng sản phẩm xuất</span>
+        <button class="modal-close" onclick="closeModal('modalFormColumns')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkFormColStt" /> <span>STT</span></label>
+        <label style="display:flex;align-items:center;gap:8px;color:#9ca3af;"><input type="checkbox" checked disabled /> <span>Tên vật tư / sản phẩm</span></label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkFormColLoc" checked /> <span>Vị trí lấy hàng</span></label>
+        <label style="display:flex;align-items:center;gap:8px;color:#9ca3af;"><input type="checkbox" checked disabled /> <span>Số lượng xuất</span></label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkFormColCost" checked /> <span>Đơn giá vốn</span></label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkFormColAmount" checked /> <span>Thành tiền</span></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modalFormColumns')">Hủy</button>
+        <button class="btn btn-primary" onclick="applyFormColumns()">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 9: IN PHIẾU XUẤT KHO NỘI BỘ (A4)                                  -->
+  <!-- ======================================================================= -->
+  <div id="modalPrintExport" class="modal-backdrop">
+    <div class="print-modal-wrap">
+      <div class="print-paper-area">
+        <div class="print-a4-sheet" id="boxPrintA4Content"></div>
+      </div>
+      <div class="print-sidebar">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <span style="font-size:16px;font-weight:600;">In phiếu xuất kho</span>
+            <span style="font-size:12.5px;color:#9aa0a6;">1 trang A4</span>
+          </div>
+          <div class="print-ctrl-row">
+            <span>Máy in</span>
+            <select class="print-select"><option>Canon MF4700 Series U</option><option>Save as PDF</option></select>
+          </div>
+          <div class="print-ctrl-row">
+            <span>Trang</span>
+            <select class="print-select"><option>Tất cả</option></select>
+          </div>
+          <div class="print-ctrl-row">
+            <span>Số bản sao</span>
+            <input type="number" class="print-select" value="2" min="1" style="width:80px;" />
+          </div>
+          <div class="print-ctrl-row">
+            <span>Bố trí</span>
+            <select class="print-select"><option>Dọc</option><option>Ngang</option></select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button class="btn btn-primary" style="border-radius:999px;padding:0 22px;" onclick="closeModal('modalPrintExport'); CanifaUI.showToast('Đã gửi lệnh in Phiếu xuất kho nội bộ tới máy in!');">In</button>
+          <button class="btn" style="border-radius:999px;padding:0 20px;background:transparent;color:#8ab4f8;border-color:#5f6368;" onclick="closeModal('modalPrintExport')">Hủy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & INITIALIZATION
+    // =========================================================================
+    function fmtMoney(n) {
+      return (Number(n) || 0).toLocaleString('en-US') + '₫';
+    }
+
+    let currentExportTab = 'all';
+    let currentPage = 1;
+    let pageSize = 20;
+
+    const DEFAULT_LIST_COLUMNS = [
+      { key: 'code', label: 'Mã phiếu xuất', visible: true },
+      { key: 'refCode', label: 'Mã tham chiếu / LSX', visible: true },
+      { key: 'exportTypeLabel', label: 'Loại xuất kho', visible: true },
+      { key: 'department', label: 'Bộ phận / Nơi nhận', visible: true },
+      { key: 'branch', label: 'Chi nhánh xuất', visible: true },
+      { key: 'status', label: 'Trạng thái', visible: true },
+      { key: 'createdDate', label: 'Ngày tạo', visible: true },
+      { key: 'exportedDate', label: 'Ngày thực xuất', visible: true },
+      { key: 'creator', label: 'Người tạo', visible: true },
+      { key: 'totalQty', label: 'Tổng SL xuất', visible: true, align: 'right' },
+      { key: 'totalAmount', label: 'Tổng giá trị vốn', visible: true, align: 'right' }
+    ];
+    let LIST_COLUMNS = JSON.parse(JSON.stringify(DEFAULT_LIST_COLUMNS));
+
+    let formColSettings = { stt: false, loc: true, cost: true, amount: true };
+
+    let formState = {
+      mode: 'create', // 'create' | 'edit'
+      editingCode: '',
+      department: null,
+      items: [],
+      shippingFee: 0
+    };
+
+    let currentDetailExportCode = '';
+    let activeLotItemIndex = -1;
+    let tempLotQty = 0;
+    let dragSrcColIdx = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('inventory', 'internal_export');
+      populateFilterSelects();
+      renderExportList();
+
+      const params = new URLSearchParams(window.location.search);
+      const openCode = params.get('code') || params.get('open_px');
+      if (openCode) {
+        openExportDetail(openCode);
+      } else if (params.get('action') === 'create') {
+        openCreateExportForm();
+      } else if (params.get('dep')) {
+        const selD = document.getElementById('selFilterDep');
+        if (selD) { selD.value = params.get('dep'); renderExportList(); }
+      } else if (params.get('tab')) {
+        const tEl = document.querySelector(`.tab-item[data-tab="${params.get('tab')}"]`);
+        switchExportTab(params.get('tab'), tEl);
+      }
+
+      document.addEventListener('click', (e) => {
+        const mCreate = document.getElementById('menuCreateExportOptions');
+        if (mCreate && !e.target.closest('#menuCreateExportOptions')) mCreate.classList.remove('open');
+
+        const pDrop = document.getElementById('dropdownFormProd');
+        if (pDrop && !e.target.closest('#dropdownFormProd') && !e.target.closest('#wrapFormProdSearch')) {
+          pDrop.style.display = 'none';
+        }
+
+        const dDrop = document.getElementById('dropdownFormDep');
+        if (dDrop && !e.target.closest('#dropdownFormDep') && !e.target.closest('#boxFormDepSearchWrap')) {
+          dDrop.style.display = 'none';
+        }
+      });
+    });
+
+    function showExportView(viewId) {
+      ['viewExportList', 'viewExportForm', 'viewExportDetail'].forEach(id => {
+        document.getElementById(id).style.display = (id === viewId) ? 'block' : 'none';
+      });
+      const pc = document.querySelector('.page-container');
+      if (pc) pc.scrollTop = 0;
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function toggleCreateExportMenu() {
+      const m = document.getElementById('menuCreateExportOptions');
+      if (m) m.classList.toggle('open');
+    }
+
+    function populateFilterSelects() {
+      const st = CanifaStore.getState();
+      const deps = st.internalDepartments || [];
+      const depOpts = '<option value="">Bộ phận / Nơi nhận</option>' + deps.map(d => `<option value="${d.code}">${d.name}</option>`).join('');
+      document.getElementById('selFilterDep').innerHTML = depOpts;
+      document.getElementById('selImpDep').innerHTML = deps.map(d => `<option value="${d.code}">${d.name}</option>`).join('');
+
+      const prodOpts = '<option value="">Sản phẩm</option>' + (st.products || []).slice(0, 18).map(p => `<option value="${p.sku}">${p.name}</option>`).join('');
+      document.getElementById('selFilterProd').innerHTML = prodOpts;
+    }
+
+    // =========================================================================
+    // 1. DANH SÁCH PHIẾU XUẤT KHO NỘI BỘ, BỘ LỌC & KÉO THẢ CỘT
+    // =========================================================================
+    function switchExportTab(tab, el) {
+      currentExportTab = tab;
+      currentPage = 1;
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderExportList();
+    }
+
+    let expFilters = { statuses: [], fromDate: '', toDate: '', datePreset: '' };
+
+    function toggleExpDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'flex';
+      ['menuExpStatus', 'menuExpDate'].forEach(k => {
+        const d = document.getElementById(k);
+        if (d) d.style.display = 'none';
+      });
+      if (show) el.style.display = 'flex';
+    }
+
+    function setExpDatePreset(label, f, t, btn) {
+      document.querySelectorAll('#menuExpDate .btn-date-preset').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      expFilters.datePreset = label;
+      expFilters.fromDate = f;
+      expFilters.toDate = t;
+    }
+
+    function applyExpQuickFilters() {
+      expFilters.statuses = Array.from(document.querySelectorAll('input[name="f_exp_st"]:checked')).map(c => c.value);
+      const customFrom = document.getElementById('inpExpDateFrom')?.value;
+      const customTo = document.getElementById('inpExpDateTo')?.value;
+      if (customFrom || customTo) {
+        expFilters.fromDate = customFrom || '';
+        expFilters.toDate = customTo || '';
+        expFilters.datePreset = `Từ ${customFrom || '...'} đến ${customTo || '...'}`;
+      }
+      ['menuExpStatus', 'menuExpDate'].forEach(k => {
+        const d = document.getElementById(k);
+        if (d) d.style.display = 'none';
+      });
+      currentPage = 1;
+      renderExportList();
+    }
+
+    function getFilteredExports() {
+      const st = CanifaStore.getState();
+      const all = st.internalExports || [];
+
+      // Update tab counts if present
+      ['cntTabAll', 'cntTabPending', 'cntTabApproved', 'cntTabCompleted', 'cntTabCancelled'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'cntTabAll') el.innerText = all.length;
+        if (id === 'cntTabPending') el.innerText = all.filter(x => x.status === 'pending_approval').length;
+        if (id === 'cntTabApproved') el.innerText = all.filter(x => x.status === 'approved').length;
+        if (id === 'cntTabCompleted') el.innerText = all.filter(x => x.status === 'completed').length;
+        if (id === 'cntTabCancelled') el.innerText = all.filter(x => x.status === 'cancelled').length;
+      });
+
+      const completedDocs = all.filter(x => x.status === 'completed');
+      const pendingDocs = all.filter(x => x.status === 'pending_approval' || x.status === 'approved' || x.status === 'pending_director');
+      if (document.getElementById('kpiTotalDocs')) document.getElementById('kpiTotalDocs').innerText = `${all.length} phiếu`;
+      if (document.getElementById('kpiPendingDocs')) document.getElementById('kpiPendingDocs').innerText = `${pendingDocs.length} phiếu`;
+      if (document.getElementById('kpiTotalQty')) document.getElementById('kpiTotalQty').innerText = `${completedDocs.reduce((s, x) => s + Number(x.totalQty || 0), 0).toLocaleString('en-US')} đv`;
+      if (document.getElementById('kpiTotalVal')) document.getElementById('kpiTotalVal').innerText = fmtMoney(completedDocs.reduce((s, x) => s + Number(x.totalAmount || 0), 0));
+
+      const q = (document.getElementById('inpListSearch').value || '').trim();
+      const fDate = document.getElementById('selFilterDate') ? document.getElementById('selFilterDate').value : '';
+      const fType = document.getElementById('selFilterType') ? document.getElementById('selFilterType').value : '';
+      const fDep = document.getElementById('selFilterDep') ? document.getElementById('selFilterDep').value : '';
+      const fProd = document.getElementById('selFilterProd') ? document.getElementById('selFilterProd').value : '';
+      const fBranch = document.getElementById('selOtherBranch') ? document.getElementById('selOtherBranch').value : '';
+      const fCreator = document.getElementById('selOtherCreator') ? document.getElementById('selOtherCreator').value : '';
+
+      return all.filter(r => {
+        if (expFilters.statuses.length > 0 && !expFilters.statuses.includes(r.status)) return false;
+        if (currentExportTab !== 'all' && r.status !== currentExportTab) return false;
+        if (fDate && !(r.createdDate || '').includes(fDate)) return false;
+
+        // Custom date range filter
+        if (expFilters.fromDate || expFilters.toDate) {
+          const parts = (r.createdDate || '').split('/');
+          if (parts.length === 3) {
+            const d = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+            if (expFilters.fromDate && d < new Date(expFilters.fromDate)) return false;
+            if (expFilters.toDate && d > new Date(expFilters.toDate)) return false;
+          }
+        }
+
+        if (fType && r.exportType !== fType) return false;
+        if (fDep && (!r.department || r.department.code !== fDep)) return false;
+        if (fProd && !(r.items || []).some(it => it.sku === fProd)) return false;
+        if (fBranch && r.branch !== fBranch) return false;
+        if (fCreator && r.creator !== fCreator) return false;
+
+        if (q) {
+          const depName = (r.department && r.department.name ? r.department.name : '');
+          const matchCode = CanifaUI.matchKeyword(r.code, q) || CanifaUI.matchKeyword(r.refCode, q);
+          const matchDep = CanifaUI.matchKeyword(depName, q);
+          const matchSku = (r.items || []).some(it => CanifaUI.matchKeyword(it.sku, q) || CanifaUI.matchKeyword(it.name, q));
+          if (!matchCode && !matchDep && !matchSku) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderExportStatusBadge(status) {
+      if (status === 'completed') return '<span class="badge-pill badge-completed">Đã xuất</span>';
+      if (status === 'approved') return '<span class="badge-pill badge-approved">Đã duyệt</span>';
+      if (status === 'rejected') return '<span class="badge-pill badge-cancelled">Từ chối</span>';
+      if (status === 'cancelled') return '<span class="badge-pill badge-cancelled">Đã hủy</span>';
+      return '<span class="badge-pill badge-pending">Chờ duyệt</span>';
+    }
+
+    function renderExportList() {
+      const visibleCols = LIST_COLUMNS.filter(c => c.visible);
+      const thead = document.getElementById('theadExportList');
+      thead.innerHTML = `<tr>
+        <th style="width:38px;" class="no-resize"><input type="checkbox" onclick="event.stopPropagation()" onchange="document.querySelectorAll('.chk-exp-row').forEach(el=>el.checked=this.checked)" /></th>
+        ${visibleCols.map(c => `<th data-col="${c.key}" class="${c.align === 'right' ? 'text-right' : ''}">${c.label}</th>`).join('')}
+      </tr>`;
+
+      const filtered = getFilteredExports();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      const tbody = document.getElementById('tbodyExportList');
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${visibleCols.length + 1}" class="text-center" style="padding:36px;color:#6b7280;">Không tìm thấy phiếu xuất kho nội bộ phù hợp với điều kiện lọc.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageItems.map(r => {
+          const depName = r.department ? r.department.name : '---';
+          const cells = visibleCols.map(c => {
+            if (c.key === 'code') return `<td><a href="javascript:void(0)" class="link-doc-ref" onclick="openExportDetail('${r.code}')"><strong>${r.code}</strong></a></td>`;
+            if (c.key === 'refCode') return `<td style="font-weight:500;color:#374151;">${r.refCode || '---'}</td>`;
+            if (c.key === 'exportTypeLabel') return `<td><span class="badge-pill badge-type">${r.exportTypeLabel || 'Cấp phát sản xuất'}</span></td>`;
+            if (c.key === 'department') return `<td><strong>${depName}</strong></td>`;
+            if (c.key === 'branch') return `<td>${r.branch || 'Cửa hàng chính'}</td>`;
+            if (c.key === 'status') return `<td>${renderExportStatusBadge(r.status)}</td>`;
+            if (c.key === 'createdDate') return `<td>${r.createdDate}</td>`;
+            if (c.key === 'exportedDate') return `<td>${r.exportedDate || '<span style="color:#9ca3af;">Chưa xuất</span>'}</td>`;
+            if (c.key === 'creator') return `<td>${r.creator || 'Phạm Phong'}</td>`;
+            if (c.key === 'totalQty') return `<td class="text-right" style="font-weight:600;">${r.totalQty || 0}</td>`;
+            if (c.key === 'totalAmount') return `<td class="text-right" style="font-weight:500;">${fmtMoney(r.totalAmount || 0)}</td>`;
+            return '<td></td>';
+          }).join('');
+          return `<tr class="clickable-row" onclick="openExportDetail('${r.code}')" style="cursor:pointer;">
+            <td onclick="event.stopPropagation()"><input type="checkbox" class="chk-exp-row" value="${r.code}" onclick="event.stopPropagation()" /></td>
+            ${cells}
+          </tr>`;
+        }).join('');
+      }
+
+      CanifaUI.initResizableTable('#tblExportList');
+      CanifaUI.initSortableTable('#tblExportList');
+
+      document.getElementById('lblPaginationInfo').innerText = total === 0
+        ? 'Từ 0 đến 0 trên tổng 0'
+        : `Từ ${startIdx + 1} đến ${Math.min(startIdx + pageSize, total)} trên tổng ${total}`;
+
+      let pagHtml = `<button class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i></button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        pagHtml += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+      }
+      pagHtml += `<button class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})"><i class="fa-solid fa-chevron-right"></i></button>`;
+      document.getElementById('boxPaginationBtns').innerHTML = pagHtml;
+    }
+
+    function goToPage(p) { currentPage = p; renderExportList(); }
+    function changePageSize() {
+      pageSize = Number(document.getElementById('selPageSize').value) || 20;
+      currentPage = 1;
+      renderExportList();
+    }
+
+    function resetOtherFilter() {
+      document.getElementById('selOtherBranch').value = '';
+      document.getElementById('selOtherCreator').value = '';
+      closeModal('modalOtherFilter');
+      renderExportList();
+    }
+
+    function saveCurrentFilterChip() {
+      const box = document.getElementById('boxSavedFilterChips');
+      box.style.display = 'flex';
+      box.innerHTML = `
+        <span style="font-size:12.5px;color:#6b7280;">Bộ lọc đã lưu:</span>
+        <span class="filter-chip">
+          <span>Cấp phát SX & Chờ xử lý</span>
+          <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="this.parentElement.parentElement.style.display='none'"></i>
+        </span>
+      `;
+      CanifaUI.showToast('Đã lưu bộ lọc hiện tại vào thanh truy cập nhanh!');
+    }
+
+    // Drag & Drop Column Settings
+    function openListColumnModal() {
+      renderListColumnDragItems();
+      openModal('modalListColumns');
+    }
+
+    function renderListColumnDragItems() {
+      const box = document.getElementById('boxListColumnsDrag');
+      box.innerHTML = LIST_COLUMNS.map((c, idx) => `
+        <div class="col-drag-item" draggable="true"
+          ondragstart="onColDragStart(event, ${idx})"
+          ondragover="onColDragOver(event)"
+          ondrop="onColDrop(event, ${idx})">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;">
+            <input type="checkbox" ${c.visible ? 'checked' : ''} onchange="LIST_COLUMNS[${idx}].visible = this.checked" />
+            <span>${c.label}</span>
+          </label>
+          <i class="fa-solid fa-grip-vertical" style="color:#9ca3af;"></i>
+        </div>
+      `).join('');
+    }
+
+    function onColDragStart(e, idx) {
+      dragSrcColIdx = idx;
+      e.currentTarget.classList.add('dragging');
+    }
+    function onColDragOver(e) { e.preventDefault(); }
+    function onColDrop(e, targetIdx) {
+      e.preventDefault();
+      if (dragSrcColIdx === null || dragSrcColIdx === targetIdx) return;
+      const moved = LIST_COLUMNS.splice(dragSrcColIdx, 1)[0];
+      LIST_COLUMNS.splice(targetIdx, 0, moved);
+      dragSrcColIdx = null;
+      renderListColumnDragItems();
+    }
+    function resetListColumns() {
+      LIST_COLUMNS = JSON.parse(JSON.stringify(DEFAULT_LIST_COLUMNS));
+      renderListColumnDragItems();
+      renderExportList();
+    }
+
+    // =========================================================================
+    // 2. TẠO MỚI / CHỈNH SỬA PHIẾU XUẤT KHO NỘI BỘ & NẠP ĐỊNH MỨC BOM
+    // =========================================================================
+    function openCreateExportForm() {
+      const mCreate = document.getElementById('menuCreateExportOptions');
+      if (mCreate) mCreate.classList.remove('open');
+      formState.mode = 'create';
+      formState.editingCode = '';
+      formState.department = null;
+      formState.items = []; // 100% empty by default per Q13
+      formState.shippingFee = 0;
+
+      document.getElementById('lblFormTitle').innerText = 'Tạo phiếu xuất kho nội bộ';
+      document.getElementById('btnSubmitExportForm').innerText = 'Tạo phiếu xuất nội bộ';
+      document.getElementById('grpFormExportCode').style.display = 'block';
+      document.getElementById('inpFormExportCode').value = '';
+      document.getElementById('inpFormReason').value = '';
+      document.getElementById('chkApproveAndExportNow').checked = false;
+
+      renderFormDepCard();
+      renderFormItemsTable();
+      showExportView('viewExportForm');
+    }
+
+    function openSelectBOMModal() {
+      const m = document.getElementById('menuCreateExportOptions');
+      if (m) m.classList.remove('open');
+      openModal('modalSelectBOM');
+    }
+
+    function loadBOMTemplate(bomCode) {
+      const st = CanifaStore.getState();
+      const deps = st.internalDepartments || [];
+      closeModal('modalSelectBOM');
+
+      if (document.getElementById('viewExportForm').style.display === 'none') {
+        openCreateExportForm();
+      }
+
+      if (document.getElementById('inpFormRefCode')) document.getElementById('inpFormRefCode').value = bomCode;
+      if (bomCode === 'LSX-2026-109') {
+        formState.department = deps[0];
+        if (document.getElementById('selFormExportType')) document.getElementById('selFormExportType').value = 'production_issue';
+        document.getElementById('inpFormReason').value = 'Cấp phát nguyên phụ liệu theo định mức Lệnh sản xuất LSX-2026-109';
+        if (document.getElementById('inpFormTags')) document.getElementById('inpFormTags').value = '#capphat-sx, #LSX-2026-109';
+        formState.items = [
+          {
+            id: 'p1',
+            name: 'Vải Cotton Compact 2 Chiều',
+            variant: 'Khổ 1m75 / Trắng ngà / 220gsm',
+            sku: 'NVL-COT-01',
+            unit: 'Kg',
+            location: 'A-D01-K01-T01-H01',
+            availableStock: 460,
+            qty: 150,
+            unitCost: 165000,
+            hasLot: false,
+            lotCode: '',
+            lotSelectedQty: 0,
+            itemNote: 'Định mức BOM chuẩn'
+          },
+          {
+            id: 'p_socks_l',
+            name: 'Combo 5 Đôi Tất Unisex Trẻ Em',
+            variant: 'L (7-10 tuổi) / Phối nhiều màu',
+            sku: '3AX26A001200',
+            unit: 'Combo',
+            location: 'A-D01-K02-T01-H01',
+            availableStock: 100,
+            qty: 40,
+            unitCost: 45000,
+            hasLot: true,
+            lotCode: 'DEFAULT',
+            lotExpiry: '---',
+            lotSelectedQty: 40,
+            lotStock: 100,
+            itemNote: ''
+          }
+        ];
+      } else if (bomCode === 'LSX-2026-110') {
+        formState.department = deps[1];
+        if (document.getElementById('selFormExportType')) document.getElementById('selFormExportType').value = 'production_issue';
+        document.getElementById('inpFormReason').value = 'Cấp phát theo định mức Lệnh sản xuất LSX-2026-110 cho Chuyền May Số 1';
+        if (document.getElementById('inpFormTags')) document.getElementById('inpFormTags').value = '#capphat-sx, #LSX-2026-110';
+        formState.items = [
+          {
+            id: 'p_w_tshirt',
+            name: 'Áo Phông Cổ Tròn Nữ Form Rộng',
+            variant: 'FreeSize / Trắng ngà / Cotton Compact',
+            sku: '6TS26A001',
+            unit: 'Cái',
+            location: 'B-D01-K02-T01-H01',
+            availableStock: 150,
+            qty: 80,
+            unitCost: 85000,
+            hasLot: true,
+            lotCode: 'DEFAULT',
+            lotExpiry: '---',
+            lotSelectedQty: 80,
+            lotStock: 150,
+            itemNote: ''
+          }
+        ];
+      } else {
+        formState.department = deps[7];
+        if (document.getElementById('selFormExportType')) document.getElementById('selFormExportType').value = 'internal_transfer';
+        document.getElementById('inpFormReason').value = 'Điều chuyển nội bộ bổ sung kệ trưng bày Canifa Royal City';
+        if (document.getElementById('inpFormTags')) document.getElementById('inpFormTags').value = '#dieuchuyen-showroom';
+        formState.items = [
+          {
+            id: 'p_boy_110',
+            name: 'Bộ Quần Áo Bé Trai In Hình',
+            variant: '110 / Blue / 100% Cotton OEKO-TEX',
+            sku: '2ST26S007110',
+            unit: 'Bộ',
+            location: 'B-D01-K01-T01-H01',
+            availableStock: 200,
+            qty: 50,
+            unitCost: 105000,
+            hasLot: false,
+            lotCode: '',
+            lotSelectedQty: 0,
+            itemNote: ''
+          }
+        ];
+      }
+
+      renderFormDepCard();
+      renderFormItemsTable();
+      CanifaUI.showToast(`Đã nạp tự động định mức vật tư từ ${bomCode}!`);
+    }
+
+    function openEditExportOrder(code) {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === code);
+      if (!ord) return;
+
+      formState.mode = 'edit';
+      formState.editingCode = ord.code;
+      formState.department = ord.department;
+      formState.shippingFee = ord.shippingFee || 0;
+      formState.items = JSON.parse(JSON.stringify(ord.items || []));
+
+      document.getElementById('lblFormTitle').innerText = `Chỉnh sửa phiếu xuất kho nội bộ ${ord.code}`;
+      document.getElementById('btnSubmitExportForm').innerText = 'Lưu thay đổi';
+      document.getElementById('grpFormExportCode').style.display = 'none';
+      if (document.getElementById('selFormExportType')) document.getElementById('selFormExportType').value = ord.exportType || 'production_issue';
+      document.getElementById('inpFormReason').value = ord.reason || '';
+      document.getElementById('chkApproveAndExportNow').checked = false;
+
+      renderFormDepCard();
+      renderFormItemsTable();
+      showExportView('viewExportForm');
+    }
+
+    function cancelExportForm() {
+      if (formState.mode === 'edit' && formState.editingCode) {
+        openExportDetail(formState.editingCode);
+      } else {
+        showExportView('viewExportList');
+      }
+    }
+
+    // Product Search & Selection in Form
+    function openFormProdDropdown() {
+      renderFormProdDropdown();
+      document.getElementById('dropdownFormProd').style.display = 'block';
+    }
+
+    function renderFormProdDropdown() {
+      const st = CanifaStore.getState();
+      const q = (document.getElementById('inpFormProdSearch').value || '').trim().toLowerCase();
+      const list = (st.products || []).filter(p => !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.variant || '').toLowerCase().includes(q));
+
+      const drop = document.getElementById('dropdownFormProd');
+      drop.innerHTML = `
+        ${list.slice(0, 15).map(p => `
+          <div class="prod-drop-item" onmousedown="event.preventDefault(); addProductToExportForm('${p.id}')">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${CanifaUI.renderProductThumb(p, 36)}
+              <div>
+                <div style="font-weight:500;color:#111827;">${p.name}</div>
+                <div style="font-size:12px;color:#4b5563;">${p.variant || ''}</div>
+                <div style="font-size:12px;color:#6b7280;">SKU: <strong>${p.sku}</strong> | ĐVT: <strong>${p.unit}</strong> | Vị trí: <span style="color:#0369a1;">${p.location || 'A-D01-K01-T01-H01'}</span></div>
+              </div>
+            </div>
+            <div style="text-align:right;white-space:nowrap;">
+              <div style="font-size:13px;">Giá vốn: <strong>${fmtMoney(p.costPrice || p.importPrice)}</strong></div>
+              <div style="font-size:12px;color:#6b7280;">Có thể xuất: <strong style="color:${(p.available ?? p.stock) > 0 ? '#059669' : '#ef4444'};">${p.available ?? p.stock}</strong></div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function addProductToExportForm(prodId) {
+      const st = CanifaStore.getState();
+      const p = (st.products || []).find(x => x.id === prodId);
+      if (!p) return;
+
+      const existing = formState.items.find(it => it.sku === p.sku);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        formState.items.push({
+          id: p.id,
+          name: p.name,
+          variant: p.variant || '',
+          sku: p.sku,
+          unit: p.unit || 'Cái',
+          location: p.location || 'A-D01-K01-T01-H01',
+          availableStock: Math.max(0, Number(p.available ?? p.stock ?? 100)),
+          qty: 1,
+          unitCost: p.costPrice || p.importPrice || 85000,
+          hasLot: Boolean(p.hasLot),
+          lotCode: p.hasLot ? (p.lotCode || 'DEFAULT') : '',
+          lotExpiry: '---',
+          lotSelectedQty: p.hasLot ? 1 : 0,
+          lotStock: Math.max(100, p.stock || 100),
+          itemNote: ''
+        });
+      }
+      document.getElementById('dropdownFormProd').style.display = 'none';
+      document.getElementById('inpFormProdSearch').value = '';
+      renderFormItemsTable();
+      CanifaUI.showToast(`Đã thêm "${p.name}" vào phiếu xuất kho nội bộ.`);
+    }
+
+    function renderFormItemsTable() {
+      const emptyBox = document.getElementById('boxFormEmptyProducts');
+      const tableWrap = document.getElementById('boxFormProductTableWrap');
+      const expWrap = document.getElementById('boxExportImmediatelyWrap');
+
+      if (formState.items.length === 0) {
+        emptyBox.style.display = 'block';
+        tableWrap.style.display = 'none';
+        expWrap.style.display = 'none';
+        updateFormSummaryTotals();
+        return;
+      }
+
+      emptyBox.style.display = 'none';
+      tableWrap.style.display = 'block';
+      expWrap.style.display = 'none';
+
+      const thead = document.getElementById('theadFormItems');
+      thead.innerHTML = `<tr>
+        ${formColSettings.stt ? '<th style="width:45px;">STT</th>' : ''}
+        <th>Tên vật tư / thành phẩm</th>
+        ${formColSettings.loc ? '<th style="width:165px;">Vị trí lấy hàng</th>' : ''}
+        <th class="text-center" style="width:125px;">Số lượng xuất</th>
+        ${formColSettings.cost ? '<th class="text-right" style="width:125px;">Đơn giá vốn</th>' : ''}
+        ${formColSettings.amount ? '<th class="text-right" style="width:130px;">Thành tiền</th>' : ''}
+        <th style="width:36px;"></th>
+      </tr>`;
+
+      const locOptions = [
+        'A-D01-K01-T01-H01', 'A-D01-K01-T01-H02', 'A-D01-K02-T01-H01', 'A-D01-K02-T01-H02',
+        'B-D01-K01-T01-H01', 'B-D01-K01-T01-H02', 'B-D01-K02-T01-H01', 'Khu Chờ xử lý (Hàng lỗi)'
+      ];
+
+      const tbody = document.getElementById('tbodyFormItems');
+      tbody.innerHTML = formState.items.map((it, idx) => {
+        const lineTotal = Number(it.qty || 0) * Number(it.unitCost || 0);
+        it.amount = lineTotal;
+
+        const lotMismatch = it.hasLot && Number(it.lotSelectedQty || 0) !== Number(it.qty || 0);
+        const lotChipHtml = (it.hasLot && Number(it.lotSelectedQty || 0) > 0)
+          ? `<div><span class="lot-chip">${it.lotCode || 'DEFAULT'} | HSD: ${it.lotExpiry || '---'} | SL: ${it.lotSelectedQty} <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="removeItemLotChip(${idx})"></i></span></div>`
+          : '';
+        const lotWarnHtml = lotMismatch
+          ? `<div class="lot-warning"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng chọn lô xuất kho khớp số lượng</div>`
+          : '';
+
+        return `<tr>
+          ${formColSettings.stt ? `<td>${idx + 1}</td>` : ''}
+          <td>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div class="prod-thumb"><i class="fa-solid fa-boxes-stacked"></i></div>
+              <div>
+                <a href="product_detail.html" style="font-weight:500;">${it.name}</a>
+                <div style="font-size:12px;color:#4b5563;">${it.variant || ''}</div>
+                <div style="font-size:12px;color:#6b7280;">SKU: <strong>${it.sku}</strong> | ĐVT: ${it.unit}</div>
+                ${lotChipHtml}
+                <div style="display:flex;align-items:center;gap:12px;margin-top:4px;font-size:12.5px;">
+                  <a href="javascript:void(0)" onclick="promptItemNote(${idx})">${it.itemNote ? 'Ghi chú: ' + it.itemNote : 'Thêm ghi chú'}</a>
+                  ${it.hasLot ? `<a href="javascript:void(0)" onclick="openSelectLotModal(${idx})">Chọn lô xuất kho</a>` : ''}
+                </div>
+                ${lotWarnHtml}
+              </div>
+            </div>
+          </td>
+          ${formColSettings.loc ? `<td>
+            <select class="form-control" style="height:30px;font-size:12.5px;padding:0 6px;" onchange="formState.items[${idx}].location=this.value">
+              ${locOptions.map(loc => `<option value="${loc}" ${it.location === loc ? 'selected' : ''}>${loc}</option>`).join('')}
+            </select>
+          </td>` : ''}
+          <td class="text-center">
+            <input type="number" class="form-control text-center" style="width:86px;margin:0 auto;height:32px;" min="1" max="${it.availableStock || 9999}" value="${it.qty}" onchange="updateFormItemQty(${idx}, this.value)" />
+            <div style="font-size:11.5px;color:#6b7280;margin-top:3px;">Khả dụng: <strong>${it.availableStock ?? 100}</strong></div>
+          </td>
+          ${formColSettings.cost ? `<td class="text-right" style="color:#374151;">${fmtMoney(it.unitCost)}</td>` : ''}
+          ${formColSettings.amount ? `<td class="text-right" style="font-weight:600;">${fmtMoney(lineTotal)}</td>` : ''}
+          <td class="text-center">
+            <button class="modal-close" style="font-size:14px;" onclick="formState.items.splice(${idx},1); renderFormItemsTable();"><i class="fa-solid fa-xmark"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      updateFormSummaryTotals();
+    }
+
+    function updateFormItemQty(idx, val) {
+      const it = formState.items[idx];
+      if (!it) return;
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed) || parsed <= 0) {
+        CanifaUI.showToast('Số lượng yêu cầu xuất phải lớn hơn 0!', true);
+        renderFormItemsTable();
+        return;
+      }
+      // Không tự động cắt giảm số lượng yêu cầu về tồn hiện có (Mục VII & T09):
+      // Giữ nguyên số lượng đề nghị để kiểm tra và chặn tại thời điểm xác nhận xuất kho nếu vượt tồn khả dụng.
+      it.qty = parsed;
+      if (it.availableStock !== undefined && parsed > it.availableStock) {
+        CanifaUI.showToast(`Cảnh báo: Số lượng yêu cầu (${parsed} ${it.unit}) đang lớn hơn tồn khả dụng (${it.availableStock} ${it.unit}). Phiếu sẽ bị chặn khi xác nhận xuất kho nếu chưa bổ sung tồn!`, true);
+      }
+      renderFormItemsTable();
+    }
+
+    function promptItemNote(idx) {
+      const it = formState.items[idx];
+      if (!it) return;
+      const v = prompt(`Nhập ghi chú xuất kho cho "${it.name}":`, it.itemNote || '');
+      if (v !== null) {
+        it.itemNote = v.trim();
+        renderFormItemsTable();
+      }
+    }
+
+    function removeItemLotChip(idx) {
+      if (!formState.items[idx]) return;
+      formState.items[idx].lotSelectedQty = 0;
+      renderFormItemsTable();
+    }
+
+    function promptShippingFee() {
+      const v = prompt('Nhập chi phí vận chuyển / điều chuyển nội bộ (VNĐ):', formState.shippingFee || 0);
+      if (v !== null) {
+        formState.shippingFee = Math.max(0, parseInt(v.replace(/[^\d]/g, ''), 10) || 0);
+        updateFormSummaryTotals();
+      }
+    }
+
+    function updateFormSummaryTotals() {
+      const totalQty = formState.items.reduce((s, it) => s + Number(it.qty || 0), 0);
+      const goodsVal = formState.items.reduce((s, it) => s + (Number(it.qty || 0) * Number(it.unitCost || 0)), 0);
+      const finalVal = goodsVal + (formState.shippingFee || 0);
+
+      const countEl = document.getElementById('lblFormSkuCount');
+      if (countEl) countEl.innerText = `${formState.items.length} mặt hàng`;
+      const qtyEl = document.getElementById('lblFormTotalQty');
+      if (qtyEl) qtyEl.innerText = totalQty.toLocaleString('en-US');
+      const sfEl = document.getElementById('lblFormShippingFee');
+      if (sfEl) sfEl.innerText = fmtMoney(formState.shippingFee);
+      const faEl = document.getElementById('lblFormFinalAmount');
+      if (faEl) faEl.innerText = fmtMoney(finalVal);
+    }
+
+    // Department / Workshop Dropdown
+    function openFormDepDropdown() {
+      renderFormDepDropdown();
+      document.getElementById('dropdownFormDep').style.display = 'block';
+    }
+
+    function renderFormDepDropdown() {
+      const st = CanifaStore.getState();
+      const q = (document.getElementById('inpFormDepSearch').value || '').trim().toLowerCase();
+      const list = (st.internalDepartments || []).filter(d => !q || d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q));
+      const drop = document.getElementById('dropdownFormDep');
+      drop.innerHTML = `
+        <div class="prod-drop-add" onmousedown="event.preventDefault(); openModal('modalQuickAddDep');">
+          <i class="fa-solid fa-circle-plus"></i> Thêm mới Bộ phận / Phân xưởng nhận
+        </div>
+        ${list.map(d => `
+          <div class="prod-drop-item" onmousedown="event.preventDefault(); selectFormDep('${d.code}')">
+            <div>
+              <div style="font-weight:500;color:#111827;">${d.name}</div>
+              <div style="font-size:12px;color:#6b7280;">Mã: <strong>${d.code}</strong> | Loại: ${d.type} | Phụ trách: ${d.manager}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function selectFormDep(depCode) {
+      const st = CanifaStore.getState();
+      const d = (st.internalDepartments || []).find(x => x.code === depCode);
+      if (!d) return;
+      formState.department = d;
+      document.getElementById('dropdownFormDep').style.display = 'none';
+      renderFormDepCard();
+    }
+
+    function clearFormDep() {
+      formState.department = null;
+      renderFormDepCard();
+    }
+
+    function renderFormDepCard() {
+      const searchWrap = document.getElementById('boxFormDepSearchWrap');
+      const cardBox = document.getElementById('boxFormSelectedDep');
+      if (!formState.department) {
+        searchWrap.style.display = 'block';
+        cardBox.style.display = 'none';
+        return;
+      }
+      searchWrap.style.display = 'none';
+      cardBox.style.display = 'block';
+      const d = formState.department;
+      cardBox.innerHTML = `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:#0088ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
+              <i class="fa-solid fa-industry"></i>
+            </div>
+            <div>
+              <div style="font-weight:600;color:#111827;line-height:1.3;">${d.name}</div>
+              <div style="font-size:12px;color:#0088ff;font-weight:500;">${d.type || 'Phân xưởng SX'}</div>
+            </div>
+          </div>
+          <button class="modal-close" style="font-size:14px;" onclick="clearFormDep()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="font-size:13px;color:#374151;line-height:1.6;">
+          <div><strong>Mã đơn vị:</strong> ${d.code}</div>
+          <div><strong>Người nhận:</strong> ${d.manager || 'Lê Văn Tùng'} (${d.phone || '0912345101'})</div>
+          <div><strong>Địa chỉ nhận:</strong> ${d.address || 'Nhà máy Canifa Văn Giang, Hưng Yên'}</div>
+        </div>
+      `;
+    }
+
+    function saveQuickAddDep() {
+      const name = document.getElementById('inpQuickDepName').value.trim();
+      if (!name) {
+        CanifaUI.showToast('Vui lòng nhập Tên bộ phận / phân xưởng nhận hàng (*)!', true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const code = document.getElementById('inpQuickDepCode').value.trim().toUpperCase() || ('BP_' + Date.now().toString().slice(-4));
+      const newDep = {
+        id: 'dep_' + Date.now(),
+        code,
+        name,
+        type: document.getElementById('selQuickDepType').value || 'Sản xuất',
+        manager: document.getElementById('inpQuickDepManager').value.trim() || 'Nguyễn Văn Quản Đốc',
+        phone: document.getElementById('inpQuickDepPhone').value.trim() || '0912888999',
+        address: document.getElementById('inpQuickDepAddr').value.trim() || 'Nhà máy Canifa Văn Giang, Hưng Yên'
+      };
+      st.internalDepartments.unshift(newDep);
+      CanifaStore.save();
+      populateFilterSelects();
+      formState.department = newDep;
+      closeModal('modalQuickAddDep');
+      renderFormDepCard();
+      CanifaUI.showToast(`Đã thêm mới bộ phận "${name}" (${code})!`);
+    }
+
+    function submitExportForm() {
+      if (!formState.department) {
+        CanifaUI.showToast('Vui lòng chọn Bộ phận / Đơn vị nhận hàng (*)!', true);
+        return;
+      }
+      if (formState.items.length === 0) {
+        CanifaUI.showToast('Vui lòng thêm ít nhất 1 vật tư / thành phẩm cần xuất kho!', true);
+        return;
+      }
+      const reason = document.getElementById('inpFormReason').value.trim();
+      if (!reason) {
+        CanifaUI.showToast('Vui lòng nhập Lý do / Nội dung xuất kho nội bộ (*)!', true);
+        document.getElementById('inpFormReason').focus();
+        return;
+      }
+
+      const st = CanifaStore.getState();
+      const expType = document.getElementById('selFormExportType').value;
+      const typeMap = {
+        production_issue: 'Cấp phát sản xuất',
+        internal_transfer: 'Điều chuyển nội bộ / Cửa hàng',
+        qc_sample: 'Xuất mẫu QC / R&D',
+        scrap_writeoff: 'Xuất hủy / Thanh lý hàng lỗi'
+      };
+      const totalQty = formState.items.reduce((s, it) => s + Number(it.qty || 0), 0);
+      const goodsVal = formState.items.reduce((s, it) => s + (Number(it.qty || 0) * Number(it.unitCost || 0)), 0);
+      const finalVal = goodsVal + (formState.shippingFee || 0);
+
+      if (formState.mode === 'edit' && formState.editingCode) {
+        const ord = st.internalExports.find(x => x.code === formState.editingCode);
+        if (!ord) return;
+        ord.department = formState.department;
+        ord.exportType = expType;
+        ord.exportTypeLabel = typeMap[expType];
+        ord.branch = 'Kho Hà Đông';
+        ord.refCode = ord.refCode || '';
+        ord.reason = reason;
+        ord.shippingFee = formState.shippingFee;
+        ord.tags = ord.tags || [];
+        ord.items = JSON.parse(JSON.stringify(formState.items));
+        ord.totalQty = totalQty;
+        ord.totalAmount = finalVal;
+        ord.history.unshift({
+          date: '15/10/2026',
+          time: '07:35',
+          user: CanifaStore.getCurrentUser().name,
+          action: 'Cập nhật thông tin phiếu xuất kho nội bộ'
+        });
+        CanifaStore.save();
+        renderExportList();
+        openExportDetail(ord.code, 'Cập nhật phiếu xuất kho nội bộ thành công');
+        return;
+      }
+
+      const customCode = (document.getElementById('inpFormExportCode').value || '').trim().toUpperCase();
+      const newCode = customCode || ('ISS' + String((st.internalExports || []).length + 1).padStart(5, '0'));
+      const permCreate = CanifaStore.requirePermission('create_issue', 'Tạo yêu cầu xuất kho nội bộ');
+      const branchVal = 'Kho Hà Đông';
+      const lockCheck = CanifaStore.checkStocktakeLock(formState.items, branchVal);
+      if (lockCheck.locked) {
+        CanifaUI.showToast(lockCheck.message, true);
+        return;
+      }
+      // Quy tắc bắt buộc Mục VII: Không cho phép một thao tác duy nhất tạo, duyệt và xuất ngay bỏ qua bước phê duyệt của Quản lý kho!
+      const finalStatus = 'pending_approval';
+      const curUser = CanifaStore.getCurrentUser();
+
+      if (finalStatus === 'completed') {
+        formState.items.forEach(it => {
+          CanifaStore.adjustProductStock(it.sku || it.id, -Number(it.qty || 0), it.unitCost, newCode, typeMap[expType], it.location);
+        });
+      }
+
+      const historyArr = [
+        { date: '15/10/2026', time: '07:35', user: curUser.name, action: `Tạo mới phiếu xuất kho nội bộ ${newCode}` }
+      ];
+      if (finalStatus === 'completed') {
+        historyArr.unshift({
+          date: '15/10/2026',
+          time: '07:35',
+          user: curUser.name,
+          action: 'Đã duyệt và xác nhận xuất kho thực tế (Đã trừ tồn kho & ghi nhận Sổ kho)'
+        });
+      }
+
+      const newOrder = {
+        code: newCode,
+        refCode: '',
+        exportType: expType,
+        exportTypeLabel: typeMap[expType],
+        department: formState.department,
+        branch: 'Kho Hà Đông',
+        createdDate: new Date().toLocaleDateString('vi-VN'),
+        exportedDate: finalStatus === 'completed' ? new Date().toLocaleDateString('vi-VN') : '',
+        status: finalStatus,
+        creator: curUser.name,
+        approver: finalStatus === 'completed' ? curUser.name : '',
+        warehouseHandler: finalStatus === 'completed' ? curUser.name : '',
+        reason,
+        shippingFee: formState.shippingFee,
+        items: JSON.parse(JSON.stringify(formState.items)),
+        totalQty,
+        totalAmount: finalVal,
+        tags: [],
+        history: historyArr
+      };
+
+      st.internalExports.unshift(newOrder);
+      CanifaStore.save();
+      CanifaStore.pushNotification({
+        toRoles: ['accountant', 'director'],
+        title: 'Phiếu xuất kho chờ duyệt',
+        msg: `Phiếu xuất kho ${newCode} vừa được lập, đang chờ Kế toán hoặc Ban giám đốc duyệt.`,
+        link: `internal_export.html?code=${encodeURIComponent(newCode)}`
+      });
+      renderExportList();
+      openExportDetail(newCode, `Tạo phiếu xuất kho nội bộ ${newCode} thành công`);
+    }
+
+    // =========================================================================
+    // 3. CHI TIẾT PHIẾU XUẤT KHO NỘI BỘ, DUYỆT PHIẾU, XUẤT KHO, HOÀN TRẢ DƯ
+    // =========================================================================
+    async function openExportDetail(code, bannerMsg) {
+      const st = CanifaStore.getState();
+      let ord = (st.internalExports || []).find(x => x.code === code);
+
+      // Đồng bộ trạng thái từ API backend nếu có
+      if (window.CanifaAPI) {
+        try {
+          const apiRes = await CanifaAPI.get('documents.php?type=issue&id=' + encodeURIComponent(code));
+          if (apiRes && apiRes.ok && apiRes.data) {
+            const doc = apiRes.data;
+            if (ord) {
+              if (doc.status === 'approved') ord.status = 'approved';
+              if (doc.status === 'completed') ord.status = 'completed';
+              if (doc.status === 'rejected') ord.status = 'cancelled';
+            }
+          }
+        } catch (e) {
+          console.warn('API sync fallback to local store:', e);
+        }
+      }
+
+      if (!ord) {
+        CanifaUI.showToast('Không tìm thấy phiếu xuất kho nội bộ: ' + code, true);
+        return;
+      }
+      currentDetailExportCode = ord.code;
+
+      document.getElementById('lblDetailCode').innerText = ord.code;
+      document.getElementById('lblDetailDate').innerText = ord.createdDate;
+      document.getElementById('badgeDetailType').innerText = ord.exportTypeLabel || 'Cấp phát sản xuất';
+
+      const badgeEl = document.getElementById('badgeDetailStatus');
+      if (ord.status === 'completed') {
+        badgeEl.className = 'badge-pill badge-completed';
+        badgeEl.innerText = 'Đã xuất kho';
+      } else if (ord.status === 'approved') {
+        badgeEl.className = 'badge-pill badge-approved';
+        badgeEl.innerText = 'Đã duyệt - Chờ xuất kho';
+      } else if (ord.status === 'cancelled') {
+        badgeEl.className = 'badge-pill badge-cancelled';
+        badgeEl.innerText = 'Đã hủy';
+      } else {
+        badgeEl.className = 'badge-pill badge-pending';
+        badgeEl.innerText = 'Chờ duyệt';
+      }
+
+      // Stepper
+      const stepper = document.getElementById('boxDetailStepper');
+      const s1 = 'done';
+      const s2 = (ord.status === 'approved' || ord.status === 'completed') ? 'done' : (ord.status === 'pending_approval' ? 'current' : '');
+      const s3 = ord.status === 'completed' ? 'done' : (ord.status === 'approved' ? 'current' : '');
+      stepper.innerHTML = `
+        <div class="step-node ${s1}"><span class="step-circle"><i class="fa-solid fa-check"></i></span> <span>1. Lập phiếu yêu cầu</span></div>
+        <i class="fa-solid fa-chevron-right" style="color:#d1d5db;font-size:11px;"></i>
+        <div class="step-node ${s2}"><span class="step-circle">${s2 === 'done' ? '<i class="fa-solid fa-check"></i>' : '2'}</span> <span>2. Phê duyệt xuất</span></div>
+        <i class="fa-solid fa-chevron-right" style="color:#d1d5db;font-size:11px;"></i>
+        <div class="step-node ${s3}"><span class="step-circle">${s3 === 'done' ? '<i class="fa-solid fa-check"></i>' : '3'}</span> <span>3. Xuất kho & Ghi Sổ kho</span></div>
+      `;
+      document.getElementById('lblDetailRefBadge').innerHTML = `Mã tham chiếu / LSX: <strong style="color:#0088ff;">${ord.refCode || '---'}</strong>`;
+
+      // Top right actions
+      const topActions = document.getElementById('boxDetailTopActions');
+      const currentRole = CanifaStore.getCurrentRole();
+      if (ord.status === 'completed') {
+        topActions.innerHTML = `
+          <button class="btn btn-ghost" onclick="createInternalReturnFromExport('${ord.code}')">
+            <i class="fa-solid fa-rotate-left" style="color:#0ca678;"></i> Hoàn trả vật tư dư về kho
+          </button>
+          <button class="btn btn-ghost" onclick="printIssue()"><i class="fa-solid fa-print"></i> In phiếu xuất A4</button>
+        `;
+      } else if (ord.status === 'cancelled') {
+        topActions.innerHTML = `
+          <button class="btn btn-ghost" onclick="printIssue()"><i class="fa-solid fa-print"></i> In phiếu xuất A4</button>
+        `;
+      } else {
+        let actionBtns = '';
+        if (CanifaStore.canApprove(currentRole) && (ord.status === 'pending_approval' || ord.status === 'pending_director')) {
+          actionBtns += `
+            <button class="btn btn-primary" style="background:#10b981;border-color:#10b981;" onclick="handleApproveExportOrder()"><i class="fa-solid fa-check"></i> Phê duyệt xuất kho</button>
+            <button class="btn btn-outline-danger" onclick="executeCancelExportOrder()"><i class="fa-solid fa-ban"></i> Từ chối duyệt</button>
+          `;
+        }
+        if (CanifaStore.canConfirm(currentRole) && ord.status === 'approved') {
+          actionBtns += `
+            <button class="btn btn-primary" style="background:#0ca678;border-color:#0ca678;" onclick="handleConfirmExportStock()"><i class="fa-solid fa-truck-ramp-box"></i> Xác nhận xuất kho</button>
+          `;
+        }
+        if (ord.status === 'pending_approval' || ord.status === 'pending_director') {
+          actionBtns += `
+            <button class="btn btn-ghost" onclick="openEditExportOrder('${ord.code}')"><i class="fa-solid fa-pen"></i> Sửa phiếu</button>
+          `;
+        }
+        if (CanifaStore.canCancel(currentRole)) {
+          actionBtns += `
+            <button class="btn btn-ghost" onclick="openModal('modalCancelExport')"><i class="fa-regular fa-circle-xmark"></i> Hủy phiếu</button>
+          `;
+        }
+        actionBtns += `
+          <button class="btn btn-ghost" onclick="printIssue()"><i class="fa-solid fa-print"></i> In phiếu xuất A4</button>
+        `;
+        topActions.innerHTML = actionBtns;
+      }
+
+      // Items header & table
+      const itemsHeader = document.getElementById('boxDetailItemsHeader');
+      if (ord.status === 'completed') {
+        itemsHeader.innerHTML = `<span class="status-dot-green"><i class="fa-solid fa-check"></i></span> <span>Đã xuất kho thực tế (${ord.exportedDate || ord.createdDate})</span>`;
+      } else if (ord.status === 'approved') {
+        itemsHeader.innerHTML = `<span class="status-dot-blue"></span> <span>Đã phê duyệt — Chờ xuất kho thực tế</span>`;
+      } else if (ord.status === 'cancelled') {
+        itemsHeader.innerHTML = `<span class="badge-pill badge-cancelled">Phiếu đã hủy</span>`;
+      } else {
+        itemsHeader.innerHTML = `<span class="status-dot-amber"></span> <span>Chờ Quản lý kho / Kế toán phê duyệt</span>`;
+      }
+
+      const tbody = document.getElementById('tbodyDetailItems');
+      tbody.innerHTML = (ord.items || []).map(it => {
+        const lineAmt = Number(it.qty || 0) * Number(it.unitCost || 0);
+        const lotBadge = (it.hasLot && Number(it.lotSelectedQty || 0) > 0)
+          ? `<div><span class="lot-chip">${it.lotCode || 'DEFAULT'} | HSD: ${it.lotExpiry || '---'} | SL: ${it.lotSelectedQty}</span></div>`
+          : (it.hasLot ? `<div class="lot-warning"><i class="fa-solid fa-circle-exclamation"></i> Chưa chọn đủ lô xuất kho</div>` : '');
+        return `<tr>
+          <td>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div class="prod-thumb"><i class="fa-solid fa-boxes-stacked"></i></div>
+              <div>
+                <a href="product_detail.html" style="font-weight:500;">${it.name}</a>
+                <div style="font-size:12px;color:#4b5563;">${it.variant || ''}</div>
+                <div style="font-size:12px;color:#6b7280;">SKU: <strong>${it.sku}</strong> | ĐVT: ${it.unit}</div>
+                ${lotBadge}
+                ${it.itemNote ? `<div style="margin-top:3px;font-size:12px;color:#0369a1;">Ghi chú: ${it.itemNote}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td><span class="badge-pill badge-type">${it.location || 'A-D01-K01-T01-H01'}</span></td>
+          <td class="text-center" style="font-weight:600;">${it.qty}</td>
+          <td class="text-right">${fmtMoney(it.unitCost)}</td>
+          <td class="text-right" style="font-weight:600;">${fmtMoney(lineAmt)}</td>
+        </tr>`;
+      }).join('');
+
+      // Action button bar under items table (Bỏ thanh bar dưới đáy - nút thao tác đã chuyển lên Header)
+      const actBox = document.getElementById('boxDetailPrimaryAction');
+      if (actBox) {
+        actBox.style.display = 'none';
+        actBox.innerHTML = '';
+      }
+
+      // Cost summary
+      const goodsVal = (ord.items || []).reduce((s, i) => s + (Number(i.qty || 0) * Number(i.unitCost || 0)), 0);
+      document.getElementById('lblDetailQtyText').innerText = `${ord.totalQty || 0} đơn vị`;
+      document.getElementById('lblDetailGoodsVal').innerText = fmtMoney(goodsVal);
+      document.getElementById('lblDetailShippingFee').innerText = fmtMoney(ord.shippingFee || 0);
+      document.getElementById('lblDetailFinalVal').innerText = fmtMoney(ord.totalAmount || goodsVal);
+
+      // History Timeline
+      const histBox = document.getElementById('boxDetailHistory');
+      const histList = ord.history || [];
+      const dateStr = histList[0] && histList[0].date ? histList[0].date : (ord.createdDate || '15/10/2026').split(' ')[0];
+      histBox.innerHTML = `
+        <div class="timeline-date">${dateStr}</div>
+        <ul class="timeline-list">
+          ${histList.map(h => `
+            <li class="timeline-item">
+              <span class="timeline-dot"></span>
+              <div>
+                <span style="color:#6b7280;margin-right:10px;">${h.time || '07:15'}</span>
+                <strong style="margin-right:10px;font-weight:500;">${h.user || 'Phạm Phong'}</strong>
+                <span>${h.action}</span>
+              </div>
+            </li>
+          `).join('')}
+        </ul>
+      `;
+
+      // Right Column
+      const dep = ord.department || {};
+      document.getElementById('boxDetailDep').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:#0088ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
+            <i class="fa-solid fa-industry"></i>
+          </div>
+          <div>
+            <div style="font-weight:600;color:#111827;">${dep.name || 'Phân xưởng Cắt - Nhà máy Văn Giang'}</div>
+            <div style="font-size:12px;color:#0088ff;">Mã: ${dep.code || 'PX_CAT_VG'} | ${dep.type || 'Sản xuất'}</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;line-height:1.6;">
+          <div><strong>Người nhận:</strong> ${dep.manager || 'Lê Văn Tùng'}</div>
+          <div><strong>SĐT nội bộ:</strong> ${dep.phone || '0912345101'}</div>
+          <div><strong>Địa điểm:</strong> ${dep.address || 'Nhà máy Canifa Văn Giang, Hưng Yên'}</div>
+        </div>
+      `;
+
+      if (document.getElementById('lblDetailBranch')) document.getElementById('lblDetailBranch').innerText = ord.branch || 'Kho Hà Đông';
+      if (document.getElementById('lblDetailType')) document.getElementById('lblDetailType').innerText = ord.exportTypeLabel || 'Xuất nội bộ';
+      if (document.getElementById('lblDetailRef')) document.getElementById('lblDetailRef').innerText = ord.refCode || '---';
+      if (document.getElementById('lblDetailCreator')) document.getElementById('lblDetailCreator').innerText = ord.creator || 'Trần Minh Đức';
+      if (document.getElementById('lblDetailApprover')) document.getElementById('lblDetailApprover').innerText = ord.approver || 'Chưa duyệt';
+      if (document.getElementById('lblDetailHandler')) document.getElementById('lblDetailHandler').innerText = ord.warehouseHandler || 'Chưa xuất';
+      if (document.getElementById('inpDetailReason')) document.getElementById('inpDetailReason').value = ord.reason || '';
+      if (document.getElementById('inpDetailTags')) document.getElementById('inpDetailTags').value = (ord.tags || []).join(', ');
+
+      showExportView('viewExportDetail');
+
+      if (bannerMsg) {
+        const b = document.getElementById('bannerDetailSuccess');
+        if (b) {
+          if (document.getElementById('lblBannerDetailMsg')) document.getElementById('lblBannerDetailMsg').innerText = bannerMsg;
+          b.style.display = 'inline-flex';
+          setTimeout(() => { b.style.display = 'none'; }, 4000);
+        }
+      }
+    }
+
+    function saveDetailQuickInfo() {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) return;
+      if (document.getElementById('inpDetailReason')) ord.reason = document.getElementById('inpDetailReason').value.trim();
+      if (document.getElementById('inpDetailTags')) ord.tags = document.getElementById('inpDetailTags').value.split(',').map(t => t.trim()).filter(Boolean);
+      CanifaStore.save();
+      CanifaUI.showToast('Đã lưu thông tin bổ sung của phiếu xuất kho nội bộ.');
+    }
+
+    async function handleApproveExportOrder() {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) return;
+      const role = CanifaStore.getCurrentRole();
+      const curUser = CanifaStore.getCurrentUser();
+
+      // Chỉ chặn thủ kho tự duyệt; Kế toán và Giám đốc được phép tự duyệt theo thẩm quyền
+      if (role !== 'accountant' && role !== 'director' && role !== 'admin') {
+        const chk = CanifaStore.checkCreatorNotApprover(ord.creator);
+        if (!chk.ok) {
+          CanifaUI.showToast(chk.msg, true);
+          return;
+        }
+      }
+
+      if (ord.status === 'pending_approval') {
+        if (role !== 'warehouse_manager' && role !== 'director' && role !== 'accountant' && role !== 'admin') {
+          CanifaUI.showToast('Bước Duyệt phiếu xuất nội bộ dành cho Trưởng kho, Kế toán hoặc Ban giám đốc!', true);
+          return;
+        }
+        ord.status = 'approved';
+        const isSelf = (ord.creator && curUser.name && ord.creator.toLowerCase() === curUser.name.toLowerCase());
+        const auditSuffix = isSelf ? ` (Tự duyệt theo thẩm quyền ${curUser.roleInfo.label})` : '';
+        ord.approver = `${curUser.name}${auditSuffix}`;
+
+        const now = new Date();
+        const timeStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        ord.history.unshift({
+          date: timeStr.split(' ')[0],
+          time: timeStr.split(' ')[1],
+          user: `${curUser.name} (${curUser.roleInfo.label})`,
+          action: `Đã phê duyệt phiếu xuất kho nội bộ ${ord.code}${auditSuffix} — Sẵn sàng xuất kho thực tế`
+        });
+
+        // Đồng bộ API nếu có
+        if (window.CanifaAPI) {
+          try {
+            await CanifaAPI.post('approve_issue', { issue_id: ord.code });
+          } catch (e) {
+            console.warn('API approve issue sync note:', e);
+          }
+        }
+
+        CanifaStore.save();
+        CanifaStore.logAction('Phê duyệt phiếu xuất nội bộ', 'Xuất kho nội bộ (V4)', ord.code, `Duyệt phiếu ${ord.code}${auditSuffix}`);
+        CanifaStore.pushNotification({
+          toRoles: ['warehouse_manager', 'director'],
+          title: 'Phiếu xuất kho đã duyệt',
+          msg: `Phiếu xuất kho ${ord.code} đã được duyệt, sẵn sàng xác nhận xuất kho.`,
+          link: `internal_export.html?code=${encodeURIComponent(ord.code)}`
+        });
+        renderExportList();
+        openExportDetail(ord.code, `Đã phê duyệt phiếu xuất kho ${ord.code}! Sẵn sàng xuất kho.`);
+        return;
+      }
+    }
+
+    function handleConfirmExportStock() {
+      const perm = CanifaStore.requirePermission('confirm_issue_stock', 'Thủ kho xác nhận xuất kho thực tế');
+      if (!perm.allowed) return;
+
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) return;
+      if (ord.status === 'completed') {
+        CanifaUI.showToast(`Phiếu xuất ${ord.code} đã được xuất kho trước đó (Chống xác nhận xuất lặp - T10)!`, true);
+        return;
+      }
+      if (ord.status !== 'approved') {
+        CanifaUI.showToast(`Chặn nghiệp vụ: Phiếu xuất ${ord.code} phải được Quản lý kho phê duyệt trước khi xác nhận xuất kho!`, true);
+        return;
+      }
+
+      const lockCheck = CanifaStore.checkStocktakeLock(ord.items || [], ord.branch);
+      if (lockCheck.locked) {
+        CanifaUI.showToast(lockCheck.message, true);
+        return;
+      }
+
+      const mismatch = (ord.items || []).some(it => it.hasLot && Number(it.lotSelectedQty || 0) !== Number(it.qty || 0));
+      if (mismatch) {
+        openModal('modalLotMismatch');
+        return;
+      }
+
+      // Kiểm tra nghiêm ngặt Tồn khả dụng tại thời điểm xác nhận thực tế (Q04, Mục VII, T09):
+      // Nếu không đủ tồn khả dụng -> Từ chối giao dịch, hiển thị rõ số lượng yêu cầu & số lượng khả dụng, giữ nguyên tồn kho và trạng thái phiếu!
+      for (const it of (ord.items || [])) {
+        const prod = st.products.find(p => p.sku === it.sku || p.id === it.id);
+        const availQty = prod ? Number(prod.available ?? prod.stock ?? 0) : 0;
+        const reqQty = Number(it.qty || 0);
+        if (reqQty <= 0) {
+          CanifaUI.showToast(`Số lượng xuất của mã "${it.sku}" phải lớn hơn 0!`, true);
+          return;
+        }
+        if (reqQty > availQty) {
+          CanifaUI.showToast(`Từ chối xuất kho mã "${it.sku}": Số lượng yêu cầu (${reqQty} ${it.unit}) vượt quá tồn khả dụng hiện tại (${availQty} ${it.unit}). Tồn kho được giữ nguyên!`, true);
+          return;
+        }
+      }
+
+      for (const it of (ord.items || [])) {
+        const txRes = CanifaStore.recordStockTransaction({
+          productIdOrSku: it.sku || it.id,
+          deltaQty: -Number(it.qty || 0),
+          unitPrice: it.unitCost,
+          docCode: ord.code,
+          docType: ord.exportTypeLabel || 'Xuất kho nội bộ SX',
+          txCategory: 'OUT',
+          locationName: it.location,
+          reason: ord.reason,
+          idempotencyKey: `INTERNAL_EXPORT:${ord.code}:${it.sku}`
+        });
+        if (!txRes.ok) {
+          CanifaUI.showToast(txRes.error, true);
+          return;
+        }
+      }
+
+      const curUser = perm.user;
+      ord.status = 'completed';
+      ord.warehouseHandler = curUser.name;
+      ord.exportedDate = '15/10/2026 07:36';
+      ord.accountingVoucherCode = 'KT-' + ord.code;
+      ord.history.unshift({
+        date: '15/10/2026',
+        time: '07:36',
+        user: `${curUser.name} (${curUser.roleInfo.label})`,
+        action: `Đã xác nhận xuất kho thực tế 1 lần duy nhất, trừ tồn khả dụng và cung cấp chứng từ hạch toán chi phí sản xuất (${ord.accountingVoucherCode}) cho Kế toán`
+      });
+
+      CanifaStore.save();
+      CanifaStore.pushNotification({
+        toRoles: ['accountant', 'director'],
+        title: 'Phiếu xuất kho đã xác nhận',
+        msg: `Phiếu xuất kho ${ord.code} đã được ${curUser.name} xác nhận xuất kho thực tế.`,
+        link: `internal_export.html?code=${encodeURIComponent(ord.code)}`
+      });
+      renderExportList();
+      openExportDetail(ord.code, 'Xuất kho nội bộ thành công! Đã cập nhật Tồn kho & Sổ kho');
+    }
+
+    function executeCancelExportOrder() {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) return;
+      ord.status = 'cancelled';
+      ord.history.unshift({
+        date: '15/10/2026',
+        time: '07:36',
+        user: CanifaStore.getCurrentUser().name,
+        action: 'Đã hủy phiếu xuất kho nội bộ'
+      });
+      CanifaStore.save();
+      closeModal('modalCancelExport');
+      renderExportList();
+      openExportDetail(ord.code, 'Đã hủy phiếu xuất kho nội bộ');
+    }
+
+    // Liên kết nghiệp vụ khép kín: Tạo phiếu hoàn trả vật tư dư từ Phân xưởng về lại Kho (sang return_orders.html)
+    function createInternalReturnFromExport(exportCode) {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === exportCode);
+      if (!ord) return;
+      const newRetCode = 'SRT' + String((st.returnOrders || []).length + 1).padStart(5, '0');
+      const firstIt = ord.items[0];
+      const retQty = Math.max(1, Math.round((firstIt.qty || 10) * 0.1));
+      const retAmt = retQty * (firstIt.unitCost || 85000);
+
+      const newRet = {
+        code: newRetCode,
+        originalOrderCode: ord.code,
+        returnType: 'internal_return',
+        createdDate: '15/10/2026 07:38',
+        branch: ord.branch || 'Cửa hàng chính',
+        status: 'unreturned',
+        refundStatus: 'refunded',
+        supplier: {
+          code: ord.department.code,
+          name: `${ord.department.name} (Hoàn trả nội bộ)`,
+          email: 'warehouse-internal@canifa.com',
+          phone: ord.department.phone || '0912345101',
+          address: ord.department.address || 'Nhà máy Canifa Văn Giang'
+        },
+        creator: CanifaStore.getCurrentUser().name,
+        reason: `Hoàn trả nguyên phụ liệu dư sau sản xuất từ phiếu xuất ${ord.code} (${ord.refCode})`,
+        discount: 0,
+        costFee: 0,
+        deduction: 0,
+        items: [
+          {
+            id: firstIt.id,
+            name: firstIt.name,
+            variant: firstIt.variant,
+            sku: firstIt.sku,
+            unit: firstIt.unit,
+            qty: retQty,
+            maxQty: firstIt.qty,
+            price: firstIt.unitCost,
+            discount: 0,
+            amount: retAmt,
+            hasLot: false,
+            location: firstIt.location
+          }
+        ],
+        totalQty: retQty,
+        totalAmount: retAmt,
+        refundedAmount: retAmt,
+        tags: ['#hoantra-noibo', '#' + ord.code],
+        history: [
+          { date: '15/10/2026', time: '07:38', user: 'Phạm Phong', action: `Tạo phiếu hoàn trả nội bộ về kho từ phiếu xuất ${ord.code}` }
+        ]
+      };
+      st.returnOrders.unshift(newRet);
+      CanifaStore.save();
+      CanifaUI.showToast(`Đã khởi tạo phiếu hoàn trả vật tư dư ${newRetCode}! Đang chuyển sang màn Trả hàng nhập...`);
+      setTimeout(() => {
+        window.location.href = `return_orders.html?code=${newRetCode}`;
+      }, 700);
+    }
+
+    // =========================================================================
+    // 4. MODAL CHỌN LÔ, THÊM NHANH SP, CHỌN NHIỀU SP, IN PHIẾU & XUẤT/NHẬP CSV
+    // =========================================================================
+    function openSelectLotModal(itemIdx) {
+      activeLotItemIndex = itemIdx;
+      const it = formState.items[itemIdx];
+      if (!it) return;
+      tempLotQty = Number(it.lotSelectedQty || 0) > 0 ? Number(it.lotSelectedQty) : Number(it.qty || 50);
+      renderLotModalTable();
+      openModal('modalSelectLot');
+    }
+
+    function renderLotModalTable() {
+      const it = formState.items[activeLotItemIndex];
+      if (!it) return;
+      const reqQty = Number(it.qty || 50);
+      document.getElementById('lblLotRequiredQty').innerText = `${reqQty} ${it.unit || 'sản phẩm'}`;
+      document.getElementById('lblLotSelectedQty').innerText = `${tempLotQty} ${it.unit || 'sản phẩm'} thuộc 1 lô`;
+      document.getElementById('boxLotMismatchWarn').style.display = (tempLotQty !== reqQty) ? 'block' : 'none';
+
+      document.getElementById('tbodyLotModal').innerHTML = `
+        <tr>
+          <td><a href="javascript:void(0)" style="font-weight:600;">${it.lotCode || 'DEFAULT'}</a></td>
+          <td><span class="badge-pill badge-completed">Còn hạn</span></td>
+          <td>01/10/2026</td>
+          <td>${it.lotExpiry || '---'}</td>
+          <td>${it.lotStock || 150}</td>
+          <td>
+            <input type="number" class="form-control" style="height:32px;" min="0" max="${it.lotStock || 150}" value="${tempLotQty}" oninput="updateTempLotQty(this.value)" />
+          </td>
+          <td class="text-right"><a href="javascript:void(0)" onclick="updateTempLotQty(0); renderLotModalTable();">Bỏ chọn</a></td>
+        </tr>
+      `;
+    }
+
+    function updateTempLotQty(val) {
+      const it = formState.items[activeLotItemIndex];
+      if (!it) return;
+      tempLotQty = Math.max(0, parseInt(val, 10) || 0);
+      const reqQty = Number(it.qty || 50);
+      document.getElementById('lblLotSelectedQty').innerText = `${tempLotQty} ${it.unit || 'sản phẩm'} thuộc ${tempLotQty > 0 ? 1 : 0} lô`;
+      document.getElementById('boxLotMismatchWarn').style.display = (tempLotQty !== reqQty) ? 'block' : 'none';
+    }
+
+    function clearLotAllocation() {
+      tempLotQty = 0;
+      confirmLotAllocation();
+    }
+
+    function confirmLotAllocation() {
+      const it = formState.items[activeLotItemIndex];
+      if (!it) return;
+      it.lotSelectedQty = tempLotQty;
+      closeModal('modalSelectLot');
+      renderFormItemsTable();
+      CanifaUI.showToast(`Đã phân bổ ${tempLotQty} ${it.unit} từ lô ${it.lotCode || 'DEFAULT'}.`);
+    }
+
+    function openMultiSelectProdModal() {
+      renderMultiSelectProdList();
+      openModal('modalMultiSelectProd');
+    }
+
+    function renderMultiSelectProdList() {
+      const st = CanifaStore.getState();
+      const q = (document.getElementById('inpMultiProdSearch').value || '').trim().toLowerCase();
+      const list = (st.products || []).filter(p => !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+      document.getElementById('boxMultiProdList').innerHTML = list.slice(0, 15).map(p => {
+        const checked = formState.items.some(it => it.sku === p.sku);
+        return `
+          <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="checkbox" class="chk-multi-prod" value="${p.id}" ${checked ? 'checked' : ''} />
+              <div class="prod-thumb"><i class="fa-solid fa-boxes-stacked"></i></div>
+              <div>
+                <div style="font-weight:500;color:#111827;">${p.name}</div>
+                <div style="font-size:12px;color:#4b5563;">${p.variant || ''}</div>
+                <div style="font-size:12px;color:#6b7280;">SKU: ${p.sku} | Vị trí: ${p.location || 'A-D01-K01-T01-H01'}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:600;">${fmtMoney(p.costPrice || p.importPrice)}</div>
+              <div style="font-size:12px;color:#6b7280;">Khả dụng: <strong style="color:#059669;">${p.available ?? p.stock}</strong></div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function applyMultiSelectProd() {
+      const st = CanifaStore.getState();
+      const checkedIds = Array.from(document.querySelectorAll('.chk-multi-prod:checked')).map(el => el.value);
+      checkedIds.forEach(pid => {
+        const p = (st.products || []).find(x => x.id === pid);
+        if (p && !formState.items.some(it => it.sku === p.sku)) {
+          formState.items.push({
+            id: p.id,
+            name: p.name,
+            variant: p.variant || '',
+            sku: p.sku,
+            unit: p.unit || 'Cái',
+            location: p.location || 'A-D01-K01-T01-H01',
+            availableStock: p.available ?? p.stock ?? 100,
+            qty: 1,
+            unitCost: p.costPrice || p.importPrice || 85000,
+            hasLot: Boolean(p.hasLot),
+            lotCode: p.hasLot ? 'DEFAULT' : '',
+            lotExpiry: '---',
+            lotSelectedQty: p.hasLot ? 1 : 0,
+            lotStock: 100,
+            itemNote: ''
+          });
+        }
+      });
+      closeModal('modalMultiSelectProd');
+      renderFormItemsTable();
+      CanifaUI.showToast(`Đã cập nhật danh sách vật tư xuất kho (${formState.items.length} dòng).`);
+    }
+
+    function openFormColumnModal() {
+      document.getElementById('chkFormColStt').checked = formColSettings.stt;
+      document.getElementById('chkFormColLoc').checked = formColSettings.loc;
+      document.getElementById('chkFormColCost').checked = formColSettings.cost;
+      document.getElementById('chkFormColAmount').checked = formColSettings.amount;
+      openModal('modalFormColumns');
+    }
+
+    function applyFormColumns() {
+      formColSettings.stt = document.getElementById('chkFormColStt').checked;
+      formColSettings.loc = document.getElementById('chkFormColLoc').checked;
+      formColSettings.cost = document.getElementById('chkFormColCost').checked;
+      formColSettings.amount = document.getElementById('chkFormColAmount').checked;
+      closeModal('modalFormColumns');
+      renderFormItemsTable();
+      CanifaUI.showToast('Đã áp dụng cấu hình cột bảng sản phẩm xuất!');
+    }
+
+    // In phiếu xuất kho nội bộ chuẩn A4 gửi các phòng ban / Nhà máy (Quy trình Canifa V4)
+    function buildIssuePrintHtml(ord) {
+      const dep = ord.department || {};
+      const totalQty = (ord.items || []).reduce((s, it) => s + Number(it.qty || 0), 0);
+      const goodsVal = (ord.items || []).reduce((s, it) => s + (Number(it.qty || 0) * Number(it.unitCost || 0)), 0);
+      const totalAmt = ord.totalAmount || goodsVal;
+      const dateStr = (ord.createdDate || '').split(' ')[0] || '15/10/2026';
+      const expDateStr = (ord.exportedDate || ord.createdDate || '').split(' ')[0] || '15/10/2026';
+      const words = CanifaPrint.numberToWords(totalAmt);
+
+      return `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; line-height: 1.45; font-size: 12.5px;">
+          <!-- HEADER -->
+          <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px;">
+            <div>
+              <div style="font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #000;">CANIFA WMS</div>
+              <div style="font-size: 11.5px; color: #475569;">CÔNG TY CỔ PHẦN THƯƠNG MẠI & DỊCH VỤ HOÀNG DƯƠNG (CANIFA)</div>
+              <div style="font-size: 11.5px; color: #475569;">Kho xuất: Kho xưởng Canifa</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 14px; font-weight: 700;">Số PX: <span style="font-family: monospace;">${ord.code}</span></div>
+              <div style="font-size: 11.5px; color: #475569;">Ngày lập: ${dateStr}</div>
+              <div style="font-size: 11.5px; color: #475569;">Ngày xuất kho: ${expDateStr}</div>
+            </div>
+          </div>
+
+          <!-- TITLE -->
+          <div style="text-align: center; margin-bottom: 12px;">
+            <h1 style="margin: 0; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">PHIẾU XUẤT KHO NỘI BỘ</h1>
+            <div style="font-size: 11.5px; color: #64748b; margin-top: 3px;">(QUY TRÌNH XUẤT NỘI BỘ CANIFA V4)</div>
+          </div>
+
+          <!-- PARTNER & META -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 10px 12px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 12px;">
+            <div>
+              <div><strong>Bộ phận nhận hàng:</strong> ${dep.name || 'Bộ phận nội bộ'} (${dep.code || ''})</div>
+              <div><strong>Người nhận bàn giao:</strong> ${dep.manager || 'Đại diện bộ phận'}</div>
+              <div><strong>Địa điểm giao nhận:</strong> Tại kho Canifa</div>
+            </div>
+            <div>
+              <div><strong>Lý do xuất kho:</strong> ${ord.reason || 'Xuất phục vụ hoạt động nội bộ'}</div>
+              <div><strong>Người lập phiếu:</strong> ${ord.creator || 'Thủ kho'}</div>
+              <div><strong>Thủ kho xuất:</strong> ${ord.warehouseHandler || 'Thủ kho'}</div>
+            </div>
+          </div>
+
+          <!-- ITEMS TABLE -->
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11.5px;">
+            <thead>
+              <tr style="background: #f1f5f9;">
+                <th style="border: 1px solid #cbd5e1; padding: 5px 6px; width: 35px; text-align: center;">STT</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; width: 100px; text-align: left;">Mã SKU</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left;">Tên hàng hóa / Quy cách</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 6px; width: 50px; text-align: center;">ĐVT</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; width: 100px; text-align: left;">Vị trí kệ lấy</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; width: 70px; text-align: right;">SL xuất</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; width: 95px; text-align: right;">Đơn giá vốn</th>
+                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; width: 110px; text-align: right;">Thành tiền (₫)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(ord.items || []).map((it, idx) => {
+                const rowAmt = (it.qty || 0) * (it.unitCost || 0);
+                return `
+                  <tr>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center;">${idx + 1}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 8px; font-family: monospace; font-weight: 600;">${it.sku}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 8px;">${it.name}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center;">${it.unit || 'Cái'}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 8px;">${it.location || 'A01'}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 8px; text-align: right; font-weight: 600;">${Number(it.qty).toLocaleString()}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 8px; text-align: right;">${Number(it.unitCost).toLocaleString()}₫</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 4px 8px; text-align: right; font-weight: 600;">${Number(rowAmt).toLocaleString()}₫</td>
+                  </tr>
+                `;
+              }).join('')}
+              <tr style="background: #f8fafc; font-weight: 700;">
+                <td colspan="5" style="border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right;">TỔNG CỘNG HÀNG XUẤT:</td>
+                <td style="border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right;">${totalQty.toLocaleString()}</td>
+                <td style="border: 1px solid #cbd5e1; padding: 6px 8px;"></td>
+                <td style="border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; color: #0284c7;">${Number(totalAmt).toLocaleString()}₫</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="margin-bottom: 14px; font-size: 12px;">
+            <strong>Số tiền bằng chữ:</strong> <span style="font-style: italic;">${words}</span>
+          </div>
+
+          <!-- SIGNATURES -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; text-align: center; margin-top: 18px; page-break-inside: avoid;">
+            <div>
+              <div style="font-weight: 700; font-size: 12px;">NGƯỜI LẬP PHIẾU</div>
+              <div style="font-size: 11px; color: #64748b; font-style: italic;">(Ký, ghi rõ họ tên)</div>
+              <div style="height: 45px;"></div>
+              <div style="font-weight: 600; font-size: 12px;">${ord.creator || 'Thủ kho'}</div>
+            </div>
+            <div>
+              <div style="font-weight: 700; font-size: 12px;">ĐẠI DIỆN BỘ PHẬN NHẬN</div>
+              <div style="font-size: 11px; color: #64748b; font-style: italic;">(Ký, ghi rõ họ tên)</div>
+              <div style="height: 45px;"></div>
+              <div style="font-weight: 600; font-size: 12px;">${dep.manager || 'Người nhận'}</div>
+            </div>
+            <div>
+              <div style="font-weight: 700; font-size: 12px;">TRƯỞNG KHO DUYỆT</div>
+              <div style="font-size: 11px; color: #64748b; font-style: italic;">(Ký và xác nhận xuất kho)</div>
+              <div style="height: 45px;"></div>
+              <div style="font-weight: 600; font-size: 12px;">${ord.approver || 'Trưởng kho'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printIssue() {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) {
+        CanifaUI.showToast('Chưa chọn phiếu xuất để in!', true);
+        return;
+      }
+      const html = buildIssuePrintHtml(ord);
+      CanifaPrint.print(html);
+    }
+
+    function downloadIssuePDF() {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) {
+        CanifaUI.showToast('Chưa chọn phiếu xuất để tải PDF!', true);
+        return;
+      }
+      const html = buildIssuePrintHtml(ord);
+      CanifaPrint.downloadPDF(html, `${ord.code}.pdf`);
+    }
+
+    function _old_printIssue_unused() {
+      const st = CanifaStore.getState();
+      const ord = (st.internalExports || []).find(x => x.code === currentDetailExportCode);
+      if (!ord) return;
+      const dep = ord.department || {};
+      const totalQty = (ord.items || []).reduce((s, it) => s + Number(it.qty || 0), 0);
+      const goodsVal = (ord.items || []).reduce((s, it) => s + (Number(it.qty || 0) * Number(it.unitCost || 0)), 0);
+      const totalAmt = ord.totalAmount || goodsVal;
+      const dateStr = (ord.createdDate || '').split(' ')[0] || '15/10/2026';
+      const expDateStr = (ord.exportedDate || ord.createdDate || '').split(' ')[0] || '15/10/2026';
+      const words = CanifaPrint.numberToWords(totalAmt);
+
+      const html = `
+        <div style="font-family: 'Inter', -apple-system, sans-serif; color: #1e293b; line-height: 1.5; font-size: 13px;">
+          <!-- HEADER -->
+          <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px;">
+            <div>
+              <div style="font-size: 20px; font-weight: 800; letter-spacing: 0.5px; color: #000;">CANIFA WMS</div>
+              <div style="font-size: 12px; color: #475569;">CÔNG TY CỔ PHẦN THƯƠNG MẠI & DỊCH VỤ HOÀNG DƯƠNG (CANIFA)</div>
+              <div style="font-size: 12px; color: #475569;">Kho xuất: ${ord.branch || 'Kho xưởng Canifa'}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 15px; font-weight: 700;">Số PX: <span style="font-family: monospace;">${ord.code}</span></div>
+              <div style="font-size: 12px; color: #475569;">Ngày lập: ${dateStr}</div>
+              <div style="font-size: 12px; color: #475569;">Ngày xuất kho: ${expDateStr}</div>
+              ${ord.refCode ? `<div style="font-size: 12px; font-weight: 600; color: #0284c7;">Mã LSX / Tham chiếu: ${ord.refCode}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- TITLE -->
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h1 style="margin: 0; font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">PHIẾU XUẤT KHO NỘI BỘ</h1>
+            <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;">(${ord.exportTypeLabel ? ord.exportTypeLabel.toUpperCase() : 'CẤP PHÁT SẢN XUẤT'} — QUY TRÌNH CANIFA V4)</div>
+          </div>
+
+          <!-- PARTNER & META -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; background: #f8fafc; padding: 12px 14px; border-radius: 6px; border: 1px solid #e2e8f0;">
+            <div>
+              <div><strong>Đơn vị nhận hàng:</strong> ${dep.name || 'Phân xưởng sản xuất'} (${dep.code || ''})</div>
+              <div><strong>Người nhận bàn giao:</strong> ${dep.manager || 'Đại diện phân xưởng'}</div>
+              <div><strong>Số điện thoại:</strong> ${dep.phone || '—'}</div>
+              <div><strong>Địa điểm giao nhận:</strong> ${dep.address || 'Tại kho Canifa'}</div>
+            </div>
+            <div>
+              <div><strong>Lý do xuất kho:</strong> ${ord.reason || 'Cấp phát phục vụ sản xuất'}</div>
+              <div><strong>Người lập phiếu:</strong> ${ord.creator || 'Nhân viên kế hoạch'}</div>
+              <div><strong>Thủ kho xuất:</strong> ${ord.warehouseHandler || 'Thủ kho'}</div>
+              <div><strong>Ghi chú:</strong> Xuất theo giá vốn bình quân gia quyền (Không VAT)</div>
+            </div>
+          </div>
+
+          <!-- ITEMS TABLE -->
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12.5px;">
+            <thead>
+              <tr style="background: #f1f5f9;">
+                <th style="border: 1px solid #cbd5e1; padding: 8px 6px; width: 35px; text-align: center;">STT</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 10px; width: 110px; text-align: left;">Mã SKU</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">Tên vật tư / Thành phẩm xuất kho</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 6px; width: 55px; text-align: center;">ĐVT</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 10px; width: 130px; text-align: left;">Vị trí kệ lấy</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 8px; width: 75px; text-align: right;">SL thực xuất</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 10px; width: 110px; text-align: right;">Đơn giá vốn</th>
+                <th style="border: 1px solid #cbd5e1; padding: 8px 10px; width: 130px; text-align: right;">Thành tiền (₫)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(ord.items || []).map((it, idx) => {
+                const rowAmt = (it.qty || 0) * (it.unitCost || 0);
+                return `
+                  <tr>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center;">${idx + 1}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 10px; font-family: monospace; font-weight: 600;">${it.sku}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 10px;">${it.name} ${it.variant ? ' - ' + it.variant : ''}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center;">${it.unit || 'Cái'}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 10px;"><i class="fa-solid fa-location-dot" style="font-size: 10px; color: #0ca678;"></i> ${it.location || 'Khu A - Kệ 01'}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; font-weight: 600;">${Number(it.qty).toLocaleString()}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right;">${Number(it.unitCost).toLocaleString()}₫</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right; font-weight: 600;">${Number(rowAmt).toLocaleString()}₫</td>
+                  </tr>
+                `;
+              }).join('')}
+              <tr style="background: #f8fafc; font-weight: 700;">
+                <td colspan="5" style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right;">TỔNG CỘNG XUẤT KHO (Giá vốn bình quân - Không VAT):</td>
+                <td style="border: 1px solid #cbd5e1; padding: 8px 8px; text-align: right;">${totalQty.toLocaleString()}</td>
+                <td style="border: 1px solid #cbd5e1; padding: 8px 10px;"></td>
+                <td style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; color: #0284c7;">${Number(totalAmt).toLocaleString()}₫</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="margin-bottom: 24px; font-size: 13px;">
+            <strong>Số tiền bằng chữ:</strong> <span style="font-style: italic;">${words}</span>
+          </div>
+
+          <!-- SIGNATURES -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: center; margin-top: 36px; page-break-inside: avoid;">
+            <div>
+              <div style="font-weight: 700;">NGƯỜI NHẬN BÀN GIAO</div>
+              <div style="font-size: 11px; color: #64748b; font-style: italic;">(Ký, ghi rõ họ tên & bộ phận)</div>
+              <div style="height: 65px;"></div>
+              <div style="font-weight: 600;">${dep.manager || 'Đại diện phân xưởng nhận'}</div>
+            </div>
+            <div>
+              <div style="font-weight: 700;">THỦ KHO XUẤT HÀNG</div>
+              <div style="font-size: 11px; color: #64748b; font-style: italic;">(Ký, xác nhận vị trí xuất A-D)</div>
+              <div style="height: 65px;"></div>
+              <div style="font-weight: 600;">${ord.warehouseHandler || ord.creator || 'Thủ kho'}</div>
+            </div>
+            <div>
+              <div style="font-weight: 700;">KẾ TOÁN TRƯỞNG / DUYỆT</div>
+              <div style="font-size: 11px; color: #64748b; font-style: italic;">(Ký, ghi rõ họ tên)</div>
+              <div style="height: 65px;"></div>
+              <div style="font-weight: 600;">${ord.approver || 'Ban Giám đốc'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      CanifaPrint.print(html);
+    }
+
+    function openPrintExportModal() {
+      printIssue();
+    }
+
+    function executeExportCSV() {
+      const list = getFilteredExports();
+      const headers = [
+        { key: 'code', label: 'Mã phiếu xuất' },
+        { key: 'refCode', label: 'Mã tham chiếu / LSX' },
+        { key: 'exportTypeLabel', label: 'Loại xuất kho' },
+        { key: 'depName', label: 'Bộ phận nhận' },
+        { key: 'branch', label: 'Chi nhánh xuất' },
+        { key: 'statusLabel', label: 'Trạng thái' },
+        { key: 'createdDate', label: 'Ngày tạo' },
+        { key: 'totalQty', label: 'Tổng SL xuất' },
+        { key: 'totalAmount', label: 'Tổng giá trị vốn' }
+      ];
+      const rows = list.map(r => ({
+        code: r.code,
+        refCode: r.refCode || '',
+        exportTypeLabel: r.exportTypeLabel || '',
+        depName: r.department ? r.department.name : '',
+        branch: r.branch || '',
+        statusLabel: r.status === 'completed' ? 'Đã xuất kho' : (r.status === 'approved' ? 'Đã duyệt' : (r.status === 'cancelled' ? 'Đã hủy' : 'Chờ duyệt')),
+        createdDate: r.createdDate,
+        totalQty: r.totalQty || 0,
+        totalAmount: r.totalAmount || 0
+      }));
+      CanifaUI.downloadCSV('Danh_sach_phieu_xuat_kho_noi_bo_Canifa.csv', headers, rows);
+      closeModal('modalExportFile');
+      CanifaUI.showToast(`Đã xuất ${rows.length} phiếu xuất kho nội bộ ra file CSV!`);
+    }
+
+    function downloadSampleExportCSV() {
+      const headers = [
+        { key: 'sku', label: 'Mã SKU' },
+        { key: 'name', label: 'Tên vật tư / sản phẩm' },
+        { key: 'qty', label: 'Số lượng xuất' },
+        { key: 'location', label: 'Vị trí lấy hàng' },
+        { key: 'refCode', label: 'Mã Lệnh SX' }
+      ];
+      const rows = [
+        { sku: 'NVL-COT-01', name: 'Vải Cotton Compact 2 Chiều', qty: 80, location: 'A-D01-K01-T01-H01', refCode: 'LSX-2026-112' },
+        { sku: '3AX26A001200', name: 'Combo 5 Đôi Tất Unisex Trẻ Em (L)', qty: 30, location: 'A-D01-K02-T01-H01', refCode: 'LSX-2026-112' }
+      ];
+      CanifaUI.downloadCSV('Mau_nhap_phieu_xuat_kho_noi_bo_Canifa.csv', headers, rows);
+      CanifaUI.showToast('Đã tải xuống file mẫu nhập phiếu xuất kho nội bộ!');
+    }
+
+    let pendingExportImportReport = null;
+
+    function handleImportExportFileChosen(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const parsed = CanifaUI.parseCSVText(e.target.result || '');
+        const report = CanifaUI.validateImportRows(parsed.rows, {
+          sku: 'Mã SKU',
+          name: 'Tên vật tư / sản phẩm',
+          unit: 'Đơn vị tính',
+          qty: 'Số lượng xuất'
+        });
+        pendingExportImportReport = report;
+        document.getElementById('lblImpChosen').innerHTML = `
+          <div style="text-align:left;background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:10px;margin-top:8px;font-weight:400;color:#1f2937;font-size:12.5px;">
+            <div><strong>Báo cáo kiểm tra tệp "${file.name}" (Q07):</strong></div>
+            <div>• Tổng số dòng: <strong>${report.totalRows}</strong> | Hợp lệ: <strong style="color:#059669;">${report.successCount}</strong> | Lỗi/Bỏ qua: <strong style="color:#dc2626;">${report.errorCount}</strong></div>
+            ${report.errors.length > 0 ? `<div style="margin-top:6px;color:#dc2626;max-height:90px;overflow-y:auto;">` + report.errors.map(er => `<div>- Dòng ${er.line} [${er.field}]: ${er.reason} (HD: ${er.fixGuide})</div>`).join('') + `</div>` : ''}
+          </div>
+        `;
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function executeImportCSV() {
+      if (!pendingExportImportReport) {
+        CanifaUI.showToast('Vui lòng chọn tệp CSV từ thiết bị để kiểm tra dữ liệu trước khi nhập!', true);
+        return;
+      }
+      if (pendingExportImportReport.successCount === 0) {
+        CanifaUI.showToast(`Từ chối import: Không có dòng hợp lệ nào (Tổng ${pendingExportImportReport.totalRows} dòng, lỗi ${pendingExportImportReport.errorCount} dòng)!`, true);
+        return;
+      }
+      const st = CanifaStore.getState();
+      const depCode = document.getElementById('selImpDep').value;
+      const dep = (st.internalDepartments || []).find(d => d.code === depCode) || st.internalDepartments[0];
+      const newCode = 'ISS' + String((st.internalExports || []).length + 1).padStart(5, '0');
+      const items = pendingExportImportReport.validRows.map(vr => ({
+        id: vr.productId,
+        name: vr.name,
+        variant: vr.variant,
+        sku: vr.sku,
+        unit: vr.unit,
+        location: vr.location,
+        availableStock: 200,
+        qty: vr.qty,
+        unitCost: vr.price,
+        amount: vr.qty * vr.price,
+        hasLot: false
+      }));
+      const totalQty = items.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = items.reduce((s, i) => s + i.amount, 0);
+
+      const newOrder = {
+        code: newCode,
+        refCode: 'LSX-IMPORT-01',
+        exportType: 'production_issue',
+        exportTypeLabel: 'Cấp phát sản xuất',
+        department: dep,
+        branch: document.getElementById('selImpBranch').value || 'Cửa hàng chính',
+        createdDate: '15/10/2026 07:36',
+        exportedDate: '',
+        status: 'pending_approval',
+        creator: CanifaStore.getCurrentUser().name,
+        approver: '',
+        warehouseHandler: '',
+        reason: `Import CSV (${pendingExportImportReport.successCount}/${pendingExportImportReport.totalRows} dòng hợp lệ, bỏ qua ${pendingExportImportReport.skippedCount} dòng lỗi)`,
+        shippingFee: 0,
+        items,
+        totalQty,
+        totalAmount: totalAmt,
+        tags: ['#import-csv'],
+        history: [
+          { date: '15/10/2026', time: '07:36', user: CanifaStore.getCurrentUser().name, action: `Nhập file CSV tạo mới phiếu xuất kho nội bộ ${newCode}` }
+        ]
+      };
+      st.internalExports.unshift(newOrder);
+      CanifaStore.save();
+      const rep = pendingExportImportReport;
+      pendingExportImportReport = null;
+      closeModal('modalImportFile');
+      renderExportList();
+      CanifaUI.showToast(`Import hoàn tất: Thành công ${rep.successCount}/${rep.totalRows} dòng, bỏ qua ${rep.skippedCount} dòng lỗi -> Tạo phiếu ${newCode}!`);
+    }
+
+    window.addEventListener('canifa:images-synced', () => {
+      if (typeof renderFormProdDropdown === 'function') {
+        const drop = document.getElementById('dropdownFormProd');
+        if (drop && drop.style.display !== 'none') renderFormProdDropdown();
+      }
+    });
+  </script>
+</body>
+</html>

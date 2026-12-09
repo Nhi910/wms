@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu hình hệ thống | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    /* BỐ CỤC TRANG CẤU HÌNH (MENU PHỤ BÊN TRÁI + NỘI DUNG BÊN PHẢI NHƯ ẢNH 1–20) */
+    .settings-page-wrap { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 24px 32px 48px; position: relative; }
+    .settings-close-btn { position: fixed; top: 68px; right: 24px; width: 32px; height: 32px; border: 1px solid var(--border); background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); z-index: 25; }
+    .settings-close-btn:hover { background: #e8eaed; }
+    .settings-layout { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start; }
+
+    /* MENU DỌC PHỤ CỦA CẤU HÌNH (Chỉ giữ các mục liên quan đến bài toán Kho Canifa) */
+    .settings-subnav { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); position: sticky; top: 0; }
+    .subnav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; color: var(--text-main); cursor: pointer; user-select: none; margin-bottom: 2px; }
+    .subnav-item i { width: 18px; text-align: center; color: var(--text-muted); font-size: 14px; }
+    .subnav-item:hover { background: #f8f9fa; }
+    .subnav-item.active { background: #e8f4ff; color: var(--primary); font-weight: 600; }
+    .subnav-item.active i { color: var(--primary); }
+
+    /* CARDS & FORMS */
+    .sec-heading { font-size: 20px; font-weight: 650; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+    .card-box-title { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 14px; display: block; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label, .field-label { display: block; font-size: 13px; color: var(--text-label); margin-bottom: 6px; font-weight: 500; }
+    .input-ctrl { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; font-size: 13.5px; outline: none; background: #fff; color: var(--text-main); }
+    .input-ctrl:focus { border-color: var(--primary); }
+    .input-invalid { border-color: var(--danger) !important; background: #fff5f5 !important; }
+    .field-error-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+
+    .logo-upload-box { width: 320px; max-width: 100%; border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 22px 16px; text-align: center; background: #fafbfc; cursor: pointer; margin-bottom: 16px; }
+    .logo-upload-box:hover { border-color: var(--primary); background: #f8fbff; }
+
+    .btn-primary-main { height: 36px; padding: 0 16px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+    .btn-outline-cancel { height: 36px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-icon-back { width: 32px; height: 32px; border: 1px solid var(--border); background: #fff; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-label); }
+
+    .checkbox-label { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: var(--text-main); cursor: pointer; user-select: none; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; margin-top: 2px; }
+    .badge-status { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: 500; background: #ebfbee; color: #12b886; border: 1px solid #8ce99a; }
+
+    /* PHÂN QUYỀN ACCORDION (Ảnh 8–16) */
+    .perm-group-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 14px; background: #fff; }
+    .perm-group-header { background: #f4f6f8; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; font-weight: 500; font-size: 13.5px; }
+    .perm-group-body { padding: 14px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; border-top: 1px solid var(--border-light); }
+
+    /* MODALS */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 480px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 18px 20px; font-size: 13.5px; line-height: 1.5; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printPreviewBox, #printPreviewBox * { visibility: visible !important; }
+      #printPreviewBox { position: fixed; inset: 0; background: #fff; padding: 20px; z-index: 99999; max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <!-- Top Header bình thường hoặc Thanh cảnh báo chưa lưu khi đang Phân quyền -->
+    <header class="top-header" id="normalTopHeader">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <header class="top-header" id="unsavedTopBar" style="display: none; justify-content: space-between; padding: 0 32px;">
+      <span style="font-size: 14px; color: var(--text-muted);">Chỉnh sửa chưa được lưu</span>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-outline-cancel" onclick="cancelPermissionEdit()">Hủy</button>
+        <button class="btn-primary-main" onclick="savePermissionConfig()">Lưu</button>
+      </div>
+    </header>
+
+    <div class="settings-page-wrap">
+      <button class="settings-close-btn" title="Quay lại" onclick="if(window.history.length > 1) window.history.back(); else window.location.href='overview.html';">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="settings-layout">
+        <!-- MENU DỌC BÊN TRÁI (Chỉ giữ các module liên quan đến bài toán Kho Canifa) -->
+        <nav class="settings-subnav">
+          <div class="subnav-item active" id="navSetGeneral" onclick="switchSettingsSection('general')">
+            <i class="fa-solid fa-store"></i>
+            <span>Cấu hình chung</span>
+          </div>
+          <div class="subnav-item" onclick="window.location.href='warehouse_locations.html'">
+            <i class="fa-solid fa-warehouse"></i>
+            <span>Kho &amp; Vị trí lưu kho</span>
+          </div>
+          <div class="subnav-item" onclick="window.location.href='suppliers.html'">
+            <i class="fa-solid fa-handshake"></i>
+            <span>Nhà cung cấp</span>
+          </div>
+          <div class="subnav-item" id="navSetStaff" onclick="switchSettingsSection('staff_list')">
+            <i class="fa-regular fa-id-badge"></i>
+            <span>Quản lý nhân viên</span>
+          </div>
+          <div class="subnav-item" id="navSetDepartments" onclick="switchSettingsSection('departments')">
+            <i class="fa-solid fa-building-user"></i>
+            <span>Bộ phận nhận hàng</span>
+          </div>
+          <div class="subnav-item" id="navSetAuditLogs" onclick="switchSettingsSection('audit_logs')">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Nhật ký thao tác</span>
+          </div>
+          <div class="subnav-item" id="navSetPrint" onclick="switchSettingsSection('print_list')">
+            <i class="fa-solid fa-print"></i>
+            <span>Mẫu in</span>
+          </div>
+        </nav>
+
+        <!-- VÙNG NỘI DUNG BÊN PHẢI -->
+        <div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 1: CẤU HÌNH CHUNG + GỘP LUÔN PHẦN THUẾ (ẢNH 1, 2, 3)      -->
+          <!-- ============================================================ -->
+          <div id="secGeneralSettings">
+            <h1 class="sec-heading">Cấu hình chung</h1>
+
+            <!-- Khối 1: Thông tin cửa hàng / doanh nghiệp (Ảnh 1) -->
+            <div class="card-box">
+              <span class="card-box-title">Thông tin cửa hàng</span>
+
+              <div class="form-group">
+                <label>Logo</label>
+                <div class="logo-upload-box" onclick="document.getElementById('inpStoreLogoFile').click()">
+                  <div id="logoPreviewBox">
+                    <i class="fa-solid fa-plus" style="color: var(--text-muted); margin-right: 4px;"></i>
+                    <span style="font-size: 13.5px;">Kéo thả hoặc <a href="#" onclick="event.stopPropagation(); event.preventDefault(); promptLogoUrl();" style="color: var(--primary); text-decoration: none; font-weight: 500;">thêm ảnh từ URL</a></span>
+                    <div style="margin-top: 4px;"><span style="color: var(--primary); font-size: 13.5px; font-weight: 500;">Tải ảnh lên từ thiết bị</span></div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">(Dung lượng ảnh tối đa 2MB)</div>
+                  </div>
+                  <input type="file" id="inpStoreLogoFile" accept="image/*" style="display: none;" onchange="handleLogoFileSelected(this)">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Tên cửa hàng<span style="color: var(--danger);">*</span></label>
+                  <input type="text" id="setStoreName" class="input-ctrl" placeholder="Nhập tên cửa hàng">
+                  <div class="field-error-msg" id="errSetStoreName">Vui lòng nhập Tên cửa hàng (*)!</div>
+                </div>
+                <div>
+                  <label class="field-label">Tên kinh doanh</label>
+                  <input type="text" id="setBusinessName" class="input-ctrl" placeholder="Nhập tên kinh doanh">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Điện thoại</label>
+                  <input type="text" id="setPhone" class="input-ctrl" placeholder="Nhập số điện thoại">
+                </div>
+                <div>
+                  <label class="field-label">Địa chỉ</label>
+                  <input type="text" id="setAddress" class="input-ctrl" placeholder="Nhập địa chỉ">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Quốc gia</label>
+                  <select id="setCountry" class="input-ctrl">
+                    <option value="Vietnam">Vietnam</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="United States">United States</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Tỉnh/Thành phố</label>
+                  <select id="setProvince" class="input-ctrl">
+                    <option value="">Chọn tỉnh thành</option>
+                    <option value="Hà Nội">Hà Nội</option>
+                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                    <option value="TP. Đà Nẵng">TP. Đà Nẵng</option>
+                    <option value="Hưng Yên">Hưng Yên</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Email quản trị <i class="fa-solid fa-circle-info" style="color: var(--primary); font-size: 12px;"></i></label>
+                  <input type="email" id="setAdminEmail" class="input-ctrl" placeholder="Nhập email">
+                </div>
+                <div>
+                  <label class="field-label">Email gửi thông báo <i class="fa-solid fa-circle-info" style="color: var(--primary); font-size: 12px;"></i></label>
+                  <input type="email" id="setNotifyEmail" class="input-ctrl" placeholder="Nhập email">
+                </div>
+              </div>
+
+              <div class="form-row-2" style="margin-bottom: 0;">
+                <div>
+                  <label class="field-label">Lĩnh vực kinh doanh</label>
+                  <select id="setIndustry" class="input-ctrl">
+                    <option value="Thời trang - May mặc">Thời trang - May mặc</option>
+                    <option value="Sản xuất & Phân phối">Sản xuất &amp; Phân phối</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Loại hình kinh doanh</label>
+                  <select id="setBusinessType" class="input-ctrl">
+                    <option value="Doanh nghiệp">Doanh nghiệp</option>
+                    <option value="Hộ kinh doanh">Hộ kinh doanh</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Cấu hình VAT chuẩn V4 được tích hợp trực tiếp vào Thông tin doanh nghiệp -->
+              <div class="form-group" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-light);">
+                <label class="field-label">Thuế suất GTGT chuẩn (VAT %)<span style="color: var(--danger);">*</span></label>
+                <div style="display: flex; align-items: center; max-width: 220px; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 36px; background: #fff;">
+                  <input type="number" id="setVatRate" min="0" max="100" value="10" style="width: 100%; border: none; outline: none; font-size: 13.5px;">
+                  <span style="color: var(--text-muted); font-weight: 600;">%</span>
+                </div>
+                <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+                  <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Mặc định 10% áp dụng tính thuế cho Đơn mua hàng (PO) và Phiếu trả hàng NCC (PTH). Phiếu nhập kho (PN) và Xuất nội bộ (PX) áp dụng thuế suất 0%.
+                </div>
+              </div>
+            </div>
+
+            <!-- Khối 2: Tiêu chuẩn & định dạng -->
+            <div class="card-box">
+              <span class="card-box-title">Tiêu chuẩn &amp; định dạng</span>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Múi giờ</label>
+                  <select id="setTimezone" class="input-ctrl">
+                    <option value="(UTC+07:00) Bangkok, Hanoi, Jakarta">(UTC+07:00) Bangkok, Hanoi, Jakarta</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Khối lượng mặc định</label>
+                  <select id="setWeightUnit" class="input-ctrl">
+                    <option value="Gram (g)">Gram (g)</option>
+                    <option value="Kilogram (kg)">Kilogram (kg)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label">Tiền tệ</label>
+                <select id="setCurrency" class="input-ctrl">
+                  <option value="Việt Nam đồng (VND)">Việt Nam đồng (₫ - VND)</option>
+                </select>
+              </div>
+
+              <div style="padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-light);">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="setDecimalMoney">
+                  <div>
+                    <div style="font-weight: 500;">Định dạng số tiền có 2 số thập phân</div>
+                    <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Áp dụng cho nghiệp vụ quản lý: Giá vốn sản phẩm, Đặt hàng nhập, Nhập hàng, Trả hàng nhập, Sổ Quỹ, các Báo cáo</div>
+                  </div>
+                </label>
+              </div>
+
+              <div>
+                <div style="font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">ĐỊNH DẠNG MÃ ĐƠN HÀNG</div>
+                <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">Đơn hàng mặc định bắt đầu là #1001, bạn có thể thay đổi tiền tố hoặc hậu tố giống như "BN1001" hoặc "1001-AD"</div>
+                <div class="form-row-2" style="margin-bottom: 8px;">
+                  <div>
+                    <label class="field-label">Tiền tố</label>
+                    <input type="text" id="setOrderPrefix" class="input-ctrl" value="#" oninput="updateOrderCodePreview()">
+                  </div>
+                  <div>
+                    <label class="field-label">Hậu tố</label>
+                    <input type="text" id="setOrderSuffix" class="input-ctrl" placeholder="Nhập hậu tố" oninput="updateOrderCodePreview()">
+                  </div>
+                </div>
+                <div style="font-size: 12.5px; color: var(--text-muted);" id="txtOrderCodePreview">Mã đơn hàng sẽ được áp dụng là: #1001, #1002, ...</div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" class="btn-primary-main" onclick="saveGeneralAndTaxSettings()">Lưu</button>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 2A: QUẢN LÝ NHÂN VIÊN (ẢNH 4)                            -->
+          <!-- ============================================================ -->
+          <div id="secStaffList" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h1 class="sec-heading" style="margin: 0;">Quản lý nhân viên</h1>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn-outline-cancel" onclick="openAddRoleScreen()">+ Thêm mới vai trò</button>
+                <button class="btn-primary-main" onclick="openAddStaffScreen()">
+                  <i class="fa-solid fa-circle-plus"></i>
+                  <span>Thêm mới nhân viên</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tổng quan tài khoản (Ảnh 4) -->
+            <div class="card-box">
+              <span class="card-box-title">Tổng quan tài khoản</span>
+              <div style="height: 6px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 10px;">
+                <div id="staffQuotaBar" style="height: 100%; width: 35%; background: var(--primary);"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+                <span>Tài khoản đang kích hoạt</span>
+                <strong id="txtActiveStaffCount">1</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+                <span>Tài khoản được kích hoạt tối đa</span>
+                <strong>20</strong>
+              </div>
+            </div>
+
+            <!-- Tài khoản chủ cửa hàng (Ảnh 4) -->
+            <div class="card-box">
+              <span class="card-box-title">Tài khoản chủ cửa hàng</span>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: #4dabf7; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-user"></i>
+                  </div>
+                  <div>
+                    <a href="#" onclick="event.preventDefault(); openStaffProfileDetail('u1')" style="color: var(--primary); font-weight: 500; text-decoration: none; font-size: 14px;">Phạm Phong</a>
+                    <div style="font-size: 12.5px; color: var(--text-muted);">Đăng nhập lần cuối 15/10/2026 01:00:29</div>
+                  </div>
+                </div>
+                <span class="badge-status">Đang kích hoạt</span>
+              </div>
+            </div>
+
+            <!-- Tài khoản nhân viên (Ảnh 4) -->
+            <div class="card-box">
+              <span class="card-box-title">Tài khoản nhân viên</span>
+              <div id="staffAccountsListContainer"></div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 2B: THÊM MỚI TÀI KHOẢN NHÂN VIÊN (ẢNH 5, 7)               -->
+          <!-- ============================================================ -->
+          <div id="secStaffCreate" style="display: none;">
+            <div class="sec-heading">
+              <button class="btn-icon-back" onclick="switchSettingsSection('staff_list')"><i class="fa-solid fa-arrow-left"></i></button>
+              <span>Thêm mới tài khoản nhân viên</span>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title">Thông tin tài khoản</span>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Họ</label>
+                  <input type="text" id="inpStaffLastName" class="input-ctrl" placeholder="Nhập họ">
+                </div>
+                <div>
+                  <label class="field-label">Tên<span style="color: var(--danger);">*</span></label>
+                  <input type="text" id="inpStaffFirstName" class="input-ctrl" placeholder="Nhập tên">
+                  <div class="field-error-msg" id="errStaffFirstName">Vui lòng nhập Tên nhân viên (*)!</div>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label">Email<span style="color: var(--danger);">*</span></label>
+                  <input type="email" id="inpStaffEmail" class="input-ctrl" placeholder="Nhập email">
+                  <div class="field-error-msg" id="errStaffEmail">Vui lòng nhập Email hợp lệ và không trùng lặp!</div>
+                </div>
+                <div>
+                  <label class="field-label">Điện thoại<span style="color: var(--danger);">*</span></label>
+                  <input type="text" id="inpStaffPhone" class="input-ctrl" placeholder="Nhập số điện thoại">
+                  <div class="field-error-msg" id="errStaffPhone">Vui lòng nhập Số điện thoại hợp lệ (8-15 chữ số)!</div>
+                </div>
+              </div>
+
+              <label class="checkbox-label" style="margin-top: 6px;">
+                <input type="checkbox" id="chkStaffNotifyEmail">
+                <span>Gửi thông báo của cửa hàng qua email cho tài khoản</span>
+              </label>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" class="btn-primary-main" onclick="submitCreateStaffAccount()">Gửi lời mời</button>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 2C: CHI TIẾT TÀI KHOẢN & LỊCH SỬ ĐĂNG NHẬP (ẢNH 6)       -->
+          <!-- ============================================================ -->
+          <div id="secStaffProfileDetail" style="display: none;">
+            <div class="sec-heading">
+              <button class="btn-icon-back" onclick="switchSettingsSection('staff_list')"><i class="fa-solid fa-arrow-left"></i></button>
+              <span id="profStaffTitleName">Phạm Phong</span>
+            </div>
+
+            <div class="card-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span class="card-box-title" style="margin: 0;">Thông tin tài khoản</span>
+                <div style="display:flex;gap:14px;">
+                  <a href="#" onclick="event.preventDefault(); openPermissionScreenForCurrentStaff()" style="color: var(--primary); text-decoration: none; font-size: 13.5px; font-weight: 500;"><i class="fa-solid fa-user-shield"></i> Phân quyền</a>
+                  <a href="#" onclick="event.preventDefault(); promptEditStaffBasic()" style="color: var(--primary); text-decoration: none; font-size: 13.5px; font-weight: 500;"><i class="fa-solid fa-pen"></i> Chỉnh sửa</a>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div style="width: 38px; height: 38px; border-radius: 50%; background: #4dabf7; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-user"></i>
+                  </div>
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;" id="profStaffNamePhone">Phạm Phong - 0376936112</div>
+                    <a href="#" id="profStaffEmail" style="color: var(--primary); font-size: 13px; text-decoration: none;">akashi20.12.2004@gmail.com</a>
+                  </div>
+                </div>
+                <span class="badge-status">Đang kích hoạt</span>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label">Mô tả</label>
+                <textarea id="profStaffBio" placeholder="Nhập mô tả về nhân viên" style="width: 100%; height: 76px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 13.5px; outline: none;"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label">Đường dẫn <i class="fa-solid fa-circle-info" style="color: var(--primary); font-size: 12px;"></i></label>
+                <input type="text" id="profStaffUrl" class="input-ctrl" placeholder="Nhập trang giới thiệu về bạn">
+              </div>
+
+              <label class="checkbox-label">
+                <input type="checkbox" id="profStaffNotify">
+                <span>Gửi thông báo của cửa hàng qua email cho tài khoản <i class="fa-solid fa-circle-info" style="color: var(--primary); font-size: 12px;"></i></span>
+              </label>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title">Lịch sử đăng nhập</span>
+              <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 12px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--border-light); text-align: left; color: var(--text-label);">
+                    <th style="padding: 8px 0;">Ngày đăng nhập</th>
+                    <th style="padding: 8px 0;">IP</th>
+                    <th style="padding: 8px 0;">Thiết bị</th>
+                  </tr>
+                </thead>
+                <tbody id="profLoginHistoryTbody">
+                  <tr style="border-bottom: 1px solid var(--border-light);">
+                    <td style="padding: 10px 0;">15/10/2026 01:00:29</td>
+                    <td style="padding: 10px 0;">2402:800:61c5:e42e:99ee:abf:329c:8f3c</td>
+                    <td style="padding: 10px 0;">Opera 136.0.0.0 trên Windows</td>
+                  </tr>
+                  <tr style="border-bottom: 1px solid var(--border-light);">
+                    <td style="padding: 10px 0;">15/10/2026 00:57:41</td>
+                    <td style="padding: 10px 0;">42.1.70.254</td>
+                    <td style="padding: 10px 0;">Chrome 152.0.0.0 trên Windows</td>
+                  </tr>
+                </tbody>
+              </table>
+              <a href="#" onclick="event.preventDefault(); terminateLoginSessions();" style="color: var(--primary); text-decoration: none; font-size: 13.5px;">Kết thúc các phiên đăng nhập</a>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" class="btn-primary-main" onclick="saveStaffProfileDetail()">Lưu</button>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 2D: PHÂN QUYỀN CHO NHÂN VIÊN / THÊM MỚI VAI TRÒ (ẢNH 8-16)-->
+          <!-- ============================================================ -->
+          <div id="secStaffPermissions" style="display: none;">
+            <div class="sec-heading">
+              <button class="btn-icon-back" onclick="cancelPermissionEdit()"><i class="fa-solid fa-arrow-left"></i></button>
+              <span id="lblPermissionScreenTitle">Phân quyền cho "Phạm Nhi"</span>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title" id="lblPermissionBoxSubtitle">Quyền quản trị</span>
+
+              <!-- Khi là màn Phân quyền cho nhân viên (Ảnh 8, 9) -->
+              <div class="form-row-2" id="rowBranchAndRoleSelect">
+                <div>
+                  <label class="field-label">Chi nhánh phân quyền<span style="color: var(--danger);">*</span></label>
+                  <select id="selPermBranch" class="input-ctrl">
+                    <option value="">Chọn chi nhánh</option>
+                    <option value="Cửa hàng chính" selected>Cửa hàng chính (Kho xưởng Canifa)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Chọn vai trò <i class="fa-solid fa-circle-info" style="color: var(--primary); font-size: 12px;"></i></label>
+                  <select id="selPermRolePreset" class="input-ctrl" onchange="applyRolePresetToCheckboxes(this.value)">
+                    <option value="">Chọn vai trò</option>
+                    <option value="warehouse_manager">Trưởng kho</option>
+                    <option value="accountant">Kế toán</option>
+                    <option value="director">Ban lãnh đạo</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Khi là màn Thêm mới vai trò (Ảnh 16) -->
+              <div class="form-group" id="rowNewRoleNameInput" style="display: none;">
+                <label class="field-label">Tên vai trò<span style="color: var(--danger);">*</span></label>
+                <input type="text" id="inpNewRoleName" class="input-ctrl" placeholder="Nhập tên vai trò">
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px; font-size: 13.5px;">
+                <strong style="color: var(--text-main);">Danh sách quyền quản trị</strong>
+                <a href="#" onclick="event.preventDefault(); toggleAllPermissionCheckboxes(true)" style="color: var(--primary); text-decoration: none;">Chọn tất cả</a>
+                <a href="#" onclick="event.preventDefault(); toggleAllPermissionPanels()" id="lnkTogglePermPanels" style="color: var(--primary); text-decoration: none;">Đóng tất cả</a>
+              </div>
+
+              <!-- Danh sách các nhóm quyền liên quan đến bài toán Kho Canifa (Ảnh 8–16) -->
+              <div id="permissionsAccordionContainer"></div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button class="btn-outline-cancel" onclick="cancelPermissionEdit()">Hủy</button>
+              <button class="btn-primary-main" onclick="savePermissionConfig()">Lưu</button>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 3A: DANH SÁCH MẪU IN QUẢN LÝ KHO (ẢNH 17, 18)            -->
+          <!-- ============================================================ -->
+          <div id="secPrintTemplatesList" style="display: none;">
+            <h1 class="sec-heading">Mẫu in</h1>
+
+            <div style="background: linear-gradient(90deg, #0088ff 0%, #2b9aff 100%); color: #fff; border-radius: 10px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+              <span style="font-size: 14px; font-weight: 500;">Mẫu in chứng từ chuẩn hóa cho Hệ thống Quản lý Kho Nội bộ Canifa</span>
+              <button onclick="CanifaUI.showToast('Đã đồng bộ thông tin cửa hàng Canifa vào tất cả mẫu in kho!')" style="background: #12b886; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">Đồng bộ mẫu in</button>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title">Quản lý kho</span>
+              <div style="display: flex; flex-direction: column;">
+                <div style="display: grid; grid-template-columns: 240px 1fr; padding: 14px 0; border-bottom: 1px solid var(--border-light); font-size: 13.5px;">
+                  <a href="#" onclick="event.preventDefault(); openPrintTemplatePreview('po')" style="color: var(--primary); font-weight: 500; text-decoration: none;">In đơn đặt hàng nhập</a>
+                  <span style="color: var(--text-main);">Mẫu nội dung khi in đơn đặt hàng nhập</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 240px 1fr; padding: 14px 0; border-bottom: 1px solid var(--border-light); font-size: 13.5px;">
+                  <a href="#" onclick="event.preventDefault(); openPrintTemplatePreview('receive')" style="color: var(--primary); font-weight: 500; text-decoration: none;">In đơn nhập hàng</a>
+                  <span style="color: var(--text-main);">Mẫu nội dung khi in đơn nhập hàng</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 240px 1fr; padding: 14px 0; font-size: 13.5px;">
+                  <a href="#" onclick="event.preventDefault(); openPrintTemplatePreview('return')" style="color: var(--primary); font-weight: 500; text-decoration: none;">In đơn trả hàng nhập</a>
+                  <span style="color: var(--text-main);">Mẫu nội dung khi in đơn trả hàng nhập</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 3B: XEM TRƯỚC MẪU IN ĐƠN ĐẶT / NHẬP / TRẢ (ẢNH 19, 20)   -->
+          <!-- ============================================================ -->
+          
+          <!-- ============================================================ -->
+          <!-- TAB 4: NHẬT KÝ THAO TÁC HỆ THỐNG (CHỈ XEM)                     -->
+          <!-- ============================================================ -->
+          <div id="secAuditLogs" style="display: none;">
+            <h1 class="sec-heading">Nhật ký thao tác hệ thống</h1>
+            <div class="card-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
+                <div style="font-size:13px;color:var(--text-muted);">
+                  Quy tắc bảo mật: Ghi nhận mọi thao tác thêm, sửa, xóa, duyệt, từ chối, xác nhận nhập/xuất, đóng kỳ kiểm kê. Nhật ký chỉ cho phép xem và tìm kiếm, không được sửa hoặc xóa.
+                </div>
+                <input type="text" id="inpSearchAuditLogs" class="input-ctrl" style="max-width:320px;" placeholder="Tìm theo người thực hiện, hành động, mã chứng từ..." oninput="renderAuditLogsSection()" />
+              </div>
+              <div style="overflow-x:auto;border:1px solid var(--border-light);border-radius:6px;">
+                <table class="staff-table">
+                  <thead>
+                    <tr>
+                      <th>Thời gian</th>
+                      <th>Người thực hiện</th>
+                      <th>Phân hệ</th>
+                      <th>Hành động</th>
+                      <th>Mã đối tượng</th>
+                      <th>Chi tiết thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodySettingsAuditLogs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="secPrintTemplatePreview" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <div class="sec-heading" style="margin: 0;">
+                <button class="btn-icon-back" onclick="switchSettingsSection('print_list')"><i class="fa-solid fa-arrow-left"></i></button>
+                <span id="lblPrintPreviewTitle">In đơn đặt hàng nhập</span>
+              </div>
+              <div style="display: flex; gap: 16px;">
+                <button class="btn-tool-link" onclick="CanifaUI.showToast('Đang mở hộp thoại in thử mẫu chứng từ...'); window.print();">
+                  <i class="fa-solid fa-print" style="color: var(--text-muted);"></i>
+                  <span>In thử</span>
+                </button>
+                <button class="btn-tool-link" onclick="promptCustomizePrintHeader()">
+                  <i class="fa-solid fa-pen" style="color: var(--text-muted);"></i>
+                  <span>Sửa mẫu in</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <span class="card-box-title">Xem trước</span>
+              <div id="printPreviewBox" style="border: 1px solid var(--border); border-radius: 6px; padding: 24px; max-height: 520px; overflow-y: auto; background: #fff; color: #000; font-size: 13px; line-height: 1.55;"></div>
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- TAB 7: QUẢN LÝ BỘ PHẬN NHẬN HÀNG (KINH DOANH, MARKETING, QC)   -->
+          <!-- ============================================================ -->
+          <div id="secDepartments" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <div>
+                <h1 class="sec-heading" style="margin-bottom: 4px;">Bộ phận nhận hàng</h1>
+                <div style="font-size: 13px; color: var(--text-muted);">Quản lý danh sách các phòng ban/bộ phận tiếp nhận vật tư &amp; sản phẩm xuất kho nội bộ</div>
+              </div>
+              <button class="btn-primary-main" onclick="openAddDepartmentModal()">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Thêm bộ phận</span>
+              </button>
+            </div>
+
+            <div class="card-box" style="padding: 0; overflow: hidden;">
+              <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="background: #f8f9fa; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; color: var(--text-label);">
+                    <th style="padding: 12px 16px;">Mã bộ phận</th>
+                    <th style="padding: 12px 16px;">Tên bộ phận</th>
+                    <th style="padding: 12px 16px;">Mô tả / Mục đích sử dụng</th>
+                    <th style="padding: 12px 16px;">Trạng thái</th>
+                    <th style="padding: 12px 16px; text-align: right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyDepartments"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM / SỬA BỘ PHẬN NHẬN HÀNG -->
+  <div class="modal-backdrop" id="modalDepartment">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalDeptTitle">Thêm bộ phận nhận hàng</h2>
+        <button class="btn-close" onclick="closeModal('modalDepartment')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="inpDeptIndex" value="-1">
+        <div class="form-group">
+          <label class="field-label">Mã bộ phận<span style="color: var(--danger);">*</span></label>
+          <input type="text" id="inpDeptCode" class="input-ctrl" placeholder="VD: KD, MKT, QC">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Tên bộ phận<span style="color: var(--danger);">*</span></label>
+          <input type="text" id="inpDeptName" class="input-ctrl" placeholder="VD: Kinh doanh">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Mô tả / Mục đích nhận hàng</label>
+          <textarea id="inpDeptDesc" class="input-ctrl" style="height: 70px; padding: 8px 12px; resize: vertical;" placeholder="Nhập mô tả"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="field-label">Trạng thái</label>
+          <select id="selDeptStatus" class="input-ctrl">
+            <option value="active">Đang sử dụng</option>
+            <option value="inactive">Ngừng sử dụng</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline-cancel" onclick="closeModal('modalDepartment')">Hủy</button>
+        <button class="btn-primary-main" onclick="saveDepartment()">Lưu bộ phận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHÂN QUYỀN NHÂN VIÊN SAU KHI TẠO (ĐÚNG ẢNH 7) -->
+  <div class="modal-backdrop" id="modalPromptAssignPermission">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Phân quyền nhân viên</h2>
+        <button class="btn-close" onclick="closeModal('modalPromptAssignPermission')">&times;</button>
+      </div>
+      <div class="modal-body">
+        Bạn cần phân quyền để nhân viên có thể truy cập và thao tác trên phần mềm
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary-main" onclick="proceedToNewStaffPermission()">Phân quyền</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    // =========================================================================
+    // DỮ LIỆU NHÓM QUYỀN QUẢN TRỊ LIÊN QUAN ĐẾN BÀI TOÁN KHO CANIFA (ẢNH 8–16)
+    // =========================================================================
+    const PERMISSION_GROUPS = [
+      {
+        id: 'grp_home',
+        title: 'Trang chủ',
+        items: [
+          { code: 'view_home', label: 'Xem trang chủ' }
+        ]
+      },
+      {
+        id: 'grp_product',
+        title: 'Sản phẩm',
+        items: [
+          { code: 'view_product', label: 'Xem sản phẩm' },
+          { code: 'edit_product', label: 'Sửa sản phẩm' },
+          { code: 'view_cost', label: 'Xem giá vốn' },
+          { code: 'edit_cost', label: 'Sửa giá vốn' },
+          { code: 'create_product', label: 'Tạo sản phẩm' },
+          { code: 'export_product', label: 'Xuất file sản phẩm' },
+          { code: 'delete_product', label: 'Xóa sản phẩm' }
+        ]
+      },
+      {
+        id: 'grp_category',
+        title: 'Danh mục sản phẩm',
+        items: [
+          { code: 'manage_category', label: 'Xem, tạo và cập nhật danh mục sản phẩm' }
+        ]
+      },
+      {
+        id: 'grp_warehouse',
+        title: 'Kho',
+        items: [
+          { code: 'view_stock', label: 'Xem tồn kho sản phẩm' },
+          { code: 'init_edit_stock', label: 'Khởi tạo & sửa tồn kho sản phẩm' },
+          { code: 'export_stock', label: 'Xuất file tồn kho sản phẩm' },
+          { code: 'manage_locations', label: 'Quản lý vị trí lưu kho (xem, tạo, sửa, xóa)' },
+          { code: 'po_view', label: 'Xem đơn đặt hàng nhập' },
+          { code: 'po_export', label: 'Xuất file đơn đặt hàng nhập' },
+          { code: 'po_import', label: 'Nhập file đơn đặt hàng nhập' },
+          { code: 'po_create', label: 'Tạo đơn đặt hàng nhập' },
+          { code: 'po_approve', label: 'Duyệt đơn đặt hàng nhập' },
+          { code: 'po_edit', label: 'Sửa đơn đặt hàng nhập' },
+          { code: 'po_cancel', label: 'Hủy đơn đặt hàng nhập' },
+          { code: 'rec_view', label: 'Xem đơn nhập hàng' },
+          { code: 'rec_export', label: 'Xuất file đơn nhập hàng' },
+          { code: 'rec_import', label: 'Nhập file đơn nhập hàng' },
+          { code: 'rec_create', label: 'Tạo đơn nhập hàng' },
+          { code: 'rec_stock_in', label: 'Nhập kho đơn nhập hàng' },
+          { code: 'rec_pay', label: 'Thanh toán đơn nhập hàng' },
+          { code: 'rec_edit', label: 'Sửa đơn nhập hàng' },
+          { code: 'rec_cancel', label: 'Hủy đơn nhập hàng' },
+          { code: 'ret_view', label: 'Xem đơn trả hàng nhập' },
+          { code: 'ret_create', label: 'Tạo đơn trả hàng nhập' },
+          { code: 'ret_refund', label: 'Nhận hoàn tiền / Duyệt đơn trả hàng nhập' },
+          { code: 'ret_edit', label: 'Sửa đơn trả hàng nhập' },
+          { code: 'ret_stock_out', label: 'Xuất kho đơn trả hàng nhập' },
+          { code: 'ret_import', label: 'Nhập file đơn trả hàng nhập' },
+          { code: 'ret_export', label: 'Xuất file đơn trả hàng nhập' },
+          { code: 'ret_cancel', label: 'Hủy đơn trả hàng nhập' },
+          { code: 'manage_suppliers', label: 'Quản lý nhà cung cấp (xem, tạo, sửa, xoá)' }
+        ]
+      },
+      {
+        id: 'grp_reports',
+        title: 'Báo cáo kho',
+        items: [
+          { code: 'rep_inventory', label: 'Báo cáo tồn kho' },
+          { code: 'rep_io', label: 'Báo cáo Xuất – Nhập – Tồn' },
+          { code: 'rep_ledger', label: 'Sổ kho chi tiết' }
+        ]
+      },
+      {
+        id: 'grp_settings',
+        title: 'Cấu hình',
+        items: [
+          { code: 'set_general_tax', label: 'Cấu hình chung & Cấu hình thuế' },
+          { code: 'set_print', label: 'Cấu hình thông báo và mẫu in' },
+          { code: 'set_staff_role', label: 'Quản lý tài khoản và phân quyền' }
+        ]
+      }
+    ];
+
+    const ROLE_PRESET_PERMS = {
+      warehouse_manager: ['view_home', 'view_product', 'edit_product', 'create_product', 'manage_category', 'view_stock', 'export_stock', 'manage_locations', 'po_view', 'po_create', 'po_approve', 'po_edit', 'po_cancel', 'rec_view', 'rec_create', 'rec_stock_in', 'ret_view', 'ret_create', 'ret_stock_out', 'manage_suppliers', 'rep_inventory'],
+      accountant: ['view_home', 'view_product', 'view_cost', 'edit_cost', 'view_stock', 'export_stock', 'po_view', 'rec_view', 'rec_pay', 'ret_view', 'ret_refund', 'manage_suppliers', 'rep_inventory', 'rep_io', 'rep_ledger'],
+      director: ['view_home', 'view_product', 'view_cost', 'view_stock', 'po_view', 'rec_view', 'ret_view', 'rep_inventory', 'rep_io', 'rep_ledger', 'set_general_tax', 'set_staff_role']
+    };
+
+    let currentEditingStaffId = 'u1';
+    let isCreatingNewRole = false;
+    let permPanelsCollapsed = false;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('settings', '');
+      loadGeneralSettingsToForm();
+      renderStaffManagementList();
+    });
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function switchSettingsSection(sec) {
+      ['secGeneralSettings', 'secStaffList', 'secStaffCreate', 'secStaffProfileDetail', 'secStaffPermissions', 'secPrintTemplatesList', 'secPrintTemplatePreview', 'secAuditLogs', 'secDepartments'].forEach(id => {
+        if (!document.getElementById(id)) return;
+        document.getElementById(id).style.display = 'none';
+      });
+      ['navSetGeneral', 'navSetStaff', 'navSetPrint', 'navSetAuditLogs', 'navSetDepartments'].forEach(id => {
+        if (!document.getElementById(id)) return;
+        document.getElementById(id).classList.remove('active');
+      });
+
+      const showUnsaved = (sec === 'staff_permissions');
+      document.getElementById('normalTopHeader').style.display = showUnsaved ? 'none' : 'flex';
+      document.getElementById('unsavedTopBar').style.display = showUnsaved ? 'flex' : 'none';
+
+      if (sec === 'general') {
+        document.getElementById('secGeneralSettings').style.display = 'block';
+        document.getElementById('navSetGeneral').classList.add('active');
+      } else if (sec.startsWith('staff')) {
+        document.getElementById('navSetStaff').classList.add('active');
+        if (sec === 'staff_list') {
+          renderStaffManagementList();
+          document.getElementById('secStaffList').style.display = 'block';
+        } else if (sec === 'staff_create') {
+          document.getElementById('secStaffCreate').style.display = 'block';
+        } else if (sec === 'staff_profile') {
+          document.getElementById('secStaffProfileDetail').style.display = 'block';
+        } else if (sec === 'staff_permissions') {
+          document.getElementById('secStaffPermissions').style.display = 'block';
+        }
+      } else if (sec === 'departments') {
+        const navEl = document.getElementById('navSetDepartments');
+        if (navEl) navEl.classList.add('active');
+        document.getElementById('secDepartments').style.display = 'block';
+        renderDepartmentsTable();
+      } else if (sec === 'audit_logs') {
+        if (!CanifaStore.canManageStaffAndLogs()) {
+          CanifaUI.showToast('Chỉ Ban giám đốc mới có quyền truy cập Nhật ký thao tác! Hãy chuyển sang vai trò Ban giám đốc ở góc phải.', true);
+        }
+        const navEl = document.getElementById('navSetAuditLogs');
+        if (navEl) navEl.classList.add('active');
+        document.getElementById('secAuditLogs').style.display = 'block';
+        renderAuditLogsSection();
+      } else if (sec.startsWith('print')) {
+        document.getElementById('navSetPrint').classList.add('active');
+        if (sec === 'print_list') document.getElementById('secPrintTemplatesList').style.display = 'block';
+        else document.getElementById('secPrintTemplatePreview').style.display = 'block';
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // =========================================================================
+    // 1. CẤU HÌNH CHUNG & THUẾ (ẢNH 1, 2, 3)
+    // =========================================================================
+    function loadGeneralSettingsToForm() {
+      const st = CanifaStore.getState();
+      const gs = st.generalSettings || {};
+      document.getElementById('setStoreName').value = gs.storeName || 'Canifada';
+      document.getElementById('setBusinessName').value = gs.businessName || '';
+      document.getElementById('setPhone').value = gs.phone || '84376936112';
+      document.getElementById('setAddress').value = gs.address || '';
+      document.getElementById('setCountry').value = gs.country || 'Vietnam';
+      document.getElementById('setProvince').value = gs.province || '';
+      document.getElementById('setAdminEmail').value = gs.adminEmail || '';
+      document.getElementById('setNotifyEmail').value = gs.notifyEmail || '';
+      document.getElementById('setIndustry').value = gs.industry || 'Thời trang - May mặc';
+      document.getElementById('setBusinessType').value = gs.businessType || 'Doanh nghiệp';
+      document.getElementById('setWeightUnit').value = gs.defaultWeightUnit || 'Gram (g)';
+      document.getElementById('setCurrency').value = 'Việt Nam đồng (VND)';
+      document.getElementById('setDecimalMoney').checked = !!gs.decimalMoney;
+      document.getElementById('setOrderPrefix').value = gs.orderPrefix !== undefined ? gs.orderPrefix : '#';
+      document.getElementById('setOrderSuffix').value = gs.orderSuffix || '';
+
+      if (document.getElementById('setVatRate')) {
+        document.getElementById('setVatRate').value = gs.vatRate ?? (gs.importTaxRate ?? 10);
+      }
+
+      updateOrderCodePreview();
+    }
+
+    function updateOrderCodePreview() {
+      const pre = document.getElementById('setOrderPrefix').value;
+      const suf = document.getElementById('setOrderSuffix').value;
+      document.getElementById('txtOrderCodePreview').innerText = `Mã đơn hàng sẽ được áp dụng là: ${pre}1001${suf}, ${pre}1002${suf}, ...`;
+    }
+
+    function handleLogoFileSelected(inp) {
+      if (!inp.files || inp.files.length === 0) return;
+      const f = inp.files[0];
+      document.getElementById('logoPreviewBox').innerHTML = `<div style="color:var(--success);font-weight:600;"><i class="fa-solid fa-image"></i> Đã chọn logo: ${f.name}</div>`;
+      CanifaUI.showToast(`Đã tải lên logo "${f.name}"!`);
+    }
+
+    function promptLogoUrl() {
+      const url = prompt('Nhập đường dẫn URL ảnh Logo cửa hàng:');
+      if (url) {
+        document.getElementById('logoPreviewBox').innerHTML = `<div style="color:var(--primary);font-weight:600;"><i class="fa-solid fa-link"></i> Đã gắn Logo từ URL</div>`;
+        CanifaUI.showToast('Đã cập nhật Logo từ đường dẫn URL!');
+      }
+    }
+
+    function promptAddCustomProductTax() {
+      const st = CanifaStore.getState();
+      const catName = prompt('Nhập tên Danh mục sản phẩm áp dụng thuế riêng (VD: Áo khoác, Vải Cotton Compact):', st.categories[0]?.name || 'Áo khoác');
+      if (!catName) return;
+      const rate = parseFloat(prompt(`Nhập mức thuế (%) áp dụng cho danh mục "${catName}":`, '8'));
+      if (isNaN(rate) || rate < 0 || rate > 100) {
+        CanifaUI.showToast('Mức thuế phải từ 0% đến 100%!', true);
+        return;
+      }
+      st.generalSettings = st.generalSettings || {};
+      st.generalSettings.customProductTaxes = st.generalSettings.customProductTaxes || [];
+      st.generalSettings.customProductTaxes.push({ category: catName.trim(), rate });
+      CanifaStore.save();
+      renderCustomProductTaxes();
+      CanifaUI.showToast(`Đã thêm mức thuế ${rate}% cho danh mục "${catName}"!`);
+    }
+
+    function renderCustomProductTaxes() {
+      const st = CanifaStore.getState();
+      const list = (st.generalSettings && st.generalSettings.customProductTaxes) || [];
+      const box = document.getElementById('customProductTaxListBox');
+      if (list.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8f9fa;border-radius:6px;margin-top:6px;font-size:13px;">
+          <span>Danh mục: <strong>${item.category}</strong> &mdash; Thuế suất: <strong style="color:var(--primary);">${item.rate}%</strong></span>
+          <i class="fa-solid fa-trash-can" style="cursor:pointer;color:var(--danger);" onclick="removeCustomProductTax(${idx})"></i>
+        </div>
+      `).join('');
+    }
+
+    function removeCustomProductTax(idx) {
+      const st = CanifaStore.getState();
+      st.generalSettings.customProductTaxes.splice(idx, 1);
+      CanifaStore.save();
+      renderCustomProductTaxes();
+      CanifaUI.showToast('Đã xóa dòng thuế tùy chỉnh sản phẩm!');
+    }
+
+    function saveGeneralAndTaxSettings() {
+      const storeNameInp = document.getElementById('setStoreName');
+      const errStore = document.getElementById('errSetStoreName');
+      errStore.style.display = 'none';
+      storeNameInp.classList.remove('input-invalid');
+
+      if (!storeNameInp.value.trim()) {
+        errStore.style.display = 'block';
+        storeNameInp.classList.add('input-invalid');
+        CanifaUI.showToast('Vui lòng nhập Tên cửa hàng (*) bắt buộc!', true);
+        return;
+      }
+
+      const vatInp = document.getElementById('setVatRate');
+      const vatVal = vatInp ? parseFloat(vatInp.value) : 10;
+      if (isNaN(vatVal) || vatVal < 0 || vatVal > 100) {
+        CanifaUI.showToast('Thuế suất GTGT chuẩn (VAT %) phải nằm trong khoảng 0% - 100%!', true);
+        return;
+      }
+
+      const st = CanifaStore.getState();
+      st.generalSettings = {
+        ...(st.generalSettings || {}),
+        storeName: storeNameInp.value.trim(),
+        businessName: document.getElementById('setBusinessName').value.trim(),
+        phone: document.getElementById('setPhone').value.trim(),
+        address: document.getElementById('setAddress').value.trim(),
+        country: document.getElementById('setCountry').value,
+        province: document.getElementById('setProvince').value,
+        adminEmail: document.getElementById('setAdminEmail').value.trim(),
+        notifyEmail: document.getElementById('setNotifyEmail').value.trim(),
+        industry: document.getElementById('setIndustry').value,
+        businessType: document.getElementById('setBusinessType').value,
+        defaultWeightUnit: document.getElementById('setWeightUnit').value,
+        currency: 'Việt Nam đồng (VND)',
+        decimalMoney: document.getElementById('setDecimalMoney').checked,
+        orderPrefix: document.getElementById('setOrderPrefix').value,
+        orderSuffix: document.getElementById('setOrderSuffix').value,
+        vatRate: vatVal,
+        importTaxRate: vatVal
+      };
+      CanifaStore.save();
+      CanifaUI.showToast('Đã lưu cấu hình chung và thuế GTGT thành công!');
+    }
+
+    // =========================================================================
+    // 6. QUẢN LÝ BỘ PHẬN NHẬN HÀNG (KINH DOANH, MARKETING, QC)
+    // =========================================================================
+    const DEFAULT_DEPARTMENTS = [
+      { code: 'KD', name: 'Kinh doanh', desc: 'Phòng Kinh doanh tiếp nhận hàng phục vụ bán lẻ & phân phối', status: 'active' },
+      { code: 'MKT', name: 'Marketing', desc: 'Phòng Marketing tiếp nhận hàng quay chụp, truyền thông & sự kiện', status: 'active' },
+      { code: 'QC', name: 'QC', desc: 'Phòng Kiểm tra chất lượng kiểm nghiệm, test mẫu & lưu mẫu', status: 'active' }
+    ];
+
+    function getDepartmentsList() {
+      const st = CanifaStore.getState();
+      if (!st.receivingDepartments || !Array.isArray(st.receivingDepartments) || st.receivingDepartments.length === 0) {
+        st.receivingDepartments = [...DEFAULT_DEPARTMENTS];
+        CanifaStore.save();
+      }
+      return st.receivingDepartments;
+    }
+
+    function renderDepartmentsTable() {
+      const depts = getDepartmentsList();
+      const tbody = document.getElementById('tbodyDepartments');
+      if (!tbody) return;
+      tbody.innerHTML = depts.map((d, idx) => `
+        <tr style="border-bottom: 1px solid var(--border-light); font-size: 13.5px;">
+          <td style="padding: 12px 16px; font-weight: 600; color: var(--primary);">${d.code}</td>
+          <td style="padding: 12px 16px; font-weight: 500;">${d.name}</td>
+          <td style="padding: 12px 16px; color: var(--text-muted);">${d.desc || '—'}</td>
+          <td style="padding: 12px 16px;">
+            <span class="badge-status" style="${d.status === 'active' ? '' : 'background:#f1f3f5;color:#868e96;border-color:#ced4da;'}">
+              ${d.status === 'active' ? 'Đang sử dụng' : 'Ngừng sử dụng'}
+            </span>
+          </td>
+          <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
+            <button class="btn-tool-link" onclick="editDepartment(${idx})" style="margin-right: 8px;">
+              <i class="fa-solid fa-pen" style="color: var(--primary);"></i> Sửa
+            </button>
+            <button class="btn-tool-link" onclick="deleteDepartment(${idx})" style="color: var(--danger);">
+              <i class="fa-solid fa-trash-can"></i> Xóa
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddDepartmentModal() {
+      document.getElementById('modalDeptTitle').innerText = 'Thêm bộ phận nhận hàng';
+      document.getElementById('inpDeptIndex').value = '-1';
+      document.getElementById('inpDeptCode').value = '';
+      document.getElementById('inpDeptName').value = '';
+      document.getElementById('inpDeptDesc').value = '';
+      document.getElementById('selDeptStatus').value = 'active';
+      openModal('modalDepartment');
+    }
+
+    function editDepartment(idx) {
+      const depts = getDepartmentsList();
+      const d = depts[idx];
+      if (!d) return;
+      document.getElementById('modalDeptTitle').innerText = 'Sửa bộ phận nhận hàng';
+      document.getElementById('inpDeptIndex').value = idx;
+      document.getElementById('inpDeptCode').value = d.code;
+      document.getElementById('inpDeptName').value = d.name;
+      document.getElementById('inpDeptDesc').value = d.desc || '';
+      document.getElementById('selDeptStatus').value = d.status || 'active';
+      openModal('modalDepartment');
+    }
+
+    function deleteDepartment(idx) {
+      const depts = getDepartmentsList();
+      const d = depts[idx];
+      if (!d) return;
+      if (!confirm(`Bạn có chắc chắn muốn xóa bộ phận "${d.name}" (${d.code})?`)) return;
+      depts.splice(idx, 1);
+      const st = CanifaStore.getState();
+      st.receivingDepartments = depts;
+      CanifaStore.save();
+      renderDepartmentsTable();
+      CanifaUI.showToast(`Đã xóa bộ phận "${d.name}"!`);
+    }
+
+    function saveDepartment() {
+      const idx = parseInt(document.getElementById('inpDeptIndex').value, 10);
+      const code = document.getElementById('inpDeptCode').value.trim();
+      const name = document.getElementById('inpDeptName').value.trim();
+      const desc = document.getElementById('inpDeptDesc').value.trim();
+      const status = document.getElementById('selDeptStatus').value;
+
+      if (!code || !name) {
+        CanifaUI.showToast('Vui lòng nhập Mã và Tên bộ phận (*)!', true);
+        return;
+      }
+
+      const depts = getDepartmentsList();
+      if (idx === -1) {
+        depts.push({ code, name, desc, status });
+        CanifaUI.showToast(`Đã thêm mới bộ phận "${name}"!`);
+      } else {
+        depts[idx] = { code, name, desc, status };
+        CanifaUI.showToast(`Đã cập nhật thông tin bộ phận "${name}"!`);
+      }
+
+      const st = CanifaStore.getState();
+      st.receivingDepartments = depts;
+      CanifaStore.save();
+      closeModal('modalDepartment');
+      renderDepartmentsTable();
+    }
+
+    // =========================================================================
+    // 2. QUẢN LÝ NHÂN VIÊN & PHÂN QUYỀN (ẢNH 4–16)
+    // =========================================================================
+    function renderStaffManagementList() {
+      const st = CanifaStore.getState();
+      const staff = st.staff || [];
+      document.getElementById('txtActiveStaffCount').innerText = staff.length;
+      document.getElementById('staffQuotaBar').style.width = Math.min(100, Math.round((staff.length / 20) * 100)) + '%';
+
+      const subStaff = staff.slice(1);
+      const box = document.getElementById('staffAccountsListContainer');
+      if (subStaff.length === 0) {
+        box.innerHTML = `
+          <div style="text-align: center; padding: 28px 0;">
+            <i class="fa-solid fa-user-magnifying-glass" style="font-size: 46px; color: #93c5fd; margin-bottom: 10px;"></i>
+            <p style="font-size: 13.5px; color: var(--text-main); margin-bottom: 12px;">Cửa hàng của bạn chưa có nhân viên nào</p>
+            <button class="btn-primary-main" onclick="openAddStaffScreen()">
+              <i class="fa-solid fa-circle-plus"></i>
+              <span>Thêm mới nhân viên</span>
+            </button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = subStaff.map(u => {
+          const rInfo = CanifaStore.ROLE_INFO[u.role] || CanifaStore.ROLE_INFO.warehouse_manager;
+          return `
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-light);">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 34px; height: 34px; border-radius: 50%; background: ${rInfo.bg}; color: ${rInfo.color}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">
+                  ${u.avatar || 'NV'}
+                </div>
+                <div>
+                  <a href="#" onclick="event.preventDefault(); openStaffProfileDetail('${u.id}')" style="color: var(--primary); font-weight: 500; text-decoration: none; font-size: 14px;">${u.name}</a>
+                  <span style="background: ${rInfo.bg}; color: ${rInfo.color}; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-left: 6px;">${rInfo.label}</span>
+                  <div style="font-size: 12.5px; color: var(--text-muted);">${u.email} | SĐT: ${u.phone || '0987654321'}</div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <button class="btn-outline-cancel" style="height: 30px; font-size: 12.5px;" onclick="openPermissionScreen('${u.id}')">Phân quyền</button>
+                <span class="badge-status">Đang kích hoạt</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function openAddStaffScreen() {
+      ['inpStaffLastName', 'inpStaffFirstName', 'inpStaffEmail', 'inpStaffPhone'].forEach(id => {
+        document.getElementById(id).value = '';
+        document.getElementById(id).classList.remove('input-invalid');
+      });
+      ['errStaffFirstName', 'errStaffEmail', 'errStaffPhone'].forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById('chkStaffNotifyEmail').checked = false;
+      switchSettingsSection('staff_create');
+    }
+
+    function submitCreateStaffAccount() {
+      const last = document.getElementById('inpStaffLastName').value.trim();
+      const first = document.getElementById('inpStaffFirstName').value.trim();
+      const email = document.getElementById('inpStaffEmail').value.trim();
+      const phone = document.getElementById('inpStaffPhone').value.trim();
+
+      ['errStaffFirstName', 'errStaffEmail', 'errStaffPhone'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['inpStaffFirstName', 'inpStaffEmail', 'inpStaffPhone'].forEach(id => document.getElementById(id).classList.remove('input-invalid'));
+
+      const st = CanifaStore.getState();
+      let hasErr = false;
+      if (!first) {
+        document.getElementById('errStaffFirstName').style.display = 'block';
+        document.getElementById('inpStaffFirstName').classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (!email || !email.includes('@') || st.staff.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        document.getElementById('errStaffEmail').style.display = 'block';
+        document.getElementById('inpStaffEmail').classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (!phone || !/^\+?[0-9]{8,15}$/.test(phone.replace(/\s+/g, ''))) {
+        document.getElementById('errStaffPhone').style.display = 'block';
+        document.getElementById('inpStaffPhone').classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (hasErr) {
+        CanifaUI.showToast('Vui lòng điền đầy đủ Tên (*), Email (*) và Điện thoại (*) hợp lệ!', true);
+        return;
+      }
+
+      const fullName = [last, first].filter(Boolean).join(' ');
+      const newStaff = {
+        id: 'u_' + Date.now(),
+        code: 'NV' + String(st.staff.length + 1).padStart(3, '0'),
+        name: fullName,
+        avatar: first.slice(0, 2),
+        email,
+        phone,
+        role: 'warehouse_manager',
+        branch: 'Cửa hàng chính',
+        status: 'Đang kích hoạt',
+        customPerms: []
+      };
+
+      st.staff.push(newStaff);
+      CanifaStore.save();
+      currentEditingStaffId = newStaff.id;
+
+      // Hiện Toast xanh lá & mở Popup Phân quyền nhân viên đúng y hệt Ảnh 7
+      CanifaUI.showToast('Tạo tài khoản nhân viên thành công');
+      openModal('modalPromptAssignPermission');
+    }
+
+    function proceedToNewStaffPermission() {
+      closeModal('modalPromptAssignPermission');
+      openPermissionScreen(currentEditingStaffId);
+    }
+
+    function openStaffProfileDetail(staffId) {
+      const st = CanifaStore.getState();
+      const u = st.staff.find(x => x.id === staffId) || st.staff[0];
+      currentEditingStaffId = u.id;
+      document.getElementById('profStaffTitleName').innerText = u.name;
+      document.getElementById('profStaffNamePhone').innerText = `${u.name} - ${u.phone || '0376936112'}`;
+      document.getElementById('profStaffEmail').innerText = u.email;
+      document.getElementById('profStaffBio').value = u.bio || '';
+      document.getElementById('profStaffUrl').value = u.url || '';
+      switchSettingsSection('staff_profile');
+    }
+
+    function promptEditStaffBasic() {
+      const st = CanifaStore.getState();
+      const u = st.staff.find(x => x.id === currentEditingStaffId);
+      if (!u) return;
+      const newPhone = prompt(`Cập nhật số điện thoại cho ${u.name}:`, u.phone || '0376936112');
+      if (newPhone !== null) {
+        u.phone = newPhone.trim();
+        CanifaStore.save();
+        openStaffProfileDetail(u.id);
+        CanifaUI.showToast('Đã cập nhật thông tin liên hệ nhân viên!');
+      }
+    }
+
+    function terminateLoginSessions() {
+      document.getElementById('profLoginHistoryTbody').innerHTML = `
+        <tr><td colspan="3" style="padding:12px 0;color:var(--text-muted);">Đã kết thúc toàn bộ các phiên đăng nhập khác. Chỉ giữ lại phiên hiện tại.</td></tr>
+      `;
+      CanifaUI.showToast('Đã kết thúc các phiên đăng nhập khác thành công!');
+    }
+
+    function saveStaffProfileDetail() {
+      const st = CanifaStore.getState();
+      const u = st.staff.find(x => x.id === currentEditingStaffId);
+      if (!u) return;
+      u.bio = document.getElementById('profStaffBio').value.trim();
+      u.url = document.getElementById('profStaffUrl').value.trim();
+      CanifaStore.save();
+      CanifaUI.showToast(`Đã lưu thông tin hồ sơ nhân viên "${u.name}"!`);
+    }
+
+    function openPermissionScreenForCurrentStaff() {
+      openPermissionScreen(currentEditingStaffId);
+    }
+
+    function openPermissionScreen(staffId) {
+      isCreatingNewRole = false;
+      const st = CanifaStore.getState();
+      const u = st.staff.find(x => x.id === staffId) || st.staff[0];
+      currentEditingStaffId = u.id;
+
+      document.getElementById('lblPermissionScreenTitle').innerText = `Phân quyền cho "${u.name}"`;
+      document.getElementById('lblPermissionBoxSubtitle').innerText = 'Quyền quản trị';
+      document.getElementById('rowBranchAndRoleSelect').style.display = 'grid';
+      document.getElementById('rowNewRoleNameInput').style.display = 'none';
+      document.getElementById('selPermRolePreset').value = u.role || '';
+
+      renderPermissionsAccordion(u.customPerms || ROLE_PRESET_PERMS[u.role] || []);
+      switchSettingsSection('staff_permissions');
+    }
+
+    function openAddRoleScreen() {
+      isCreatingNewRole = true;
+      document.getElementById('lblPermissionScreenTitle').innerText = 'Thêm mới vai trò';
+      document.getElementById('lblPermissionBoxSubtitle').innerText = 'Thông tin chung';
+      document.getElementById('rowBranchAndRoleSelect').style.display = 'none';
+      document.getElementById('rowNewRoleNameInput').style.display = 'block';
+      document.getElementById('inpNewRoleName').value = '';
+      renderPermissionsAccordion([]);
+      switchSettingsSection('staff_permissions');
+    }
+
+    function renderPermissionsAccordion(checkedCodes = []) {
+      const container = document.getElementById('permissionsAccordionContainer');
+      container.innerHTML = PERMISSION_GROUPS.map(grp => {
+        const checkedCount = grp.items.filter(i => checkedCodes.includes(i.code)).length;
+        const allChecked = checkedCount === grp.items.length && grp.items.length > 0;
+        return `
+          <div class="perm-group-card">
+            <div class="perm-group-header" onclick="toggleSinglePermPanel('${grp.id}')">
+              <label class="checkbox-label" onclick="event.stopPropagation()">
+                <input type="checkbox" id="grpMaster_${grp.id}" ${allChecked ? 'checked' : ''} onchange="toggleGroupPermissions('${grp.id}', this.checked)">
+                <span>${grp.title}</span>
+              </label>
+              <div style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:13px;">
+                <span id="grpCounter_${grp.id}">${checkedCount}/${grp.items.length}</span>
+                <i class="fa-solid fa-chevron-down" id="grpIcon_${grp.id}" style="font-size:11px;"></i>
+              </div>
+            </div>
+            <div class="perm-group-body" id="grpBody_${grp.id}">
+              ${grp.items.map(it => `
+                <label class="checkbox-label">
+                  <input type="checkbox" class="perm-item-chk" data-grp="${grp.id}" value="${it.code}" ${checkedCodes.includes(it.code) ? 'checked' : ''} onchange="updateGroupPermCounter('${grp.id}')">
+                  <span>${it.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSinglePermPanel(grpId) {
+      const body = document.getElementById('grpBody_' + grpId);
+      const isHidden = body.style.display === 'none';
+      body.style.display = isHidden ? 'grid' : 'none';
+    }
+
+    function toggleAllPermissionPanels() {
+      permPanelsCollapsed = !permPanelsCollapsed;
+      PERMISSION_GROUPS.forEach(grp => {
+        const body = document.getElementById('grpBody_' + grp.id);
+        if (body) body.style.display = permPanelsCollapsed ? 'none' : 'grid';
+      });
+      document.getElementById('lnkTogglePermPanels').innerText = permPanelsCollapsed ? 'Mở tất cả' : 'Đóng tất cả';
+    }
+
+    function toggleGroupPermissions(grpId, checked) {
+      document.querySelectorAll(`.perm-item-chk[data-grp="${grpId}"]`).forEach(c => c.checked = checked);
+      updateGroupPermCounter(grpId);
+    }
+
+    function updateGroupPermCounter(grpId) {
+      const grp = PERMISSION_GROUPS.find(g => g.id === grpId);
+      if (!grp) return;
+      const checked = document.querySelectorAll(`.perm-item-chk[data-grp="${grpId}"]:checked`).length;
+      document.getElementById('grpCounter_' + grpId).innerText = `${checked}/${grp.items.length}`;
+      document.getElementById('grpMaster_' + grpId).checked = (checked === grp.items.length);
+    }
+
+    function toggleAllPermissionCheckboxes(checked) {
+      document.querySelectorAll('.perm-item-chk').forEach(c => c.checked = checked);
+      PERMISSION_GROUPS.forEach(g => updateGroupPermCounter(g.id));
+    }
+
+    function applyRolePresetToCheckboxes(roleCode) {
+      if (!roleCode) return;
+      const codes = ROLE_PRESET_PERMS[roleCode] || [];
+      renderPermissionsAccordion(codes);
+      CanifaUI.showToast(`Đã áp dụng bộ quyền chuẩn của vai trò "${CanifaStore.ROLE_INFO[roleCode]?.label || roleCode}"!`);
+    }
+
+    function cancelPermissionEdit() {
+      switchSettingsSection('staff_list');
+    }
+
+    function savePermissionConfig() {
+      const selectedCodes = Array.from(document.querySelectorAll('.perm-item-chk:checked')).map(c => c.value);
+
+      if (isCreatingNewRole) {
+        const rName = document.getElementById('inpNewRoleName').value.trim();
+        if (!rName) {
+          CanifaUI.showToast('Vui lòng nhập Tên vai trò (*) bắt buộc!', true);
+          document.getElementById('inpNewRoleName').classList.add('input-invalid');
+          return;
+        }
+        CanifaUI.showToast(`Đã tạo vai trò mới "${rName}" với ${selectedCodes.length} quyền quản trị!`);
+        switchSettingsSection('staff_list');
+        return;
+      }
+
+      const branch = document.getElementById('selPermBranch').value;
+      if (!branch) {
+        CanifaUI.showToast('Vui lòng chọn Chi nhánh phân quyền (*)!', true);
+        return;
+      }
+
+      const st = CanifaStore.getState();
+      const u = st.staff.find(x => x.id === currentEditingStaffId);
+      if (u) {
+        const chosenRole = document.getElementById('selPermRolePreset').value;
+        if (chosenRole) u.role = chosenRole;
+        u.customPerms = selectedCodes;
+        CanifaStore.save();
+        CanifaUI.renderUserHeaderWidget();
+      }
+      CanifaUI.showToast(`Đã lưu phân quyền (${selectedCodes.length} quyền) cho nhân viên "${u ? u.name : ''}"!`);
+      switchSettingsSection('staff_list');
+    }
+
+    // =========================================================================
+    // 3. MẪU IN QUẢN LÝ KHO (ẢNH 17, 18, 19, 20)
+    // =========================================================================
+    let currentPrintType = 'po';
+
+    
+    function renderAuditLogsSection() {
+      const tbody = document.getElementById('tbodySettingsAuditLogs');
+      if (!tbody) return;
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpSearchAuditLogs')?.value || '').toLowerCase().trim();
+      const logs = (st.auditLogs || []).filter(l => {
+        if (!kw) return true;
+        return (l.actor || '').toLowerCase().includes(kw) || (l.module || '').toLowerCase().includes(kw) || (l.action || '').toLowerCase().includes(kw) || (l.target || '').toLowerCase().includes(kw) || (l.detail || '').toLowerCase().includes(kw);
+      });
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Không tìm thấy bản ghi nhật ký phù hợp</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(l => `
+        <tr style="cursor:pointer;" onclick="CanifaUI.showToast('Chi tiết nhật ký [' + '${l.id}' + ']: ' + '${(l.detail || '').replace(/'/g, '')}')">
+          <td style="white-space:nowrap;color:var(--text-muted);">${l.time}</td>
+          <td><strong>${l.actor}</strong></td>
+          <td>${l.module}</td>
+          <td style="color:var(--primary);font-weight:500;">${l.action}</td>
+          <td style="font-family:monospace;font-weight:600;">${l.target}</td>
+          <td>${l.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openPrintTemplatePreview(type) {
+      currentPrintType = type;
+      const st = CanifaStore.getState();
+      const gs = st.generalSettings || {};
+      const storeName = gs.storeName || 'Canifada';
+      const phone = gs.phone || '84376936112';
+
+      const titles = {
+        po: 'In đơn đặt hàng nhập',
+        receive: 'In đơn nhập hàng',
+        return: 'In đơn trả hàng nhập'
+      };
+      document.getElementById('lblPrintPreviewTitle').innerText = titles[type] || 'In đơn';
+
+      const previewBox = document.getElementById('printPreviewBox');
+      if (type === 'po') {
+        previewBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+            <div><strong>${storeName}</strong><br><strong>${phone}</strong></div>
+            <div>Mã đơn đặt: <strong>PO00058</strong><br>Ngày tạo: 15/10/2026</div>
+          </div>
+          <h2 style="text-align:center;margin:14px 0;font-size:18px;">Đơn đặt hàng nhập</h2>
+          <div style="margin-bottom:12px;">
+            <div><strong>Nhà cung cấp:</strong> Công ty TNHH Quốc tế Phong Phú - +842838969999</div>
+            <div><strong>Địa chỉ NCC:</strong> 48 Tăng Nhơn Phú, TP Thủ Đức, TP. Hồ Chí Minh</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #000;padding:6px;text-align:center;width:45px;">STT</th>
+                <th style="border:1px solid #000;padding:6px;text-align:left;">Tên sản phẩm</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:85px;">Số lượng</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:110px;">Đơn giá</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:100px;">Chiết khấu</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:120px;">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #000;padding:6px;text-align:center;">1</td>
+                <td style="border:1px solid #000;padding:6px;">Vải Cotton Compact 2 Chiều - Khổ 1m75 / Trắng ngà<br>SKU: NVL-COT-01</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">100</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">165,000₫</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">0₫</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">16,500,000₫</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <div style="width:240px;">
+              <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Số lượng</span><span>100</span></div>
+              <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Tổng tiền hàng</span><span>16,500,000₫</span></div>
+              <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Chiết khấu</span><span>0₫</span></div>
+              <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Thuế (${gs.importTaxRate || 0}%)</span><span>0₫</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;font-weight:700;"><span>Giá trị đơn</span><span>16,500,000₫</span></div>
+            </div>
+          </div>
+        `;
+      } else {
+        const docTitle = type === 'receive' ? 'Đơn nhập hàng' : 'Đơn trả hàng nhập';
+        const docCode = type === 'receive' ? 'REI00273' : 'RTN00012';
+        previewBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+            <div><strong>${storeName}</strong><br><strong>${phone}</strong></div>
+            <div>Mã chứng từ: <strong>${docCode}</strong><br>Ngày tạo: 15/10/2026<br>Ngày nhập: 15/10/2026</div>
+          </div>
+          <h2 style="text-align:center;margin:14px 0;font-size:18px;">${docTitle}</h2>
+          <div style="margin-bottom:12px;">
+            <div><strong>Nhà cung cấp:</strong> Lenzing AG - +447480200507</div>
+            <div><strong>Địa chỉ NCC:</strong> Werkstraße 2, 4860 Lenzing, UK</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #000;padding:6px;text-align:center;width:45px;">STT</th>
+                <th style="border:1px solid #000;padding:6px;text-align:left;">Tên sản phẩm</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:85px;">Số lượng</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:110px;">Đơn giá</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:100px;">Chiết khấu</th>
+                <th style="border:1px solid #000;padding:6px;text-align:right;width:120px;">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #000;padding:6px;text-align:center;">1</td>
+                <td style="border:1px solid #000;padding:6px;">Sợi Tencel Lyocell 40S<br>SKU: NVL-SOI-01<br>&nbsp;&nbsp;LOT01 x 10<br>&nbsp;&nbsp;LOT02 x 20</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">30</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">115,000₫</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">0₫</td>
+                <td style="border:1px solid #000;padding:6px;text-align:right;">3,450,000₫</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+      switchSettingsSection('print_preview');
+    }
+
+    function promptCustomizePrintHeader() {
+      const st = CanifaStore.getState();
+      const newTitle = prompt('Nhập tên hiển thị cửa hàng trên đầu mẫu in:', st.generalSettings?.storeName || 'Canifada');
+      if (newTitle !== null && newTitle.trim()) {
+        st.generalSettings.storeName = newTitle.trim();
+        CanifaStore.save();
+        openPrintTemplatePreview(currentPrintType);
+        CanifaUI.showToast('Đã cập nhật nội dung mẫu in thành công!');
+      }
+    }
+  </script>
+</body>
+</html>

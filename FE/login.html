@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập hệ thống | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #86909c;
+      --border: #d9dde3;
+      --danger: #e03131;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #162235 0%, #243b55 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      padding: 36px 32px;
+    }
+    .brand-box {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .brand-logo {
+      font-size: 36px;
+      font-weight: 800;
+      font-style: italic;
+      color: var(--primary);
+      letter-spacing: -1.5px;
+      line-height: 1;
+    }
+    .brand-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-label);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap i.prefix-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .input-wrap i.toggle-pass {
+      position: absolute;
+      right: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .input-ctrl {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 36px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-ctrl:focus {
+      border-color: var(--primary);
+    }
+    .input-invalid {
+      border-color: var(--danger) !important;
+      background: #fff5f5 !important;
+    }
+    .err-msg {
+      color: var(--danger);
+      font-size: 12.5px;
+      margin-top: 6px;
+      display: none;
+    }
+    .btn-login {
+      width: 100%;
+      height: 42px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.15s;
+    }
+    .btn-login:hover {
+      background: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand-box">
+      <div class="brand-logo">sapo</div>
+      <div class="brand-sub">Hệ thống Quản lý Kho Nội bộ Canifa</div>
+    </div>
+
+    <form onsubmit="handleLoginSubmit(event)" novalidate>
+      <div class="form-group">
+        <label>Email hoặc Mã nhân viên <span style="color: var(--danger);">*</span></label>
+        <div class="input-wrap">
+          <i class="fa-regular fa-user prefix-icon"></i>
+          <input type="text" id="inpLoginAccount" class="input-ctrl" placeholder="Nhập email hoặc mã nhân viên" autocomplete="username">
+        </div>
+        <div class="err-msg" id="errLoginAccount">Vui lòng nhập Email hoặc Mã nhân viên!</div>
+      </div>
+
+      <div class="form-group">
+        <label>Mật khẩu <span style="color: var(--danger);">*</span></label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock prefix-icon"></i>
+          <input type="password" id="inpLoginPassword" class="input-ctrl" placeholder="Nhập mật khẩu" autocomplete="current-password">
+          <i class="fa-regular fa-eye toggle-pass" id="btnTogglePass" onclick="togglePasswordVisibility()"></i>
+        </div>
+        <div class="err-msg" id="errLoginPassword">Vui lòng nhập mật khẩu!</div>
+      </div>
+
+      <div class="err-msg" id="errLoginAuth" style="margin-bottom: 12px; text-align: center; font-weight: 500;"></div>
+
+      <button type="submit" class="btn-login">Đăng nhập</button>
+    </form>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('inpLoginPassword');
+      const icon = document.getElementById('btnTogglePass');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash toggle-pass';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fa-regular fa-eye toggle-pass';
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const accInp = document.getElementById('inpLoginAccount');
+      const passInp = document.getElementById('inpLoginPassword');
+      const errAcc = document.getElementById('errLoginAccount');
+      const errPass = document.getElementById('errLoginPassword');
+      const errAuth = document.getElementById('errLoginAuth');
+
+      errAcc.style.display = 'none';
+      errPass.style.display = 'none';
+      errAuth.style.display = 'none';
+      accInp.classList.remove('input-invalid');
+      passInp.classList.remove('input-invalid');
+
+      const accVal = accInp.value.trim().toLowerCase();
+      const passVal = passInp.value.trim();
+
+      let hasErr = false;
+      if (!accVal) {
+        errAcc.style.display = 'block';
+        accInp.classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (!passVal) {
+        errPass.style.display = 'block';
+        passInp.classList.add('input-invalid');
+        hasErr = true;
+      }
+      if (hasErr) return;
+
+      const st = CanifaStore.getState();
+      const found = st.staff.find(s =>
+        s.email.toLowerCase() === accVal ||
+        s.code.toLowerCase() === accVal ||
+        s.name.toLowerCase() === accVal
+      );
+
+      if (!found || passVal !== '123456') {
+        errAuth.innerText = 'Thông tin tài khoản hoặc mật khẩu không chính xác!';
+        errAuth.style.display = 'block';
+        return;
+      }
+
+      CanifaStore.setCurrentUserById(found.id);
+      CanifaUI.showToast(`Đăng nhập thành công: ${found.name} (${CanifaStore.ROLE_INFO[found.role].label})`);
+      setTimeout(() => {
+        window.location.href = 'reports.html';
+      }, 450);
+    }
+  </script>
+</body>
+</html>

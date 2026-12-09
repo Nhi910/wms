@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý kho: Cửa hàng chính | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+    .header-tools { display: flex; align-items: center; gap: 12px; }
+    .btn-tool-link { background: transparent; border: none; color: var(--text-main); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .btn-tool-link:hover { background: #e8eaed; }
+    .btn-icon-back { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--white); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    .card-table-wrapper { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-light); padding: 0 16px; gap: 24px; background: #fff; }
+    .tab-item { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; background: #fff; }
+    .filter-search { flex: 1; min-width: 240px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .dropdown-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-save-filter { height: 34px; padding: 0 12px; border: 1px solid #e5e7eb; background: #f3f4f6; color: var(--text-muted); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+
+    .filter-chip-row { padding: 0 16px 10px; display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f4ff; color: #0066cc; border: 1px solid #b6dcfe; padding: 4px 10px; border-radius: 16px; font-size: 13px; }
+    .filter-chip i { cursor: pointer; font-size: 12px; }
+
+    .filter-dropdown-menu { position: absolute; top: 50px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); padding: 12px; z-index: 80; display: none; flex-direction: column; gap: 10px; min-width: 200px; }
+    .checkbox-list-col { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .btn-dropdown-submit { width: 100%; height: 32px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+
+    /* BẢNG CUỘN NỘI CỤC */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 305px); overflow-x: auto; overflow-y: auto; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .data-table { width: 100%; min-width: 1180px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; }
+    .data-table tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .product-cell { display: flex; align-items: center; gap: 10px; }
+    .product-title { color: var(--primary); font-weight: 500; text-decoration: none; }
+    .product-variant { font-size: 12px; color: var(--text-muted); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 560px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 34px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .btn-modal-submit { height: 34px; padding: 0 16px; border: none; background: var(--primary); color: #fff; border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+    .col-drag-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #f1f3f5; background: #fff; cursor: grab; font-size: 13.5px; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: none; justify-content: flex-end; z-index: 180; }
+    .drawer-content { width: 360px; max-width: 92vw; background: #fff; height: 100vh; display: flex; flex-direction: column; box-shadow: -6px 0 24px rgba(0,0,0,0.14); }
+    .drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 20px; }
+    .drawer-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)" oninput="document.getElementById('inpInvSearch').value=this.value; invPage=1; renderInventoryTable();">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <!-- VIEW 1: QUẢN LÝ TỒN KHO -->
+      <div id="viewInventory">
+        <div class="page-header">
+          <h1 class="page-title">Quản lý kho: &nbsp;<span style="font-weight: 450;">Cửa hàng chính</span></h1>
+          <div class="header-tools">
+            <button class="btn-tool-link" onclick="exportInventoryToCSV()">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i><span>Xuất file</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-table-wrapper">
+          <div class="filter-bar">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpInvSearch" placeholder="Tìm kiếm theo mã SKU, tên sản phẩm, barcode..." oninput="invPage=1; renderInventoryTable()">
+            </div>
+
+            <button class="dropdown-btn" onclick="toggleInvDropdown('menuInvDate', event)">
+              <span>Ngày tạo</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <button class="dropdown-btn" onclick="toggleInvDropdown('menuInvStockLevel', event)">
+              <span>Tồn kho</span>
+              <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+            </button>
+
+            <button class="dropdown-btn" onclick="document.getElementById('drawerInvFilters').style.display='flex'">
+              <i class="fa-solid fa-filter" style="color: var(--text-muted);"></i>
+              <span>Bộ lọc khác</span>
+            </button>
+
+            <button class="btn-save-filter" onclick="CanifaUI.showToast('Đã lưu bộ lọc tồn kho!')">Lưu bộ lọc</button>
+
+            <!-- Dropdown Ngày tạo -->
+            <div class="filter-dropdown-menu" id="menuInvDate" style="left: 440px; width: 280px;" onclick="event.stopPropagation()">
+              <div class="checkbox-list-col">
+                <label class="checkbox-label"><input type="radio" name="f_inv_date" value="" checked> <span>Tất cả thời gian</span></label>
+                <label class="checkbox-label"><input type="radio" name="f_inv_date" value="09/2026"> <span>Tháng 09/2026</span></label>
+                <label class="checkbox-label"><input type="radio" name="f_inv_date" value="10/2026"> <span>Tháng 10/2026</span></label>
+              </div>
+              <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-label);">Hoặc chọn khoảng ngày tùy ý:</span>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Từ ngày</span>
+                    <input type="date" id="inpInvDateFrom" style="width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;">
+                  </div>
+                  <div>
+                    <span style="font-size: 11px; color: var(--text-muted);">Đến ngày</span>
+                    <input type="date" id="inpInvDateTo" style="width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;">
+                  </div>
+                </div>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applyInvQuickFilters()">Lọc</button>
+            </div>
+
+            <!-- Dropdown Tồn kho -->
+            <div class="filter-dropdown-menu" id="menuInvStockLevel" style="left: 550px; width: 240px;" onclick="event.stopPropagation()">
+              <div class="dropdown-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" class="dropdown-search-input" placeholder="Tìm mức tồn..." oninput="CanifaUI.filterCheckboxList(this, '#menuInvStockLevel .checkbox-list-col')">
+              </div>
+              <div class="checkbox-list-col">
+                <label class="checkbox-label"><input type="checkbox" name="f_inv_level" value="positive" checked> <span>Còn hàng</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_inv_level" value="zero" checked> <span>Hết hàng</span></label>
+                <label class="checkbox-label"><input type="checkbox" name="f_inv_level" value="low" checked> <span>Dưới định mức tối thiểu</span></label>
+              </div>
+              <button class="btn-dropdown-submit" onclick="applyInvQuickFilters()">Lọc</button>
+            </div>
+          </div>
+
+          <div class="filter-chip-row" id="invFilterChipRow"></div>
+
+          <!-- BẢNG DỮ LIỆU CUỘN NỘI CỤC -->
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead>
+                <tr id="invTableHeaderRow"></tr>
+              </thead>
+              <tbody id="invTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- PHÂN TRANG -->
+          <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fff;">
+            <span id="txtInvPagination">Từ 1 đến 20 trên tổng 32</span>
+            <div style="display: flex; gap: 16px; align-items: center;">
+              <div>
+                <span>Hiển thị </span>
+                <select onchange="invPageSize=parseInt(this.value,10); invPage=1; renderInventoryTable()" style="border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px;">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                </select>
+                <span> Kết quả</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeInvPage(-1)"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i></button>
+                <div id="invPaginationButtons" style="display: flex; gap: 4px;"></div>
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeInvPage(1)"><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL ĐIỀU CHỈNH CỘT TỒN KHO -->
+  <div class="modal-backdrop" id="modalInvColSetting">
+    <div class="modal-dialog" style="max-width: 660px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Điều chỉnh cột hiển thị trên trang tồn kho</h2>
+        <button class="btn-close" onclick="closeModal('modalInvColSetting')">&times;</button>
+      </div>
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Thêm cột hiển thị</strong>
+          <div class="checkbox-list-col" id="invColSelectionList"></div>
+        </div>
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+          <strong style="font-size: 14px; display: block; margin-bottom: 10px;">Cột hiển thị (Kéo thả để đổi thứ tự)</strong>
+          <div id="invColActiveList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="resetInvCols()">Quay về mặc định</button>
+        <button class="btn-modal-cancel" onclick="closeModal('modalInvColSetting')">Hủy</button>
+        <button class="btn-modal-submit" onclick="saveInvCols()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XUẤT FILE TỒN KHO -->
+  <div class="modal-backdrop" id="modalExportStock">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Xuất file tồn kho sản phẩm</h2>
+        <button class="btn-close" onclick="closeModal('modalExportStock')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="checkbox-label"><input type="radio" name="exp_inv_scope" value="all"> <span>Tất cả sản phẩm</span></label>
+        <label class="checkbox-label"><input type="radio" name="exp_inv_scope" value="filtered" checked> <span>Sản phẩm phù hợp kết quả lọc</span></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalExportStock')">Hủy</button>
+        <button class="btn-modal-submit" onclick="executeExportInvCSV()">Xuất file</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NHẬP FILE TỒN KHO -->
+  <div class="modal-backdrop" id="modalImportStock">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Nhập file cập nhật tồn kho sản phẩm</h2>
+        <button class="btn-close" onclick="closeModal('modalImportStock')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="border: 1.5px dashed #b6dcfe; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer;" onclick="document.getElementById('hiddenStockFileInput').click()">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 28px; color: var(--primary); margin-bottom: 8px;"></i>
+          <p>Kéo thả file vào đây hoặc <span style="color: var(--primary); font-weight: 500;">tải lên từ thiết bị</span></p>
+          <input type="file" id="hiddenStockFileInput" accept=".csv,.xls,.xlsx" style="display: none;" onchange="CanifaUI.showToast('Đã kiểm tra cấu trúc file tồn kho!')">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalImportStock')">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER BỘ LỌC KHÁC TỒN KHO -->
+  <div class="drawer-backdrop" id="drawerInvFilters" onclick="document.getElementById('drawerInvFilters').style.display='none'">
+    <div class="drawer-content" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <strong style="font-size: 16px;">Bộ lọc khác</strong>
+        <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 18px;" onclick="document.getElementById('drawerInvFilters').style.display='none'"></i>
+      </div>
+      <div class="drawer-body">
+        <div style="margin-bottom: 16px;">
+          <strong style="font-size: 13.5px; display: block; margin-bottom: 8px;">Danh mục sản phẩm</strong>
+          <div class="checkbox-list-col" id="invDrawerCategoriesList"></div>
+        </div>
+        <div>
+          <strong style="font-size: 13.5px; display: block; margin-bottom: 8px;">Vị trí lưu kho</strong>
+          <div class="checkbox-list-col" id="invDrawerLocationsList"></div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn-modal-cancel" style="border-color: var(--danger); color: var(--danger);" onclick="resetAllInvFilters()">Xoá hết bộ lọc</button>
+        <button class="btn-modal-submit" onclick="applyInvDrawerFilters()">Lọc</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <script src="shared_store.js"></script>
+  <script>
+    let invTab = 'all';
+    let invPage = 1;
+    let invPageSize = 20;
+    let invSortAsc = false;
+    let invFilters = { dateMonth: '', fromDate: '', toDate: '', stockLevels: ['positive', 'zero', 'low'], groups: [], locations: [] };
+
+    const ALL_INV_COLS = [
+      { key: 'sku', label: 'Mã SKU', default: true },
+      { key: 'name', label: 'Sản phẩm', default: true },
+      { key: 'category', label: 'Danh mục', default: true },
+      { key: 'unit', label: 'ĐVT', default: true },
+      { key: 'location', label: 'Kệ chính (Khu A-D)', default: true },
+      { key: 'available', label: 'Hàng đạt chuẩn (Khu A-D)', default: true },
+      { key: 'defective', label: 'Hàng lỗi (Khu E01)', default: true },
+      { key: 'costPrice', label: 'Giá vốn BQ', default: true }
+    ];
+    let activeInvCols = ALL_INV_COLS.filter(c => c.default).map(c => ({ ...c }));
+    let tempInvCols = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('inventory', 'inventory_list');
+      const st = CanifaStore.getState();
+      const catEl = document.getElementById('invDrawerCategoriesList');
+      if (catEl) {
+        catEl.innerHTML = (st.categories || []).map(c => `
+          <label class="checkbox-label"><input type="checkbox" class="inv-drw-grp" value="${c.code}"> <span>${c.name} (${c.code})</span></label>
+        `).join('');
+      }
+      document.getElementById('invDrawerLocationsList').innerHTML = st.locations.map(l => `
+        <label class="checkbox-label"><input type="checkbox" class="inv-drw-loc" value="${l.name}"> <span>${l.name}</span></label>
+      `).join('');
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('q')) {
+        const sInp = document.getElementById('inpInvSearch');
+        if (sInp) sInp.value = params.get('q');
+      }
+      renderInventoryTable();
+      document.addEventListener('click', () => {
+        ['menuInvDate', 'menuInvStockLevel'].forEach(id => document.getElementById(id).style.display = 'none');
+      });
+    });
+
+    function showInvView(id) {
+      ['viewInventory', 'viewBatchList', 'viewStocktake'].forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.style.display = v === id ? 'block' : 'none';
+      });
+    }
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function toggleInvDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'flex';
+      ['menuInvDate', 'menuInvStockLevel'].forEach(k => document.getElementById(k).style.display = 'none');
+      if (show) el.style.display = 'flex';
+    }
+
+    function exportInventoryToCSV() {
+      const st = CanifaStore.getState();
+      CanifaUI.exportToCSV(st.products, 'danh_muc_ton_kho_canifa', {
+        sku: 'Mã SKU',
+        name: 'Tên sản phẩm',
+        category: 'Danh mục',
+        unit: 'Đơn vị tính',
+        location: 'Kệ chính',
+        available: 'Tồn khả dụng (Khu A-D)',
+        defective: 'Hàng lỗi (Khu E01)'
+      });
+    }
+
+    function setInvTab(tab) {
+      invTab = tab;
+      invPage = 1;
+      renderInventoryTable();
+    }
+
+    function applyInvQuickFilters() {
+      invFilters.dateMonth = document.querySelector('input[name="f_inv_date"]:checked')?.value || '';
+      invFilters.fromDate = document.getElementById('inpInvDateFrom')?.value || '';
+      invFilters.toDate = document.getElementById('inpInvDateTo')?.value || '';
+      const checkedLevels = Array.from(document.querySelectorAll('input[name="f_inv_level"]:checked')).map(c => c.value);
+      invFilters.stockLevels = checkedLevels.length > 0 ? checkedLevels : ['positive', 'zero', 'low'];
+      ['menuInvDate', 'menuInvStockLevel'].forEach(k => document.getElementById(k).style.display = 'none');
+      invPage = 1;
+      renderInventoryTable();
+    }
+
+    function applyInvDrawerFilters() {
+      invFilters.groups = Array.from(document.querySelectorAll('.inv-drw-grp:checked')).map(c => c.value);
+      invFilters.locations = Array.from(document.querySelectorAll('.inv-drw-loc:checked')).map(c => c.value);
+      document.getElementById('drawerInvFilters').style.display = 'none';
+      invPage = 1;
+      renderInventoryTable();
+    }
+
+    function resetAllInvFilters() {
+      document.getElementById('inpInvSearch').value = '';
+      invFilters = { dateMonth: '', fromDate: '', toDate: '', stockLevels: ['positive', 'zero', 'low'], groups: [], locations: [] };
+      document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+      document.querySelectorAll('input[name="f_inv_level"]').forEach(c => c.checked = true);
+      if (document.getElementById('inpInvDateFrom')) document.getElementById('inpInvDateFrom').value = '';
+      if (document.getElementById('inpInvDateTo')) document.getElementById('inpInvDateTo').value = '';
+      document.getElementById('drawerInvFilters').style.display = 'none';
+      invTab = 'all';
+      renderInventoryTable();
+    }
+
+    function getFilteredInventory() {
+      const st = CanifaStore.getState();
+      const kw = (document.getElementById('inpInvSearch').value || '').trim();
+      let list = st.products.filter(p => {
+        if (invTab === 'in_stock' && p.stock <= 0) return false;
+        if (invTab === 'out_of_stock' && p.stock > 0) return false;
+        if (invFilters.dateMonth && !(p.createdDate || '').endsWith(invFilters.dateMonth)) return false;
+
+        // Custom date range filter (p.createdDate formatted DD/MM/YYYY)
+        if (invFilters.fromDate || invFilters.toDate) {
+          const parts = (p.createdDate || '').split('/');
+          if (parts.length === 3) {
+            const pDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+            if (invFilters.fromDate && pDate < new Date(invFilters.fromDate)) return false;
+            if (invFilters.toDate && pDate > new Date(invFilters.toDate)) return false;
+          }
+        }
+
+        // Multi-select stock level
+        if (invFilters.stockLevels && invFilters.stockLevels.length > 0 && invFilters.stockLevels.length < 3) {
+          const isZero = (p.stock || 0) === 0;
+          const isPos = (p.stock || 0) > 0;
+          const isLow = Number(p.available ?? p.stock ?? 0) <= 5;
+          let matchLevel = false;
+          if (invFilters.stockLevels.includes('zero') && isZero) matchLevel = true;
+          if (invFilters.stockLevels.includes('positive') && isPos) matchLevel = true;
+          if (invFilters.stockLevels.includes('low') && isLow) matchLevel = true;
+          if (!matchLevel) return false;
+        }
+
+        if (invFilters.groups.length > 0 && !invFilters.groups.includes(p.categoryCode) && !invFilters.groups.includes(p.category)) return false;
+        if (invFilters.locations.length > 0 && !invFilters.locations.includes(p.location)) return false;
+        if (kw && !CanifaUI.matchKeyword(p.name, kw) && !CanifaUI.matchKeyword(p.sku, kw) && !CanifaUI.matchKeyword(p.barcode, kw)) return false;
+        return true;
+      });
+      list = [...list].sort((a, b) => invSortAsc ? a.stock - b.stock : b.stock - a.stock);
+      return list;
+    }
+
+    function renderInventoryTable() {
+      const chipRow = document.getElementById('invFilterChipRow');
+      const chips = [];
+      if (invFilters.fromDate || invFilters.toDate) {
+        chips.push({ text: `Từ ${invFilters.fromDate || '...'} đến ${invFilters.toDate || '...'}`, clear: () => { invFilters.fromDate = ''; invFilters.toDate = ''; renderInventoryTable(); } });
+      } else if (invFilters.dateMonth) {
+        chips.push({ text: `Ngày tạo: ${invFilters.dateMonth}`, clear: () => { invFilters.dateMonth = ''; renderInventoryTable(); } });
+      }
+      if (invFilters.stockLevels && invFilters.stockLevels.length < 3) {
+        const lvlMap = { positive: 'Còn hàng', zero: 'Hết hàng', low: 'Dưới định mức' };
+        chips.push({ text: `Mức tồn: ${invFilters.stockLevels.map(k => lvlMap[k]).join(', ')}`, clear: () => { invFilters.stockLevels = ['positive', 'zero', 'low']; renderInventoryTable(); } });
+      }
+      if (invFilters.groups.length > 0) chips.push({ text: `Nhóm hàng: ${invFilters.groups.join(', ')}`, clear: () => { invFilters.groups = []; renderInventoryTable(); } });
+      if (invFilters.locations.length > 0) chips.push({ text: `Vị trí (${invFilters.locations.length})`, clear: () => { invFilters.locations = []; renderInventoryTable(); } });
+
+      if (chips.length > 0) {
+        chipRow.style.display = 'flex';
+        chipRow.innerHTML = chips.map((c, i) => `<div class="filter-chip"><span>${c.text}</span><i class="fa-solid fa-xmark" onclick="window.__invChipClear[${i}]()"></i></div>`).join('');
+        window.__invChipClear = chips.map(c => c.clear);
+      } else {
+        chipRow.style.display = 'none';
+      }
+
+      const filtered = getFilteredInventory();
+      const total = filtered.length;
+      const pages = Math.ceil(total / invPageSize) || 1;
+      if (invPage > pages) invPage = pages;
+      const start = (invPage - 1) * invPageSize;
+      const items = filtered.slice(start, start + invPageSize);
+
+      document.getElementById('txtInvPagination').innerText = total > 0
+        ? `Từ ${start + 1} đến ${Math.min(start + invPageSize, total)} trên tổng ${total}`
+        : 'Từ 0 đến 0 trên tổng 0';
+
+      document.getElementById('invTableHeaderRow').innerHTML = `
+        <th style="width: 36px; text-align: center;">
+          <i class="fa-solid fa-gear" style="color: var(--text-placeholder); cursor: pointer;" onclick="openInvColModal()"></i>
+        </th>
+        ${activeInvCols.map(c => {
+          if (c.key === 'available' || c.key === 'stock') return `<th style="text-align:right;cursor:pointer;" onclick="invSortAsc=!invSortAsc; renderInventoryTable()">${c.label} <i class="fa-solid fa-sort" style="font-size:11px;"></i></th>`;
+          if (c.key === 'costPrice' || c.key === 'defective') return `<th style="text-align:right;">${c.label}</th>`;
+          return `<th>${c.label}</th>`;
+        }).join('')}
+      `;
+
+      const tbody = document.getElementById('invTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${activeInvCols.length + 1}" style="padding: 40px; text-align: center; color: var(--text-placeholder);">Không tìm thấy sản phẩm phù hợp</td></tr>`;
+      } else {
+        tbody.innerHTML = items.map(p => {
+          let tds = `<td></td>`;
+          activeInvCols.forEach(c => {
+            if (c.key === 'sku') tds += `<td><a href="product_detail.html?sku=${encodeURIComponent(p.sku)}" class="link-doc-ref" onclick="event.stopPropagation()"><strong>${p.sku}</strong></a></td>`;
+            else if (c.key === 'name') {
+              tds += `<td><div class="product-cell"><div><a href="product_detail.html?id=${p.id}" class="product-title" style="font-weight:600; color:#0088ff;">${p.name}</a><div class="product-variant">${p.variant || ''}</div></div></div></td>`;
+            } else if (c.key === 'category') tds += `<td>${p.category || p.groupType || '—'}</td>`;
+            else if (c.key === 'unit') tds += `<td>${p.unit || 'Cái'}</td>`;
+            else if (c.key === 'location') tds += `<td>${p.location || p.primary_shelf_id || 'A01'}</td>`;
+            else if (c.key === 'costPrice') tds += `<td style="text-align:right;">${CanifaStore.canViewMoney() ? (Number(p.costPrice || 0).toLocaleString() + '₫') : '<span style="color:var(--text-muted);font-size:12px;">Ẩn giá vốn</span>'}</td>`;
+            else if (c.key === 'available') {
+              const av = Number(p.available ?? p.stock ?? 0);
+              const warnBadge = av <= 5 ? `<span style="background:#fff5f5;color:#e03131;border:1px solid #ffc9c9;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:6px;font-weight:600;">Cảnh báo &le; 5</span>` : '';
+              tds += `<td style="text-align:right;font-weight:700;color:${av <= 5 ? 'var(--danger)' : '#0ca678'};">${av.toLocaleString()}${warnBadge}</td>`;
+            }
+            else if (c.key === 'defective') {
+              const def = Number(p.defective || 0);
+              tds += `<td style="text-align:right;font-weight:600;color:${def > 0 ? 'var(--danger)' : 'var(--text-muted)'};">${def.toLocaleString()}</td>`;
+            }
+          });
+          return `<tr>${tds}</tr>`;
+        }).join('');
+      }
+
+      let pBtns = '';
+      for (let i = 1; i <= pages; i++) {
+        pBtns += `<button onclick="invPage=${i}; renderInventoryTable()" style="width:26px;height:26px;border:none;border-radius:50%;cursor:pointer;background:${i === invPage ? 'var(--primary)' : 'transparent'};color:${i === invPage ? '#fff' : 'var(--text-main)'};font-weight:500;">${i}</button>`;
+      }
+      document.getElementById('invPaginationButtons').innerHTML = pBtns;
+    }
+
+    function changeInvPage(d) {
+      const pages = Math.ceil(getFilteredInventory().length / invPageSize) || 1;
+      if (invPage + d >= 1 && invPage + d <= pages) { invPage += d; renderInventoryTable(); }
+    }
+
+    let invDragIdx = null;
+    function openInvColModal() {
+      tempInvCols = activeInvCols.map(c => ({ ...c }));
+      renderInvColModal();
+      openModal('modalInvColSetting');
+    }
+    function renderInvColModal() {
+      document.getElementById('invColSelectionList').innerHTML = ALL_INV_COLS.map(c => {
+        const chk = tempInvCols.some(x => x.key === c.key);
+        return `<label class="checkbox-label"><input type="checkbox" ${chk ? 'checked' : ''} ${c.disabled ? 'disabled' : ''} onchange="toggleInvTempCol('${c.key}', this.checked)"> <span>${c.label}</span></label>`;
+      }).join('');
+      document.getElementById('invColActiveList').innerHTML = tempInvCols.map((c, idx) => `
+        <div class="col-drag-item" draggable="true" ondragstart="invDragIdx=${idx}" ondragover="event.preventDefault()" ondrop="dropInvCol(${idx})">
+          <span><i class="fa-solid fa-grip-vertical" style="color:#adb5bd;margin-right:8px;"></i>${c.label}</span>
+          ${c.disabled ? '' : `<i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="toggleInvTempCol('${c.key}', false)"></i>`}
+        </div>
+      `).join('');
+    }
+    function toggleInvTempCol(key, checked) {
+      const def = ALL_INV_COLS.find(c => c.key === key);
+      if (!def || def.disabled) return;
+      if (checked) { if (!tempInvCols.some(c => c.key === key)) tempInvCols.push({ ...def }); }
+      else tempInvCols = tempInvCols.filter(c => c.key !== key);
+      renderInvColModal();
+    }
+    function dropInvCol(targetIdx) {
+      if (invDragIdx === null || invDragIdx === targetIdx) return;
+      const moved = tempInvCols.splice(invDragIdx, 1)[0];
+      tempInvCols.splice(targetIdx, 0, moved);
+      invDragIdx = null;
+      renderInvColModal();
+    }
+    function resetInvCols() { tempInvCols = ALL_INV_COLS.filter(c => c.default).map(c => ({ ...c })); renderInvColModal(); }
+    function saveInvCols() { activeInvCols = tempInvCols.map(c => ({ ...c })); closeModal('modalInvColSetting'); renderInventoryTable(); CanifaUI.showToast('Đã cập nhật cột bảng tồn kho!'); }
+
+    function executeExportInvCSV() {
+      const list = getFilteredInventory();
+      CanifaUI.downloadCSV(`Ton_kho_Canifa_${list.length}_SP.csv`, ALL_INV_COLS, list);
+      closeModal('modalExportStock');
+      CanifaUI.showToast(`Đã xuất file tồn kho (${list.length} sản phẩm)!`);
+    }
+  </script>
+
+  </script>
+</body>
+</html>

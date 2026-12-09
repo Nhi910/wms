@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__).'/bootstrap.php';
+$pdo=canifa_db();$user=canifa_require_auth();$method=$_SERVER['REQUEST_METHOD']??'GET';
+try{
+  // Notifications are retained for 90 days; this cleanup never touches audit logs.
+  $pdo->exec('DELETE FROM Notifications WHERE created_at < DATE_SUB(NOW(), INTERVAL 90 DAY)');
+  if($method==='GET'){$q=$pdo->prepare('SELECT id,title,message,link,is_read,handled_by,created_at,target_role FROM Notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100');$q->execute([$user['id']]);canifa_json(['ok'=>true,'data'=>$q->fetchAll(),'unread'=>(int)$pdo->query('SELECT COUNT(*) FROM Notifications WHERE user_id='.$pdo->quote($user['id']).' AND is_read=0')->fetchColumn()]);}
+  if($method==='POST'){$body=json_decode((string)file_get_contents('php://input'),true);$body=is_array($body)?$body:[];$id=(string)($body['id']??'');if(($body['action']??'')!=='read'||$id==='')canifa_json(['ok'=>false,'error'=>'Yêu cầu thông báo không hợp lệ.'],422);$q=$pdo->prepare('SELECT * FROM Notifications WHERE id=? AND user_id=? FOR UPDATE');$pdo->beginTransaction();$q->execute([$id,$user['id']]);$n=$q->fetch();if(!$n){$pdo->rollBack();canifa_json(['ok'=>false,'error'=>'Không tìm thấy thông báo.'],404);}if($n['handled_by'] && $n['handled_by']!==$user['name']){$pdo->rollBack();canifa_json(['ok'=>false,'error'=>'Thông báo đã được xử lý bởi '.$n['handled_by'].'.'],409);}$q=$pdo->prepare('UPDATE Notifications SET is_read=1,handled_by=? WHERE id=?');$q->execute([$user['name'],$id]);$q=$pdo->prepare('UPDATE Notifications SET is_read=1,handled_by=? WHERE id<>? AND target_role=? AND title=? AND message=? AND link <=> ? AND created_at BETWEEN DATE_SUB(?, INTERVAL 1 MINUTE) AND DATE_ADD(?, INTERVAL 1 MINUTE) AND (handled_by IS NULL OR handled_by=?)');$q->execute([$user['name'],$id,$n['target_role'],$n['title'],$n['message'],$n['link'],$n['created_at'],$n['created_at'],$user['name']]);$pdo->commit();canifa_json(['ok'=>true]);}
+  canifa_json(['ok'=>false,'error'=>'Method không hỗ trợ.'],405);
+}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();canifa_json(['ok'=>false,'error'=>'Không thể xử lý thông báo.','detail'=>$e->getMessage()],500);}

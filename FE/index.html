@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng quan Quản lý Kho | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="shared_store.js"></script>
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+      --purple: #7950f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; font-size: 13.5px; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Standard Layout: Sidebar + Main Wrapper + Top Header */
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 360px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .search-box input:focus { background-color: var(--white); border-color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 48px; }
+
+    /* Top Welcome & Quick Actions Bar */
+    .overview-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .overview-title-box h1 { font-size: 20px; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 10px; }
+    .overview-subtitle { font-size: 13px; color: #6b7280; margin-top: 3px; }
+    .quick-actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 35px; padding: 0 13px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid #d1d5db; background: #fff; color: #374151; transition: all 0.15s; white-space: nowrap; }
+    .btn:hover { background: #f9fafb; border-color: #0088ff; color: #0088ff; }
+    .btn-primary { background: #0088ff; border-color: #0088ff; color: #fff; }
+    .btn-primary:hover { background: #0073d9; border-color: #0073d9; color: #fff; }
+
+    /* 6 KPI Grid */
+    .kpi-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 1100px) { .kpi-grid-6 { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); cursor: pointer; transition: all 0.18s; position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; }
+    .kpi-card:hover { border-color: #0088ff; box-shadow: 0 6px 18px rgba(0,136,255,0.1); transform: translateY(-2px); }
+    .kpi-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .kpi-label { font-size: 13px; font-weight: 600; color: #4b5563; }
+    .kpi-icon-box { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .kpi-main-number { font-size: 21px; font-weight: 700; color: #111827; margin-bottom: 6px; display: flex; align-items: baseline; gap: 8px; }
+    .kpi-footer-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #6b7280; border-top: 1px dashed #f3f4f6; padding-top: 7px; }
+    .kpi-jump-hint { color: #0088ff; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Actionable To-Do Strip (Việc cần xử lý ngay) */
+    .todo-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .todo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .todo-title { font-size: 14.5px; font-weight: 600; color: #111827; display: flex; align-items: center; gap: 8px; }
+    .todo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 1150px) { .todo-grid { grid-template-columns: repeat(3, 1fr); } }
+    .todo-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 11px 13px; background: #fafafa; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .todo-item:hover { background: #f0f7ff; border-color: #0088ff; }
+    .todo-item-top { display: flex; align-items: center; justify-content: space-between; }
+    .todo-count { font-size: 19px; font-weight: 700; }
+    .todo-desc { font-size: 12.5px; color: #374151; font-weight: 500; line-height: 1.35; }
+    .todo-sub { font-size: 11.5px; color: #6b7280; }
+
+    /* 2-Col Section Grid */
+    .section-grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1024px) { .section-grid-2 { grid-template-columns: 1fr; } }
+
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); margin-bottom: 16px; overflow: hidden; }
+    .card-header { padding: 13px 16px; border-bottom: 1px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14.5px; color: #111827; }
+    .card-body { padding: 16px; }
+
+    /* Interactive Bar Chart */
+    .chart-legend { display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: #4b5563; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+    .bar-chart-box { height: 225px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 20px 8px 6px; border-bottom: 1px solid #e5e7eb; }
+    .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-columns { display: flex; align-items: flex-end; gap: 5px; height: 175px; width: 100%; justify-content: center; }
+    .bar-col { width: 16px; border-radius: 4px 4px 0 0; cursor: pointer; transition: opacity 0.15s, transform 0.15s; position: relative; }
+    .bar-col:hover { opacity: 0.85; transform: scaleY(1.03); }
+    .bar-date { font-size: 11.5px; color: #6b7280; font-weight: 500; }
+
+    /* Category & Zone Progress List */
+    .zone-row { padding: 10px 12px; border: 1px solid #f3f4f6; border-radius: 7px; margin-bottom: 9px; cursor: pointer; transition: all 0.15s; }
+    .zone-row:hover { border-color: #0088ff; background: #f8fbff; }
+    .zone-row:last-child { margin-bottom: 0; }
+    .progress-track { width: 100%; height: 7px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+
+    /* Tables */
+    .tabs-bar { display: flex; align-items: center; border-bottom: 1px solid #e5e7eb; padding: 0 16px; gap: 20px; background: #fafafa; }
+    .tab-item { padding: 10px 4px; font-size: 13px; font-weight: 500; color: #6b7280; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tab-item:hover { color: #111827; }
+    .tab-item.active { color: #0088ff; border-bottom-color: #0088ff; font-weight: 600; }
+
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: 360px; overflow-x: auto; overflow-y: auto; }
+    .table-responsive-box::-webkit-scrollbar { height: 8px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 4px; }
+    table.data-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    table.data-table thead th { position: sticky; top: 0; z-index: 5; background: #f4f6f8; color: #374151; font-weight: 600; font-size: 12.5px; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    table.data-table tbody td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; color: #1f2937; vertical-align: middle; font-size: 13px; white-space: nowrap; }
+    table.data-table tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.data-table tbody tr:hover { background: #f0f7ff; }
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+
+    .badge-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+    .badge-ok { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+    .badge-warn { background: #fffbeb; color: #d97706; border-color: #fcd34d; }
+    .badge-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .badge-info { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .badge-neutral { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="inpGlobalJumpSearch" placeholder="Tìm nhanh SKU, mã đơn PO/REI/ISS/SRT, nhà cung cấp (Enter để nhảy tới)..." onkeydown="if(event.key==='Enter') handleGlobalQuickJump(this.value)">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;" onclick="CanifaUI.showToast('Mẹo: Nhấp vào bất kỳ thẻ chỉ số, chứng từ, sản phẩm hoặc vị trí nào để chuyển thẳng tới màn hình đó!')"></i>
+        <div class="noti-badge-container" onclick="window.location.href='internal_export.html?code=ISS00029'">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+
+      <!-- TOP HEADER & QUICK ACTION BUTTONS -->
+      <div class="overview-top-bar">
+        <div class="overview-title-box">
+          <h1>
+            <span>Tổng quan vận hành kho Canifa</span>
+            <span class="badge-pill badge-info" style="font-size:12px;">Dữ liệu thời gian thực</span>
+          </h1>
+          <div class="overview-subtitle">Nhấp vào bất kỳ thẻ chỉ số, cảnh báo, biểu đồ, mã chứng từ, sản phẩm hoặc vị trí kho nào để chuyển thẳng tới phân hệ tương ứng.</div>
+        </div>
+
+        <div class="quick-actions-row">
+          <select id="selOverviewBranch" class="btn" onchange="renderOverviewDashboard()">
+            <option value="">Tất cả chi nhánh kho</option>
+            <option value="Cửa hàng chính">Cửa hàng chính</option>
+            <option value="Kho Tổng Canifa - Văn Giang">Kho Tổng Canifa - Văn Giang</option>
+            <option value="Kho Phụ Liệu - Từ Sơn">Kho Phụ Liệu - Từ Sơn</option>
+          </select>
+          <button class="btn" onclick="window.location.href='purchase_orders.html?action=create'">
+            <i class="fa-solid fa-file-circle-plus" style="color:#0088ff;"></i> + Đặt hàng PO
+          </button>
+          <button class="btn" onclick="window.location.href='stock_receiving.html?action=create'">
+            <i class="fa-solid fa-truck-ramp-box" style="color:#0ca678;"></i> + Nhập kho
+          </button>
+          <button class="btn" onclick="window.location.href='internal_export.html?action=create'">
+            <i class="fa-solid fa-industry" style="color:#7950f2;"></i> + Xuất nội bộ
+          </button>
+          <button class="btn btn-primary" onclick="window.location.href='reports.html?tab=overview'">
+            <i class="fa-solid fa-chart-line"></i> Xem Báo cáo chi tiết
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. 6 THẺ KPI TỔNG QUAN (CLICK-TO-NAVIGATE) -->
+      <div class="kpi-grid-6" id="boxKpiGrid6"></div>
+
+      <!-- 2. VIỆC CẦN XỬ LÝ NGAY TRONG CA (ACTIONABLE TO-DO QUEUE) -->
+      <div class="todo-card">
+        <div class="todo-header">
+          <div class="todo-title">
+            <i class="fa-solid fa-bolt" style="color:#f59f00;"></i>
+            <span>Việc cần xử lý ngay theo quy trình kho (Nhấp để chuyển tới xử lý)</span>
+          </div>
+          <a href="reports.html?tab=ledger" style="font-size:12.5px;font-weight:500;">Xem Sổ kho biến động <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="todo-grid" id="boxTodoQueue"></div>
+      </div>
+
+      <!-- 3. BIỂU ĐỒ LƯU LƯỢNG NHẬP - XUẤT - TRẢ & SỨC CHỨA VỊ TRÍ LƯU KHO -->
+      <div class="section-grid-2">
+        <!-- Left: Flow Chart -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <span>Lưu lượng Nhập kho – Xuất nội bộ – Hoàn trả (7 ngày gần nhất)</span>
+              <div style="font-size:11.5px;color:#6b7280;font-weight:400;margin-top:2px;">Nhấp vào từng cột để mở danh sách Phiếu nhập / Phiếu xuất nội bộ / Đơn trả hàng</div>
+            </div>
+            <div class="chart-legend">
+              <span style="cursor:pointer;" onclick="window.location.href='stock_receiving.html'"><i class="legend-dot" style="background:#0088ff;"></i>Nhập kho (REI)</span>
+              <span style="cursor:pointer;" onclick="window.location.href='internal_export.html'"><i class="legend-dot" style="background:#0ca678;"></i>Xuất nội bộ (ISS)</span>
+              <span style="cursor:pointer;" onclick="window.location.href='return_orders.html'"><i class="legend-dot" style="background:#f59f00;"></i>Hoàn trả (SRT)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart-box" id="boxOverviewBarChart"></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:10px;">
+              <div style="padding:10px 12px;background:#f0f7ff;border-radius:6px;cursor:pointer;" onclick="window.location.href='stock_receiving.html'">
+                <div style="font-size:12px;color:#4b5563;">Tổng giá trị Nhập kho (REI)</div>
+                <div style="font-size:16px;font-weight:700;color:#0088ff;margin-top:2px;" id="lblChartSumIn">0₫</div>
+              </div>
+              <div style="padding:10px 12px;background:#ecfdf5;border-radius:6px;cursor:pointer;" onclick="window.location.href='internal_export.html'">
+                <div style="font-size:12px;color:#4b5563;">Tổng giá trị Xuất nội bộ (ISS)</div>
+                <div style="font-size:16px;font-weight:700;color:#059669;margin-top:2px;" id="lblChartSumOut">0₫</div>
+              </div>
+              <div style="padding:10px 12px;background:#fffbeb;border-radius:6px;cursor:pointer;" onclick="window.location.href='return_orders.html'">
+                <div style="font-size:12px;color:#4b5563;">Tổng giá trị Trả hàng (SRT)</div>
+                <div style="font-size:16px;font-weight:700;color:#d97706;margin-top:2px;" id="lblChartSumRet">0₫</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Warehouse Zones & Category Breakdown -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <span>Cơ cấu Danh mục & Sức chứa Vị trí Lưu kho</span>
+            <a href="warehouse_locations.html?view=schema" style="font-size:12.5px;font-weight:500;">Sơ đồ kho 5 cấp <i class="fa-solid fa-sitemap"></i></a>
+          </div>
+          <div class="card-body" id="boxZonesAndCategories"></div>
+        </div>
+      </div>
+
+      <!-- 4. BẢNG CẢNH BÁO ĐỊNH MỨC TỒN KHO & CHỨNG TỪ PHÁT SINH MỚI NHẤT -->
+      <div class="section-grid-2" style="grid-template-columns: 1.15fr 1.15fr;">
+        <!-- Left: Stock Alert & High-Value Products -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header" style="border-bottom:none;padding-bottom:6px;">
+            <span>Giám sát Định mức Tồn kho & Vật tư trọng yếu</span>
+            <a href="inventory_list.html" style="font-size:12.5px;font-weight:500;">Tất cả tồn kho <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="tabs-bar">
+            <div class="tab-item active" onclick="switchStockAlertTab('low', this)">Chạm/Dưới định mức & Hết hàng</div>
+            <div class="tab-item" onclick="switchStockAlertTab('high_val', this)">Top giá trị tồn kho cao nhất</div>
+            <div class="tab-item" onclick="switchStockAlertTab('lot', this)">Sản phẩm quản lý Lô</div>
+          </div>
+          <div class="table-responsive-box">
+            <table class="data-table" style="min-width:580px;">
+              <thead>
+                <tr>
+                  <th>Sản phẩm / Mã SKU</th>
+                  <th>Vị trí lưu kho</th>
+                  <th class="text-right">Tồn / Định mức</th>
+                  <th class="text-center">Trạng thái</th>
+                  <th class="text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyStockAlerts"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Unified Recent Vouchers (PO, REI, ISS, SRT) -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header" style="border-bottom:none;padding-bottom:6px;">
+            <span>Chứng từ giao dịch kho mới nhất (Nhấp để mở chi tiết)</span>
+            <a href="reports.html?tab=ledger" style="font-size:12.5px;font-weight:500;">Tra cứu Sổ kho <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="tabs-bar">
+            <div class="tab-item active" onclick="switchRecentDocTab('all', this)">Tất cả</div>
+            <div class="tab-item" onclick="switchRecentDocTab('PO', this)">Đặt hàng (PO)</div>
+            <div class="tab-item" onclick="switchRecentDocTab('REI', this)">Nhập hàng (REI)</div>
+            <div class="tab-item" onclick="switchRecentDocTab('ISS', this)">Xuất nội bộ (ISS)</div>
+            <div class="tab-item" onclick="switchRecentDocTab('SRT', this)">Trả hàng (SRT)</div>
+          </div>
+          <div class="table-responsive-box">
+            <table class="data-table" style="min-width:580px;">
+              <thead>
+                <tr>
+                  <th>Mã chứng từ</th>
+                  <th>Loại giao dịch</th>
+                  <th>Đối tác NCC / Bộ phận nhận</th>
+                  <th>Trạng thái</th>
+                  <th class="text-right">Giá trị</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRecentDocs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. ĐỐI TÁC NHÀ CUNG CẤP & PHÂN XƯỞNG NHẬN HÀNG TIÊU BIỂU -->
+      <div class="section-grid-2" style="grid-template-columns: 1fr 1fr; margin-top:16px; margin-bottom:0;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <span>Nhà cung cấp giao dịch nhiều nhất (Nhấp để xem hồ sơ NCC)</span>
+            <a href="suppliers.html" style="font-size:12.5px;font-weight:500;">Quản lý 15 NCC <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="table-responsive-box" style="max-height:260px;">
+            <table class="data-table" style="min-width:500px;">
+              <thead>
+                <tr>
+                  <th>Mã NCC</th>
+                  <th>Tên nhà cung cấp</th>
+                  <th>Nhóm vật tư</th>
+                  <th class="text-right">Đơn nhập / Trả</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTopSuppliers"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <span>Bộ phận / Phân xưởng nhận vật tư nội bộ (Nhấp để lọc phiếu xuất)</span>
+            <a href="internal_export.html" style="font-size:12.5px;font-weight:500;">Tất cả phiếu xuất <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="table-responsive-box" style="max-height:260px;">
+            <table class="data-table" style="min-width:500px;">
+              <thead>
+                <tr>
+                  <th>Mã đơn vị</th>
+                  <th>Bộ phận / Phân xưởng / Cửa hàng</th>
+                  <th>Phụ trách</th>
+                  <th class="text-right">Số phiếu xuất</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTopDepartments"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    window.location.replace('reports.html?tab=overview');
+    function fmtMoney(n) {
+      return (Number(n) || 0).toLocaleString('en-US') + '₫';
+    }
+
+    let activeStockAlertTab = 'low';
+    let activeRecentDocTab = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('overview', '');
+      renderOverviewDashboard();
+    });
+
+    function handleGlobalQuickJump(rawVal) {
+      const q = (rawVal || '').trim();
+      if (!q) return;
+      const up = q.toUpperCase();
+      if (up.startsWith('PO')) {
+        window.location.href = `purchase_orders.html?code=${up}`;
+      } else if (up.startsWith('REI')) {
+        window.location.href = `stock_receiving.html?code=${up}`;
+      } else if (up.startsWith('ISS')) {
+        window.location.href = `internal_export.html?code=${up}`;
+      } else if (up.startsWith('SRT') || up.startsWith('RTN')) {
+        window.location.href = `return_orders.html?code=${up}`;
+      } else if (up.startsWith('NCC')) {
+        window.location.href = `suppliers.html?id=${up}`;
+      } else {
+        window.location.href = `inventory_list.html?q=${encodeURIComponent(q)}`;
+      }
+    }
+
+    function renderOverviewDashboard() {
+      const st = CanifaStore.getState();
+      const branchFilter = document.getElementById('selOverviewBranch').value;
+
+      const products = st.products || [];
+      const pos = (st.purchaseOrders || []).filter(x => !branchFilter || x.branch === branchFilter);
+      const receives = (st.receiveOrders || []).filter(x => !branchFilter || x.branch === branchFilter);
+      const exports = (st.internalExports || []).filter(x => !branchFilter || x.branch === branchFilter);
+      const returns = (st.returnOrders || []).filter(x => !branchFilter || x.branch === branchFilter);
+
+      // 1. Render 6 KPI Cards
+      const totalInvValue = products.reduce((s, p) => s + (Number(p.stock || 0) * Number(p.costPrice || p.importPrice || 0)), 0);
+      const totalStockUnits = products.reduce((s, p) => s + Number(p.stock || 0), 0);
+      const totalAvailUnits = products.reduce((s, p) => s + Number(p.available ?? p.stock ?? 0), 0);
+
+      const pendingPOs = pos.filter(x => x.status === 'pending' || x.status === 'approved' || x.status === 'Chờ duyệt' || x.status === 'Đang giao dịch');
+      const totalPOVal = pos.reduce((s, x) => s + Number(x.totalAmount || 0), 0);
+
+      const totalRecVal = receives.reduce((s, x) => s + Number(x.totalAmount || 0), 0);
+      const unpaidRecs = receives.filter(x => x.paymentStatus !== 'paid' && x.status !== 'cancelled');
+
+      const totalExpVal = exports.filter(x => x.status === 'completed').reduce((s, x) => s + Number(x.totalAmount || 0), 0);
+      const waitingExps = exports.filter(x => x.status === 'pending_approval' || x.status === 'approved');
+
+      const totalRetVal = returns.reduce((s, x) => s + Number(x.totalAmount || 0), 0);
+      const unretCount = returns.filter(x => x.status !== 'completed' && x.status !== 'cancelled').length;
+      const unrefCount = returns.filter(x => x.refundStatus !== 'refunded' && x.status !== 'cancelled').length;
+
+      document.getElementById('boxKpiGrid6').innerHTML = `
+        <div class="kpi-card" onclick="window.location.href='reports.html?tab=inventory'">
+          <div>
+            <div class="kpi-card-header">
+              <span class="kpi-label">TỔNG GIÁ TRỊ TỒN KHO (GIÁ VỐN BQ)</span>
+              <div class="kpi-icon-box" style="background:#eff6ff;color:#0088ff;"><i class="fa-solid fa-sack-dollar"></i></div>
+            </div>
+            <div class="kpi-main-number">${fmtMoney(totalInvValue)}</div>
+          </div>
+          <div class="kpi-footer-meta">
+            <span>Tính trên <strong>${products.length}</strong> mã SKU đang quản lý</span>
+            <span class="kpi-jump-hint">Báo cáo tồn kho <i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+
+        <div class="kpi-card" onclick="window.location.href='inventory_list.html'">
+          <div>
+            <div class="kpi-card-header">
+              <span class="kpi-label">TỔNG LƯỢNG TỒN THỰC TẾ / KHẢ DỤNG</span>
+              <div class="kpi-icon-box" style="background:#ecfdf5;color:#059669;"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+            <div class="kpi-main-number">
+              <span>${totalStockUnits.toLocaleString('en-US')}</span>
+              <span style="font-size:13px;font-weight:500;color:#059669;">(Khả dụng: ${totalAvailUnits.toLocaleString('en-US')})</span>
+            </div>
+          </div>
+          <div class="kpi-footer-meta">
+            <span>Lưu trữ tại <strong>32</strong> vị trí Hộc/Kệ 5 cấp</span>
+            <span class="kpi-jump-hint">Quản lý tồn kho <i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+
+        <div class="kpi-card" onclick="window.location.href='purchase_orders.html'">
+          <div>
+            <div class="kpi-card-header">
+              <span class="kpi-label">ĐƠN ĐẶT HÀNG NHẬP (PO)</span>
+              <div class="kpi-icon-box" style="background:#f3f0ff;color:#7950f2;"><i class="fa-solid fa-file-signature"></i></div>
+            </div>
+            <div class="kpi-main-number">
+              <span>${pos.length} đơn</span>
+              <span style="font-size:13px;font-weight:500;color:#7950f2;">(${fmtMoney(totalPOVal)})</span>
+            </div>
+          </div>
+          <div class="kpi-footer-meta">
+            <span>Đang giao dịch / Chờ nhập: <strong style="color:#d97706;">${pendingPOs.length} đơn</strong></span>
+            <span class="kpi-jump-hint">Đặt hàng nhập <i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+
+        <div class="kpi-card" onclick="window.location.href='stock_receiving.html'">
+          <div>
+            <div class="kpi-card-header">
+              <span class="kpi-label">ĐƠN NHẬP HÀNG KHO (REI)</span>
+              <div class="kpi-icon-box" style="background:#e0f2fe;color:#0284c7;"><i class="fa-solid fa-truck-ramp-box"></i></div>
+            </div>
+            <div class="kpi-main-number">
+              <span>${receives.length} đơn</span>
+              <span style="font-size:13px;font-weight:500;color:#0284c7;">(${fmtMoney(totalRecVal)})</span>
+            </div>
+          </div>
+          <div class="kpi-footer-meta">
+            <span>Chờ thanh toán NCC: <strong style="color:#d97706;">${unpaidRecs.length} đơn</strong></span>
+            <span class="kpi-jump-hint">Màn Nhập hàng <i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+
+        <div class="kpi-card" onclick="window.location.href='internal_export.html'">
+          <div>
+            <div class="kpi-card-header">
+              <span class="kpi-label">XUẤT KHO NỘI BỘ & CẤP PHÁT SX (ISS)</span>
+              <div class="kpi-icon-box" style="background:#fef3c7;color:#d97706;"><i class="fa-solid fa-industry"></i></div>
+            </div>
+            <div class="kpi-main-number">
+              <span>${exports.length} phiếu</span>
+              <span style="font-size:13px;font-weight:500;color:#059669;">(${fmtMoney(totalExpVal)})</span>
+            </div>
+          </div>
+          <div class="kpi-footer-meta">
+            <span>Chờ duyệt / Chờ xuất kho: <strong style="color:#2563eb;">${waitingExps.length} phiếu</strong></span>
+            <span class="kpi-jump-hint">Xuất kho nội bộ <i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+
+        <div class="kpi-card" onclick="window.location.href='return_orders.html'">
+          <div>
+            <div class="kpi-card-header">
+              <span class="kpi-label">TRẢ HÀNG NHẬP & HOÀN TRẢ (SRT)</span>
+              <div class="kpi-icon-box" style="background:#fef2f2;color:#dc2626;"><i class="fa-solid fa-rotate-left"></i></div>
+            </div>
+            <div class="kpi-main-number">
+              <span>${returns.length} đơn</span>
+              <span style="font-size:13px;font-weight:500;color:#dc2626;">(${fmtMoney(totalRetVal)})</span>
+            </div>
+          </div>
+          <div class="kpi-footer-meta">
+            <span>Chưa xuất trả: <strong>${unretCount}</strong> | Chờ hoàn tiền: <strong>${unrefCount}</strong></span>
+            <span class="kpi-jump-hint">Trả hàng nhập <i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+      `;
+
+      // 2. Render Actionable To-Do Queue
+      const lowStockProds = products.filter(p => Number(p.stock || 0) <= Number(p.minStock || 25));
+      document.getElementById('boxTodoQueue').innerHTML = `
+        <div class="todo-item" onclick="window.location.href='reports.html?tab=inventory'">
+          <div class="todo-item-top">
+            <span class="todo-count" style="color:#dc2626;">${lowStockProds.length} SKU</span>
+            <span class="badge-pill badge-danger">Ưu tiên cao</span>
+          </div>
+          <div class="todo-desc">Chạm / dưới định mức tồn tối thiểu</div>
+          <div class="todo-sub">Nhấp để xem & lập đơn đặt hàng bổ sung</div>
+        </div>
+
+        <div class="todo-item" onclick="window.location.href='purchase_orders.html'">
+          <div class="todo-item-top">
+            <span class="todo-count" style="color:#7950f2;">${pendingPOs.length} đơn PO</span>
+            <span class="badge-pill badge-info">Đặt hàng</span>
+          </div>
+          <div class="todo-desc">Đơn đặt hàng chờ duyệt / chờ nhập</div>
+          <div class="todo-sub">Nhấp để duyệt PO hoặc chuyển thành phiếu nhập</div>
+        </div>
+
+        <div class="todo-item" onclick="window.location.href='stock_receiving.html?code=REI00007'">
+          <div class="todo-item-top">
+            <span class="todo-count" style="color:#0284c7;">${unpaidRecs.length} đơn REI</span>
+            <span class="badge-pill badge-warn">Kế toán / Kho</span>
+          </div>
+          <div class="todo-desc">Đơn nhập chờ nhập kho / thanh toán</div>
+          <div class="todo-sub">VD: REI00007, REI00006 cần xác nhận</div>
+        </div>
+
+        <div class="todo-item" onclick="window.location.href='internal_export.html?code=ISS00029'">
+          <div class="todo-item-top">
+            <span class="todo-count" style="color:#2563eb;">${waitingExps.length} phiếu ISS</span>
+            <span class="badge-pill badge-info">Cấp phát SX</span>
+          </div>
+          <div class="todo-desc">Phiếu xuất nội bộ chờ duyệt / chọn lô</div>
+          <div class="todo-sub">Nhấp xử lý ngay ISS00029 & ISS00028</div>
+        </div>
+
+        <div class="todo-item" onclick="window.location.href='return_orders.html?code=SRT00002'">
+          <div class="todo-item-top">
+            <span class="todo-count" style="color:#d97706;">${unretCount + unrefCount} tác vụ</span>
+            <span class="badge-pill badge-warn">Hoàn trả</span>
+          </div>
+          <div class="todo-desc">Đơn trả hàng chờ xuất / hoàn tiền</div>
+          <div class="todo-sub">Nhấp xử lý lô SRT00002 & hoàn tiền SRT00004</div>
+        </div>
+      `;
+
+      // 3. Render Bar Chart & Category/Zone Capacity
+      renderFlowChart(totalRecVal, totalExpVal, totalRetVal);
+      renderZonesAndCategories(products);
+
+      // 4. Render Stock Alerts & Unified Recent Vouchers
+      renderStockAlertsTable();
+      renderRecentDocsTable();
+
+      // 5. Render Top Suppliers & Top Internal Departments
+      renderTopSuppliersAndDeps();
+    }
+
+    function renderFlowChart(totalRecVal, totalExpVal, totalRetVal) {
+      document.getElementById('lblChartSumIn').innerText = fmtMoney(totalRecVal);
+      document.getElementById('lblChartSumOut').innerText = fmtMoney(totalExpVal);
+      document.getElementById('lblChartSumRet').innerText = fmtMoney(totalRetVal);
+
+      const days = [
+        { date: '09/10', inH: 55, outH: 42, retH: 15, inVal: '28.5tr', outVal: '19.2tr', retVal: '4.2tr' },
+        { date: '10/10', inH: 72, outH: 58, retH: 18, inVal: '36.0tr', outVal: '24.5tr', retVal: '5.1tr' },
+        { date: '11/10', inH: 48, outH: 64, retH: 12, inVal: '21.4tr', outVal: '27.8tr', retVal: '3.0tr' },
+        { date: '12/10', inH: 85, outH: 70, retH: 22, inVal: '45.2tr', outVal: '31.4tr', retVal: '6.8tr' },
+        { date: '13/10', inH: 65, outH: 52, retH: 16, inVal: '32.0tr', outVal: '22.1tr', retVal: '4.5tr' },
+        { date: '14/10', inH: 92, outH: 76, retH: 25, inVal: '52.8tr', outVal: '35.6tr', retVal: '8.4tr' },
+        { date: '15/10', inH: 78, outH: 82, retH: 30, inVal: '39.5tr', outVal: '38.9tr', retVal: '11.2tr' }
+      ];
+
+      document.getElementById('boxOverviewBarChart').innerHTML = days.map(d => `
+        <div class="bar-group">
+          <div class="bar-columns">
+            <div class="bar-col" style="height:${d.inH}%;background:#0088ff;" title="Ngày ${d.date} - Nhập kho: ${d.inVal} (Nhấp để xem đơn nhập)" onclick="window.location.href='stock_receiving.html'"></div>
+            <div class="bar-col" style="height:${d.outH}%;background:#0ca678;" title="Ngày ${d.date} - Xuất nội bộ: ${d.outVal} (Nhấp để xem phiếu xuất)" onclick="window.location.href='internal_export.html'"></div>
+            <div class="bar-col" style="height:${d.retH}%;background:#f59f00;" title="Ngày ${d.date} - Trả hàng: ${d.retVal} (Nhấp để xem đơn trả)" onclick="window.location.href='return_orders.html'"></div>
+          </div>
+          <span class="bar-date">${d.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderZonesAndCategories(products) {
+      const st = CanifaStore.getState();
+      const palette = ['#0088ff', '#0ca678', '#7950f2', '#f59f00', '#e03131'];
+      const catGroups = (st.categories || []).map((c, idx) => ({
+        name: `${c.name} (${c.code})`,
+        code: c.code,
+        key: c.name,
+        color: palette[idx % palette.length]
+      }));
+      const totalVal = Math.max(1, products.reduce((s, p) => s + (Number(p.stock || 0) * Number(p.costPrice || p.importPrice || 0)), 0));
+
+      const catHtml = catGroups.map(cg => {
+        const matched = products.filter(p => p.categoryCode === cg.code || p.category === cg.key);
+        const val = matched.reduce((s, p) => s + (Number(p.stock || 0) * Number(p.costPrice || p.importPrice || 0)), 0);
+        const pct = Math.min(100, Math.max(8, Math.round((val / totalVal) * 100)));
+        return `
+          <div class="zone-row" onclick="window.location.href='products_list.html'">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+              <strong>${cg.name}</strong>
+              <span style="font-weight:600;color:${cg.color};">${fmtMoney(val)} (${pct}%)</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6b7280;margin-top:2px;">
+              <span>Số lượng mã: ${matched.length} SKU</span>
+              <span style="color:#0088ff;">Xem danh sách SP &rarr;</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${cg.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const zones = [
+        { code: 'A-D01', name: 'Khu A (Dãy D01 - D02): Kho Nguyên phụ liệu', bins: 16, usedPct: 78, color: '#0284c7' },
+        { code: 'B-D01', name: 'Khu B (Dãy D01 - D02): Kho Thành phẩm Canifa', bins: 16, usedPct: 64, color: '#059669' }
+      ];
+
+      const zoneHtml = zones.map(z => `
+        <div class="zone-row" onclick="window.location.href='warehouse_locations.html?q=${z.code}'">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+            <span><i class="fa-solid fa-location-dot" style="color:${z.color};margin-right:5px;"></i><strong>${z.name}</strong></span>
+            <span class="badge-pill badge-neutral">${z.bins} vị trí Hộc</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6b7280;margin-top:3px;">
+            <span>Tỷ lệ lấp đầy kệ/hộc: <strong>${z.usedPct}%</strong></span>
+            <span style="color:#0088ff;">Tra cứu vị trí lưu kho &rarr;</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${z.usedPct}%;background:${z.color};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('boxZonesAndCategories').innerHTML = `
+        <div style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;margin-bottom:8px;">1. Tỷ trọng giá trị theo Nhóm danh mục</div>
+        ${catHtml}
+        <div style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;margin:14px 0 8px;">2. Công suất sử dụng Vị trí lưu kho (Khu &rarr; Hộc)</div>
+        ${zoneHtml}
+      `;
+    }
+
+    function switchStockAlertTab(tab, el) {
+      activeStockAlertTab = tab;
+      el.parentElement.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderStockAlertsTable();
+    }
+
+    function renderStockAlertsTable() {
+      const st = CanifaStore.getState();
+      let list = [...(st.products || [])];
+
+      if (activeStockAlertTab === 'low') {
+        list = list.filter(p => Number(p.stock || 0) <= Number(p.minStock || 30))
+                   .sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
+      } else if (activeStockAlertTab === 'high_val') {
+        list.sort((a, b) => (Number(b.stock || 0) * Number(b.costPrice || 0)) - (Number(a.stock || 0) * Number(a.costPrice || 0)));
+      } else if (activeStockAlertTab === 'lot') {
+        list = list.filter(p => p.hasLot || p.manageBatch);
+      }
+
+      const tbody = document.getElementById('tbodyStockAlerts');
+      tbody.innerHTML = list.slice(0, 8).map(p => {
+        const stock = Number(p.stock || 0);
+        const minS = Number(p.minStock || 20);
+        let badge = '<span class="badge-pill badge-ok">Đủ định mức</span>';
+        if (stock <= 0) badge = '<span class="badge-pill badge-danger">Hết hàng</span>';
+        else if (stock <= minS) badge = '<span class="badge-pill badge-warn">Chạm định mức</span>';
+
+        const locCode = p.location || 'A-D01-K01-T01-H01';
+        return `
+          <tr onclick="window.location.href='product_detail.html?id=${p.id}'">
+            <td>
+              <div style="font-weight:600;color:#0088ff;">${p.name}</div>
+              <div style="font-size:11.5px;color:#6b7280;">SKU: <strong>${p.sku}</strong> | ĐVT: ${p.unit || 'Cái'} | Giá vốn: ${fmtMoney(p.costPrice || p.importPrice)}</div>
+            </td>
+            <td onclick="event.stopPropagation(); window.location.href='warehouse_locations.html?q=${encodeURIComponent(locCode)}'">
+              <span class="badge-pill badge-neutral" title="Nhấp để xem vị trí lưu kho">${locCode}</span>
+            </td>
+            <td class="text-right">
+              <strong>${stock}</strong> <span style="color:#9ca3af;">/ Min ${minS}</span>
+            </td>
+            <td class="text-center">${badge}</td>
+            <td class="text-right" onclick="event.stopPropagation();">
+              <button class="btn" style="height:26px;padding:0 8px;font-size:11.5px;border-color:#0088ff;color:#0088ff;" onclick="window.location.href='purchase_orders.html?action=create'">
+                + Đặt PO
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function switchRecentDocTab(tab, el) {
+      activeRecentDocTab = tab;
+      el.parentElement.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderRecentDocsTable();
+    }
+
+    function renderRecentDocsTable() {
+      const st = CanifaStore.getState();
+      const unified = [];
+
+      (st.receiveOrders || []).slice(0, 6).forEach(r => {
+        unified.push({
+          code: r.code,
+          docGroup: 'REI',
+          typeLabel: 'Nhập hàng NCC',
+          partner: r.supplier ? r.supplier.name : 'Nhà cung cấp Canifa',
+          partnerUrl: r.supplier ? `suppliers.html?id=${r.supplier.code}` : 'suppliers.html',
+          statusHtml: r.status === 'completed' || r.stockStatus === 'stocked'
+            ? '<span class="badge-pill badge-ok">Đã nhập kho</span>'
+            : '<span class="badge-pill badge-warn">Chờ nhập kho</span>',
+          amount: r.totalAmount || 0,
+          url: `stock_receiving.html?code=${r.code}`
+        });
+      });
+
+      (st.internalExports || []).slice(0, 6).forEach(e => {
+        unified.push({
+          code: e.code,
+          docGroup: 'ISS',
+          typeLabel: e.exportTypeLabel || 'Xuất kho nội bộ',
+          partner: e.department ? e.department.name : 'Phân xưởng SX',
+          partnerUrl: e.department ? `internal_export.html?dep=${e.department.code}` : 'internal_export.html',
+          statusHtml: e.status === 'completed'
+            ? '<span class="badge-pill badge-ok">Đã xuất kho</span>'
+            : (e.status === 'approved' ? '<span class="badge-pill badge-info">Chờ xuất kho</span>' : '<span class="badge-pill badge-warn">Chờ duyệt</span>'),
+          amount: e.totalAmount || 0,
+          url: `internal_export.html?code=${e.code}`
+        });
+      });
+
+      (st.returnOrders || []).slice(0, 6).forEach(ret => {
+        unified.push({
+          code: ret.code,
+          docGroup: 'SRT',
+          typeLabel: 'Trả hàng nhập',
+          partner: ret.supplier ? ret.supplier.name : 'Nhà cung cấp',
+          partnerUrl: ret.supplier ? `suppliers.html?id=${ret.supplier.code}` : 'suppliers.html',
+          statusHtml: ret.status === 'completed'
+            ? '<span class="badge-pill badge-neutral">Đã hoàn trả</span>'
+            : '<span class="badge-pill badge-warn">Chưa hoàn hàng</span>',
+          amount: ret.totalAmount || 0,
+          url: `return_orders.html?code=${ret.code}`
+        });
+      });
+
+      (st.purchaseOrders || []).slice(0, 6).forEach(po => {
+        unified.push({
+          code: po.code,
+          docGroup: 'PO',
+          typeLabel: 'Đặt hàng nhập',
+          partner: po.supplierName || (po.supplier ? po.supplier.name : 'Nhà cung cấp'),
+          partnerUrl: po.supplier ? `suppliers.html?id=${po.supplier.code}` : 'suppliers.html',
+          statusHtml: '<span class="badge-pill badge-info">Đặt hàng PO</span>',
+          amount: po.totalAmount || 0,
+          url: `purchase_orders.html?code=${po.code}`
+        });
+      });
+
+      const filtered = activeRecentDocTab === 'all'
+        ? unified.slice(0, 10)
+        : unified.filter(d => d.docGroup === activeRecentDocTab).slice(0, 10);
+
+      document.getElementById('tbodyRecentDocs').innerHTML = filtered.map(d => `
+        <tr onclick="window.location.href='${d.url}'">
+          <td><a href="${d.url}" style="font-weight:700;">${d.code}</a></td>
+          <td>${d.typeLabel}</td>
+          <td onclick="event.stopPropagation(); window.location.href='${d.partnerUrl}'">
+            <a href="${d.partnerUrl}" style="color:#1f2937;font-weight:500;">${d.partner}</a>
+          </td>
+          <td>${d.statusHtml}</td>
+          <td class="text-right" style="font-weight:600;">${fmtMoney(d.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTopSuppliersAndDeps() {
+      const st = CanifaStore.getState();
+      const sups = (st.suppliers || []).slice(0, 6);
+      const recs = st.receiveOrders || [];
+      const rets = st.returnOrders || [];
+
+      document.getElementById('tbodyTopSuppliers').innerHTML = sups.map(s => {
+        const recCount = recs.filter(r => r.supplier && r.supplier.code === s.code).length;
+        const retCount = rets.filter(r => r.supplier && r.supplier.code === s.code).length;
+        return `
+          <tr onclick="window.location.href='suppliers.html?id=${s.code}'">
+            <td><a href="suppliers.html?id=${s.code}" style="font-weight:600;">${s.code}</a></td>
+            <td style="font-weight:500;">${s.name}</td>
+            <td><span class="badge-pill badge-neutral">${s.group || 'Dệt may'}</span></td>
+            <td class="text-right"><strong>${recCount}</strong> đơn nhập / <span style="color:#d97706;">${retCount} đơn trả</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const deps = (st.internalDepartments || []).slice(0, 6);
+      const exps = st.internalExports || [];
+      document.getElementById('tbodyTopDepartments').innerHTML = deps.map(d => {
+        const expCount = exps.filter(e => e.department && e.department.code === d.code).length;
+        return `
+          <tr onclick="window.location.href='internal_export.html?dep=${d.code}'">
+            <td><a href="internal_export.html?dep=${d.code}" style="font-weight:600;">${d.code}</a></td>
+            <td style="font-weight:500;">${d.name}</td>
+            <td>${d.manager || 'Lê Văn Tùng'}</td>
+            <td class="text-right"><strong style="color:#0088ff;">${expCount} phiếu xuất</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

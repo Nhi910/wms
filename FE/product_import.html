@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhập file danh sách sản phẩm | Sapo Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0088ff;
+      --primary-hover: #0077e6;
+      --text-main: #0f1824;
+      --text-label: #46515f;
+      --text-muted: #747c87;
+      --border: #d3d5d7;
+      --border-light: #e8eaeb;
+      --bg-backdrop: rgba(15, 24, 36, 0.45);
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-main);
+    }
+
+    /* BACKDROP & MODAL WRAPPER */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-backdrop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 660px;
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* HEADER */
+    .modal-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      color: #9aa1a9;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
+    }
+
+    .btn-close:hover {
+      color: var(--text-main);
+    }
+
+    /* BODY */
+    .modal-body {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-section-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    /* RADIO OPTIONS */
+    .radio-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 28px;
+    }
+
+    .radio-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .radio-item input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .icon-tooltip {
+      color: #9aa1a9;
+      font-size: 14px;
+      margin-left: 2px;
+      cursor: pointer;
+    }
+
+    /* DRAG & DROP UPLOAD ZONE */
+    .upload-box {
+      border: 1.5px dashed var(--primary);
+      border-radius: 6px;
+      background-color: #ffffff;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .upload-box:hover {
+      background-color: #f7faff;
+    }
+
+    .upload-cloud-icon {
+      font-size: 32px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .upload-instruction {
+      font-size: 14px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .upload-instruction .link-upload {
+      color: var(--primary);
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .upload-instruction .link-upload:hover {
+      text-decoration: underline;
+    }
+
+    .upload-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* CHECKBOX OPTIONS */
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .checkbox-title {
+      font-size: 14px;
+      color: var(--text-main);
+      font-weight: 450;
+      line-height: 20px;
+    }
+
+    .checkbox-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 18px;
+    }
+
+    /* FOOTER */
+    .modal-footer {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-light);
+      background-color: var(--white);
+    }
+
+    .btn-download-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .btn-download-sample:hover {
+      text-decoration: underline;
+    }
+
+    .footer-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-cancel {
+      height: 36px;
+      padding: 0 20px;
+      background: var(--white);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-cancel:hover {
+      background: #f0f7ff;
+    }
+
+    .btn-submit-disabled {
+      height: 36px;
+      padding: 0 20px;
+      background: #f3f4f5;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: not-allowed;
+    }
+
+    /* Hidden file input */
+    #hidden-file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODAL BACKDROP -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal-dialog">
+      <!-- HEADER -->
+      <div class="modal-header">
+        <h2 class="modal-title">Nhập file danh sách sản phẩm</h2>
+        <button class="btn-close" id="btnCloseModal" title="Đóng">&times;</button>
+      </div>
+
+      <!-- BODY -->
+      <div class="modal-body">
+        <!-- LOẠI FILE NHẬP -->
+        <div class="form-group">
+          <div class="form-section-title">Loại file nhập:</div>
+          <div class="radio-row">
+            <label class="radio-item">
+              <input type="radio" name="import_type" value="normal" checked>
+              <span>Sản phẩm thường</span>
+              <i class="fa-regular fa-circle-question icon-tooltip" title="Sản phẩm cơ bản không quy đổi hoặc combo"></i>
+            </label>
+
+            <label class="radio-item">
+              <input type="radio" name="import_type" value="combo">
+              <span>Sản phẩm combo</span>
+              <i class="fa-regular fa-circle-question icon-tooltip" title="Sản phẩm ghép từ nhiều sản phẩm đơn"></i>
+            </label>
+
+            <label class="radio-item">
+              <input type="radio" name="import_type" value="conversion">
+              <span>Sản phẩm quy đổi</span>
+              <i class="fa-regular fa-circle-question icon-tooltip" title="Sản phẩm có đơn vị quy đổi (thùng/hộp/lon)"></i>
+            </label>
+          </div>
+        </div>
+
+        <!-- VÙNG KÉO THẢ TẢI FILE -->
+        <div class="upload-box" id="dropArea" onclick="document.getElementById('hidden-file-input').click()">
+          <i class="fa-solid fa-cloud-arrow-up upload-cloud-icon"></i>
+          <p class="upload-instruction">
+            Kéo thả file vào đây hoặc <span class="link-upload">tải lên từ thiết bị</span>
+          </p>
+          <p class="upload-note">(Tối đa 3MB và định dạng .xls, .xlsx, hoặc .csv)</p>
+          <input type="file" id="hidden-file-input" accept=".xls,.xlsx,.csv">
+        </div>
+
+        <!-- TÙY CHỌN BỔ SUNG -->
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input type="checkbox" name="overwrite_alias">
+            <div class="checkbox-content">
+              <span class="checkbox-title">Ghi đè thông tin các sản phẩm trùng đường dẫn/alias</span>
+              <span class="checkbox-desc">Các trường thông tin trống sẽ được hệ thống cập nhật với giá trị rỗng.</span>
+            </div>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" name="publish_all_channels">
+            <div class="checkbox-content">
+              <span class="checkbox-title">Đăng bán các sản phẩm tạo mới trên tất cả các kênh</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="modal-footer">
+        <button class="btn-download-sample" type="button" onclick="alert('Đang tải file mẫu (.xlsx)...')">
+          <i class="fa-solid fa-arrow-down-to-line"></i>
+          <span>Tải dữ liệu mẫu</span>
+        </button>
+
+        <div class="footer-actions-right">
+          <button class="btn-cancel" type="button" id="btnCancel">Hủy</button>
+          <button class="btn-submit-disabled" type="button" disabled id="btnSubmit">Nhập file</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Logic tương tác Modal
+    const modal = document.getElementById('importModal');
+    const btnClose = document.getElementById('btnCloseModal');
+    const btnCancel = document.getElementById('btnCancel');
+    const fileInput = document.getElementById('hidden-file-input');
+    const btnSubmit = document.getElementById('btnSubmit');
+
+    function closeModal() {
+      window.location.href = 'products_list.html';
+    }
+
+    btnClose.addEventListener('click', closeModal);
+    btnCancel.addEventListener('click', closeModal);
+
+    // Kích hoạt nút Nhập file khi chọn tệp thành công
+    fileInput.addEventListener('change', function () {
+      if (this.files && this.files.length > 0) {
+        btnSubmit.disabled = false;
+        btnSubmit.style.background = '#0088ff';
+        btnSubmit.style.borderColor = '#0088ff';
+        btnSubmit.style.color = '#ffffff';
+        btnSubmit.style.cursor = 'pointer';
+      }
+    });
+  </script>
+
+  <script src="shared_store.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('products', 'products_list');
+      initFormInteractions_product_import();
+    });
+
+    function initFormInteractions_product_import() {
+      const fnName = 'product_import.html';
+      if (fnName === 'create_product.html') {
+        const backBtn = document.querySelector('.btn-back');
+        if (backBtn) backBtn.onclick = () => window.location.href = 'products_list.html';
+        const inputs = document.querySelectorAll('.input-control');
+        const submitBtn = document.querySelector('.sticky-footer-bar .btn-primary-disabled');
+        const cancelBtn = document.querySelector('.sticky-footer-bar .btn-secondary');
+        if (cancelBtn) cancelBtn.onclick = () => window.location.href = 'products_list.html';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.cssText = 'background:#0088ff;color:#fff;border:none;cursor:pointer;';
+          submitBtn.onclick = () => {
+            const nameVal = inputs[0]?.value.trim();
+            const skuVal = inputs[1]?.value.trim() || ('SKU-' + Math.floor(1000 + Math.random() * 9000));
+            if (!nameVal) {
+              CanifaUI.showToast('Vui lòng nhập Tên sản phẩm (*) bắt buộc!', true);
+              inputs[0].style.borderColor = '#e03131';
+              return;
+            }
+            const st = CanifaStore.getState();
+            if (st.products.some(p => p.sku.toLowerCase() === skuVal.toLowerCase())) {
+              CanifaUI.showToast('Mã SKU đã tồn tại trên hệ thống!', true);
+              return;
+            }
+            const newP = {
+              id: 'p' + (st.products.length + 1),
+              name: nameVal,
+              variant: 'Tiêu chuẩn',
+              sku: skuVal,
+              barcode: inputs[2]?.value.trim() || '8936017999999',
+              unit: inputs[3]?.value.trim() || 'Cái',
+              groupType: 'Thành phẩm',
+              category: 'Áo phông Cotton Basic',
+              brand: 'Canifa',
+              costPrice: parseFloat(inputs[6]?.value.replace(/,/g, '')) || 120000,
+              importPrice: parseFloat(inputs[6]?.value.replace(/,/g, '')) || 120000,
+              sellPrice: parseFloat(inputs[4]?.value.replace(/,/g, '')) || 299000,
+              stock: parseInt(inputs[8]?.value, 10) || 0,
+              available: parseInt(inputs[8]?.value, 10) || 0,
+              minStock: 20,
+              maxStock: 500,
+              location: 'Khu C - Kệ 01 (Thành phẩm Áo)',
+              manageBatch: false,
+              createdDate: '14/10/2026',
+              tags: ['#canifa']
+            };
+            st.products.unshift(newP);
+            CanifaStore.save();
+            CanifaUI.showToast('Đã thêm sản phẩm mới thành công!');
+            setTimeout(() => window.location.href = 'products_list.html', 600);
+          };
+        }
+      } else if (fnName === 'product_detail.html') {
+        const params = new URLSearchParams(window.location.search);
+        const prodId = params.get('id');
+        const st = CanifaStore.getState();
+        const prod = st.products.find(p => p.id === prodId) || st.products.find(p => p.sku === 'B123') || st.products[0];
+        if (prod) {
+          const titleEl = document.querySelector('h1.page-title');
+          if (titleEl) titleEl.innerText = prod.name;
+          const inputs = document.querySelectorAll('.input-control');
+          if (inputs[0]) inputs[0].value = prod.name;
+          if (inputs[1]) inputs[1].value = prod.sku;
+          if (inputs[2]) inputs[2].value = prod.barcode || '';
+          if (inputs[3]) inputs[3].value = prod.unit;
+          if (inputs[4]) inputs[4].value = Number(prod.sellPrice).toLocaleString();
+          if (inputs[6]) inputs[6].value = Number(prod.costPrice).toLocaleString();
+          const saveBtn = document.querySelector('.btn-save-disabled');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.style.cssText = 'background:#0088ff;color:#fff;border:none;cursor:pointer;';
+            saveBtn.onclick = () => {
+              if (!inputs[0].value.trim()) {
+                CanifaUI.showToast('Tên sản phẩm (*) không được để trống!', true);
+                return;
+              }
+              prod.name = inputs[0].value.trim();
+              prod.sku = inputs[1].value.trim();
+              prod.unit = inputs[3].value.trim();
+              CanifaStore.save();
+              CanifaUI.showToast('Đã lưu cập nhật thông tin sản phẩm!');
+            };
+          }
+        }
+      } else if (fnName === 'create_category.html') {
+        const inp = document.querySelector('.input-control');
+        const submitBtn = document.querySelector('.btn-header-submit-disabled');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.cssText = 'background:#0088ff;color:#fff;border:none;cursor:pointer;padding:8px 16px;border-radius:6px;';
+          submitBtn.onclick = () => {
+            if (!inp || !inp.value.trim()) {
+              CanifaUI.showToast('Vui lòng nhập Tên danh mục (*)!', true);
+              return;
+            }
+            const st = CanifaStore.getState();
+            const typeVal = document.querySelector('input[name="category_type"]:checked')?.value === 'automated' ? 'Tự động' : 'Thủ công';
+            st.categories.unshift({
+              id: 'cat' + (st.categories.length + 1),
+              code: 'DM' + String(st.categories.length + 1).padStart(3, '0'),
+              name: inp.value.trim(),
+              type: typeVal,
+              qty: 0,
+              rule: typeVal === 'Tự động' ? 'Nhãn hiệu chứa từ Canifa' : '—',
+              icon: 'fa-shirt',
+              channel: 'Kho xưởng Canifa',
+              createdDate: '14/10/2026'
+            });
+            CanifaStore.save();
+            CanifaUI.showToast('Đã thêm danh mục sản phẩm mới!');
+            setTimeout(() => window.location.href = 'category_list.html', 600);
+          };
+        }
+      }
+    }
+  </script>
+</body>
+</html>

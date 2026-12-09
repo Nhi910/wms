@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thêm sản phẩm | Sapo Admin - Canifa WMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0088ff;
+      --primary-hover: #0077e6;
+      --text-main: #0f1824;
+      --text-label: #46515f;
+      --text-muted: #747c87;
+      --border: #d3d5d7;
+      --border-light: #e8eaeb;
+      --bg-main: #f4f6f8;
+      --white: #ffffff;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 230px;
+      min-width: 230px;
+      background-color: #162235;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      user-select: none;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .top-header {
+      height: 52px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 10;
+    }
+
+    .page-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px 100px;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-back {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--white);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-label);
+      text-decoration: none;
+    }
+    .btn-back:hover { background: #f8fafc; }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-box {
+      background: var(--white);
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      padding: 24px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .card-header-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-label);
+      margin-bottom: 6px;
+    }
+
+    .form-group.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 136, 255, 0.12);
+    }
+    .form-control:disabled, .form-control[readonly] {
+      background: #f8fafc;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    textarea.form-control {
+      height: 90px;
+      resize: vertical;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .sku-rule-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .sku-rule-label {
+      font-size: 13px;
+      color: var(--text-label);
+      margin-bottom: 4px;
+    }
+    .sku-preview-code {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--success);
+      font-family: monospace;
+      letter-spacing: 0.5px;
+    }
+    .sku-rule-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .business-note-box {
+      font-size: 12.5px;
+      color: #475569;
+      background: #f1f5f9;
+      border-left: 3px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .sticky-footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 230px;
+      right: 0;
+      height: 56px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 32px;
+      gap: 12px;
+      z-index: 20;
+    }
+
+    .btn-secondary {
+      padding: 9px 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-label);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { background: #f8fafc; }
+
+    .btn-primary {
+      padding: 9px 24px;
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .variant-pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .variant-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; cursor: pointer; background: #fff; user-select: none; transition: all 0.15s; }
+    .variant-pill:hover { border-color: var(--primary); }
+    .variant-pill.checked { background: #eef6ff; border-color: var(--primary); color: #0070f3; font-weight: 600; }
+    .variant-pill input { accent-color: var(--primary); cursor: pointer; }
+    .variant-matrix-wrap { border: 1px solid var(--border-light); border-radius: 8px; overflow-x: auto; margin-top: 10px; }
+    .variant-matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .variant-matrix-table th { background: #f8fafc; padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text-label); white-space: nowrap; }
+    .variant-matrix-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+    .variant-matrix-table tr:last-child td { border-bottom: none; }
+    .matrix-input { height: 32px; border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; font-size: 13px; width: 100%; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div style="font-weight: 600; font-size: 14px; color: var(--text-label);">
+        <i class="fa-solid fa-box-archive" style="margin-right: 6px; color: var(--primary);"></i> Thêm SKU sản phẩm mới
+      </div>
+      <div class="header-actions" style="display: flex; align-items: center; gap: 16px;">
+        <div class="noti-badge-container"></div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="page-title-row" style="max-width: 820px; margin: 0 auto 20px;">
+        <a href="products_list.html" class="btn-back" title="Quay lại danh sách sản phẩm"><i class="fa-solid fa-arrow-left"></i></a>
+        <h1 class="page-title">Thêm sản phẩm mới</h1>
+      </div>
+
+      <div class="card-box">
+        <h2 class="card-header-title">Thông tin SKU</h2>
+        <div class="card-subtitle">Thông tin quản lý SKU sản phẩm trong hệ thống Canifa WMS.</div>
+
+        <!-- Tên sản phẩm/mẫu * -->
+        <div class="form-group">
+          <label>Tên sản phẩm/mẫu <span style="color: red;">*</span></label>
+          <input type="text" id="inpProdName" class="form-control" placeholder="Ví dụ: Áo thun cotton basic" oninput="updateSkuPreview()">
+        </div>
+
+        <!-- Danh mục * & Đơn vị tính -->
+        <div class="form-group two-col">
+          <div>
+            <label>Danh mục <span style="color: red;">*</span></label>
+            <select id="selCategory" class="form-control" onchange="onCategoryChange()"></select>
+          </div>
+          <div>
+            <label>Đơn vị tính (từ danh mục)</label>
+            <input type="text" id="inpUnit" class="form-control" value="Cái" readonly>
+          </div>
+        </div>
+
+        <!-- Mã mẫu * & Đơn giá vốn mặc định -->
+        <div class="form-group two-col">
+          <div>
+            <label>Mã mẫu <span style="color: red;">*</span></label>
+            <input type="text" id="inpModelCode" class="form-control" placeholder="0001" maxlength="4" value="0001" oninput="this.value = this.value.replace(/[^0-9]/g, ''); updateSkuPreview();">
+            <div class="field-hint">4 chữ số (0001 - 9999)</div>
+          </div>
+          <div>
+            <label>Đơn giá vốn tham chiếu mặc định (₫)</label>
+            <input type="text" id="inpCostPrice" class="form-control" placeholder="120,000" value="120,000" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+            <div class="field-hint">Giá vốn tham chiếu áp dụng nhanh cho các biến thể</div>
+          </div>
+        </div>
+
+        <!-- Kệ chính mặc định * + Áp dụng tất cả -->
+        <div class="form-group">
+          <label>Kệ chính mặc định <span style="color: red;">*</span></label>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <select id="selPrimaryShelf" class="form-control" style="flex: 1;">
+              <!-- Tự động nạp các kệ từ A01 đến D05 (cấm chọn E01) -->
+            </select>
+            <button type="button" class="btn-secondary" onclick="applyDefaultsToMatrix()" style="white-space: nowrap; height: 40px;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary); margin-right: 4px;"></i> Áp dụng tất cả
+            </button>
+          </div>
+          <div class="field-hint">Chỉ chọn kệ thuộc khu A–D, không chọn E01. Bấm "Áp dụng tất cả" để đồng bộ Kệ & Đơn giá xuống bảng biến thể bên dưới.</div>
+        </div>
+
+        <!-- Chọn nhiều Màu (từ danh mục) -->
+        <div class="form-group">
+          <label>Màu sắc (chọn một hoặc nhiều màu từ danh mục) <span style="color: red;">*</span></label>
+          <div class="variant-pill-group" id="colorMultiContainer"></div>
+        </div>
+
+        <!-- Chọn nhiều Size (từ danh mục) -->
+        <div class="form-group">
+          <label>Kích cỡ / Size (chọn một hoặc nhiều size từ danh mục) <span style="color: red;">*</span></label>
+          <div class="variant-pill-group" id="sizeMultiContainer"></div>
+        </div>
+
+        <!-- Box hiển thị SKU mẫu & Ma trận biến thể -->
+        <div class="sku-rule-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <div class="sku-rule-label">Quy tắc tạo SKU (<span id="lblMatrixCount">0</span> biến thể mới được chọn)</div>
+              <div class="sku-preview-code" id="boxSkuPreview">AO-0001-DE-M</div>
+            </div>
+            <div class="sku-rule-desc">Danh mục – Mã mẫu – Mã màu – Size</div>
+          </div>
+        </div>
+
+        <!-- Bảng xem trước ma trận biến thể (Shopee Seller style) -->
+        <div class="form-group">
+          <label>Danh sách biến thể SKU sẽ tạo</label>
+          <div class="variant-matrix-wrap">
+            <table class="variant-matrix-table">
+              <thead>
+                <tr>
+                  <th style="width: 36px; text-align: center;"><input type="checkbox" id="chkMatrixAll" checked onchange="toggleAllMatrixRows(this.checked)"></th>
+                  <th>Mã SKU</th>
+                  <th>Phân loại (Màu / Size)</th>
+                  <th style="width: 170px;">Kệ chính</th>
+                  <th style="width: 140px;">Đơn giá vốn (₫)</th>
+                  <th style="width: 100px; text-align: center;">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyVariantMatrix"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Khối Hình ảnh sản phẩm theo Mẫu & Màu -->
+        <div class="form-group">
+          <label>Hình ảnh sản phẩm (theo Mẫu &amp; Màu — JPG/PNG/WEBP, tối đa 2MB)</label>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 8px;" id="createProductImageGrid"></div>
+          <div class="field-hint">Ảnh gắn theo màu (các size cùng màu dùng chung). Ảnh đại diện mẫu là ảnh dự phòng nếu màu chưa có ảnh.</div>
+        </div>
+
+        <!-- Mô tả -->
+        <div class="form-group">
+          <label>Mô tả</label>
+          <textarea id="inpDesc" class="form-control" placeholder="Mô tả tùy chọn..."></textarea>
+        </div>
+
+        <!-- Ghi chú nghiệp vụ Canifa WMS -->
+        <div class="business-note-box">
+          <i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 4px;"></i>
+          <strong>Quy tắc hệ thống:</strong> Khi lưu: tồn khả dụng = 0, hàng lỗi = 0, chưa sinh ID vật lý, giá vốn được hình thành từ giao dịch kho, không nhập trực tiếp tại đây.
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER ACTIONS -->
+    <div class="sticky-footer-bar">
+      <a href="products_list.html" class="btn-secondary">Hủy</a>
+      <button class="btn-primary" onclick="saveNewProduct()">
+        <i class="fa-solid fa-check"></i> Lưu sản phẩm
+      </button>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    const SHELVES = [
+      { code: 'A01', zone: 'A', name: 'A01 — Kệ Áo 01' },
+      { code: 'A02', zone: 'A', name: 'A02 — Kệ Áo 02' },
+      { code: 'A03', zone: 'A', name: 'A03 — Kệ Áo 03' },
+      { code: 'A04', zone: 'A', name: 'A04 — Kệ Áo 04' },
+      { code: 'A05', zone: 'A', name: 'A05 — Kệ Áo 05' },
+      { code: 'A06', zone: 'A', name: 'A06 — Kệ Áo 06' },
+      { code: 'B01', zone: 'B', name: 'B01 — Kệ Quần 01' },
+      { code: 'B02', zone: 'B', name: 'B02 — Kệ Quần 02' },
+      { code: 'B03', zone: 'B', name: 'B03 — Kệ Quần 03' },
+      { code: 'B04', zone: 'B', name: 'B04 — Kệ Quần 04' },
+      { code: 'B05', zone: 'B', name: 'B05 — Kệ Quần 05' },
+      { code: 'C01', zone: 'C', name: 'C01 — Kệ Váy đầm 01' },
+      { code: 'C02', zone: 'C', name: 'C02 — Kệ Váy đầm 02' },
+      { code: 'C03', zone: 'C', name: 'C03 — Kệ Váy đầm 03' },
+      { code: 'C04', zone: 'C', name: 'C04 — Kệ Váy đầm 04' },
+      { code: 'D01', zone: 'D', name: 'D01 — Kệ Phụ kiện 01' },
+      { code: 'D02', zone: 'D', name: 'D02 — Kệ Phụ kiện 02' },
+      { code: 'D03', zone: 'D', name: 'D03 — Kệ Phụ kiện 03' },
+      { code: 'D04', zone: 'D', name: 'D04 — Kệ Phụ kiện 04' },
+      { code: 'D05', zone: 'D', name: 'D05 — Kệ Phụ kiện 05' }
+    ];
+
+    let selectedColors = [];
+    let selectedSizes = [];
+    let matrixOverrides = {}; // { [sku]: { enabled, shelf, costPrice } }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('products', 'products_list');
+      loadCategoriesDropdown();
+      onCategoryChange();
+    });
+
+    function loadCategoriesDropdown() {
+      const st = CanifaStore.getState();
+      const cats = (st.categories || []).filter(c => c.status !== 'inactive');
+      const sel = document.getElementById('selCategory');
+      sel.innerHTML = cats.map(c =>
+        `<option value="${c.code}" data-name="${c.name}" data-zone="${c.zone || 'A'}" data-unit="${c.defaultUnit || c.unit || 'Cái'}">${c.name} (${c.code})</option>`
+      ).join('');
+    }
+
+    function onCategoryChange() {
+      const selCat = document.getElementById('selCategory');
+      const catCode = selCat.value;
+      const cat = CanifaStore.getCategoryByCodeOrName(catCode);
+
+      // Nạp Màu đúng theo danh mục (multi-select)
+      const rawColors = (cat && Array.isArray(cat.suggestedColors) && cat.suggestedColors.length > 0)
+        ? cat.suggestedColors
+        : ['DE — Đen', 'TR — Trắng', 'XA — Xanh', 'DO — Đỏ'];
+      const colorOptions = rawColors.map(rc => CanifaStore.parseColorOption(rc));
+      selectedColors = colorOptions.length > 0 ? [colorOptions[0]] : [];
+      renderColorPills(colorOptions);
+
+      // Nạp Size đúng theo danh mục (multi-select)
+      const rawSizes = (cat && Array.isArray(cat.suggestedSizes) && cat.suggestedSizes.length > 0)
+        ? cat.suggestedSizes
+        : ['S', 'M', 'L', 'XL'];
+      selectedSizes = rawSizes.includes('M') ? ['M'] : (rawSizes.length > 0 ? [rawSizes[0]] : []);
+      renderSizePills(rawSizes);
+
+      // Nạp Đơn vị tính đúng theo danh mục
+      document.getElementById('inpUnit').value = (cat && (cat.defaultUnit || cat.unit)) || 'Cái';
+
+      filterShelvesByCategory();
+      matrixOverrides = {};
+      updateSkuPreview();
+    }
+
+    function renderColorPills(colorOptions) {
+      const box = document.getElementById('colorMultiContainer');
+      box.innerHTML = colorOptions.map(c => {
+        const isChk = selectedColors.some(sc => sc.code === c.code);
+        return `
+          <label class="variant-pill ${isChk ? 'checked' : ''}">
+            <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleColorOption('${c.code}', '${encodeURIComponent(c.name)}', '${encodeURIComponent(c.label)}', this.checked)">
+            <span>${c.label}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleColorOption(code, encName, encLabel, checked) {
+      const name = decodeURIComponent(encName);
+      const label = decodeURIComponent(encLabel);
+      if (checked) {
+        if (!selectedColors.some(c => c.code === code)) selectedColors.push({ code, name, label });
+      } else {
+        selectedColors = selectedColors.filter(c => c.code !== code);
+      }
+      const cat = CanifaStore.getCategoryByCodeOrName(document.getElementById('selCategory').value);
+      const rawColors = (cat && Array.isArray(cat.suggestedColors) && cat.suggestedColors.length > 0) ? cat.suggestedColors : ['DE — Đen', 'TR — Trắng'];
+      renderColorPills(rawColors.map(rc => CanifaStore.parseColorOption(rc)));
+      updateSkuPreview();
+    }
+
+    function renderSizePills(rawSizes) {
+      const box = document.getElementById('sizeMultiContainer');
+      box.innerHTML = rawSizes.map(sz => {
+        const isChk = selectedSizes.includes(sz);
+        return `
+          <label class="variant-pill ${isChk ? 'checked' : ''}">
+            <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleSizeOption('${sz}', this.checked)">
+            <span>${sz === 'FREE' ? 'FreeSize' : sz}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleSizeOption(sz, checked) {
+      if (checked) {
+        if (!selectedSizes.includes(sz)) selectedSizes.push(sz);
+      } else {
+        selectedSizes = selectedSizes.filter(s => s !== sz);
+      }
+      const cat = CanifaStore.getCategoryByCodeOrName(document.getElementById('selCategory').value);
+      const rawSizes = (cat && Array.isArray(cat.suggestedSizes) && cat.suggestedSizes.length > 0) ? cat.suggestedSizes : ['S', 'M', 'L', 'XL'];
+      renderSizePills(rawSizes);
+      updateSkuPreview();
+    }
+
+    function filterShelvesByCategory() {
+      const selCat = document.getElementById('selCategory');
+      const cat = CanifaStore.getCategoryByCodeOrName(selCat.value);
+      let targetZone = (cat && cat.zone) ? cat.zone : 'A';
+      if (!cat) {
+        if (selCat.value === 'QU') targetZone = 'B';
+        else if (selCat.value === 'VD') targetZone = 'C';
+        else if (selCat.value === 'PK') targetZone = 'D';
+      }
+
+      const shelfSelect = document.getElementById('selPrimaryShelf');
+      shelfSelect.innerHTML = SHELVES.map(s => {
+        const isMatch = s.zone === targetZone;
+        return `<option value="${s.code}" ${isMatch ? 'selected' : ''}>${s.name}</option>`;
+      }).join('');
+    }
+
+    function getMatrixRows() {
+      const cat = document.getElementById('selCategory').value || 'AO';
+      let model = (document.getElementById('inpModelCode').value || '').trim();
+      if (!model) model = '0001';
+      model = model.padStart(4, '0').slice(-4);
+      const defaultShelf = document.getElementById('selPrimaryShelf').value || 'A01';
+      const defaultCost = parseFloat((document.getElementById('inpCostPrice')?.value || '120000').replace(/,/g, '')) || 120000;
+      const st = CanifaStore.getState();
+      const existingSet = new Set((st.products || []).map(p => p.sku));
+
+      const rows = [];
+      selectedColors.forEach(col => {
+        selectedSizes.forEach(sz => {
+          const sku = `${cat}-${model}-${col.code}-${sz}`;
+          const exists = existingSet.has(sku);
+          const ov = matrixOverrides[sku] || {};
+          rows.push({
+            sku,
+            model,
+            colorCode: col.code,
+            colorName: col.name,
+            size: sz,
+            exists,
+            enabled: exists ? false : (ov.enabled !== undefined ? ov.enabled : true),
+            shelf: ov.shelf || defaultShelf,
+            costPrice: ov.costPrice !== undefined ? ov.costPrice : defaultCost
+          });
+        });
+      });
+      return rows;
+    }
+
+    function updateSkuPreview() {
+      const rows = getMatrixRows();
+      const firstSku = rows.length > 0 ? rows[0].sku : 'AO-0001-DE-M';
+      document.getElementById('boxSkuPreview').innerText = rows.length > 1 ? `${firstSku} (+${rows.length - 1} SKU khác)` : firstSku;
+
+      const tbody = document.getElementById('tbodyVariantMatrix');
+      if (rows.length === 0) {
+        document.getElementById('lblMatrixCount').innerText = '0';
+        tbody.innerHTML = `<tr><td colspan="6" style="padding: 24px; text-align: center; color: var(--text-muted);">Vui lòng chọn ít nhất 1 Màu và 1 Size từ danh mục ở trên</td></tr>`;
+        return;
+      }
+
+      const activeNewCount = rows.filter(r => !r.exists && r.enabled).length;
+      document.getElementById('lblMatrixCount').innerText = String(activeNewCount);
+      renderCreateImageGrid();
+
+      tbody.innerHTML = rows.map(r => `
+        <tr style="${r.exists ? 'background:#f8fafc;color:var(--text-muted);' : ''}">
+          <td style="text-align: center;">
+            <input type="checkbox" ${r.enabled ? 'checked' : ''} ${r.exists ? 'disabled' : ''} onchange="setMatrixRowField('${r.sku}', 'enabled', this.checked)">
+          </td>
+          <td><strong style="font-family:monospace;color:${r.exists ? 'var(--text-muted)' : 'var(--primary)'};">${r.sku}</strong></td>
+          <td>${r.colorName} / ${r.size === 'FREE' ? 'FreeSize' : 'Size ' + r.size}</td>
+          <td>
+            <select class="matrix-input" ${r.exists ? 'disabled' : ''} onchange="setMatrixRowField('${r.sku}', 'shelf', this.value)">
+              ${SHELVES.map(s => `<option value="${s.code}" ${s.code === r.shelf ? 'selected' : ''}>${s.code}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <input type="number" min="0" class="matrix-input" style="text-align:right;" value="${r.costPrice}" ${r.exists ? 'disabled' : ''} onchange="setMatrixRowField('${r.sku}', 'costPrice', Number(this.value) || 0)">
+          </td>
+          <td style="text-align: center;">
+            ${r.exists
+              ? '<span style="font-size:11.5px;padding:2px 8px;border-radius:10px;background:#ffe3e3;color:#c92a2a;font-weight:600;">Đã tồn tại</span>'
+              : '<span style="font-size:11.5px;padding:2px 8px;border-radius:10px;background:#e6fcf5;color:#0ca678;font-weight:600;">Mới</span>'}
+          </td>
+        </tr>
+      `).join('');
+      return firstSku;
+    }
+
+    let pendingImages = {}; // { [colorCode or '--']: { dataUrl, fileName, mime, sizeBytes } }
+
+    function renderCreateImageGrid() {
+      const box = document.getElementById('createProductImageGrid');
+      if (!box) return;
+      const canEdit = CanifaStore.canManageProductsAndCategories();
+      const slots = [{ code: '--', label: 'Ảnh đại diện mẫu' }, ...selectedColors.map(c => ({ code: c.code, label: `Màu ${c.name} (${c.code})` }))];
+      box.innerHTML = slots.map(sl => {
+        const img = pendingImages[sl.code];
+        return `
+          <div style="border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #fafbfc; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-label); text-align: center;">${sl.label}</div>
+            ${img
+              ? `<img src="${img.dataUrl}" style="width: 76px; height: 76px; border-radius: 6px; object-fit: cover; border: 1px solid #d9dde3;">`
+              : `<div style="width: 76px; height: 76px; border-radius: 6px; background: #e9ecef; color: #8f959e; display: flex; align-items: center; justify-content: center; font-size: 24px;"><i class="fa-regular fa-image"></i></div>`}
+            ${canEdit ? `
+              <div style="display: flex; gap: 6px;">
+                <label style="font-size: 12px; color: var(--primary); cursor: pointer; font-weight: 500;">
+                  ${img ? 'Thay' : 'Tải lên'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleCreateImagePick('${sl.code}', this)">
+                </label>
+                ${img ? `<span style="font-size: 12px; color: var(--danger); cursor: pointer; font-weight: 500;" onclick="deleteCreateImage('${sl.code}')">Xóa</span>` : ''}
+              </div>
+            ` : '<span style="font-size:11px;color:var(--text-muted);">Chỉ xem</span>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleCreateImagePick(colorCode, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        CanifaUI.showToast('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP!', true);
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        CanifaUI.showToast('Dung lượng ảnh tối đa là 2MB!', true);
+        return;
+      }
+      const previewUrl = URL.createObjectURL(file);
+      pendingImages[colorCode] = { file, dataUrl: previewUrl, fileName: file.name, mime: file.type, sizeBytes: file.size };
+      renderCreateImageGrid();
+    }
+
+    function deleteCreateImage(colorCode) {
+      delete pendingImages[colorCode];
+      renderCreateImageGrid();
+    }
+
+    function setMatrixRowField(sku, field, val) {
+      if (!matrixOverrides[sku]) matrixOverrides[sku] = {};
+      matrixOverrides[sku][field] = val;
+      if (field === 'enabled') {
+        const rows = getMatrixRows();
+        document.getElementById('lblMatrixCount').innerText = String(rows.filter(r => !r.exists && r.enabled).length);
+      }
+    }
+
+    function toggleAllMatrixRows(checked) {
+      getMatrixRows().forEach(r => {
+        if (!r.exists) {
+          if (!matrixOverrides[r.sku]) matrixOverrides[r.sku] = {};
+          matrixOverrides[r.sku].enabled = checked;
+        }
+      });
+      updateSkuPreview();
+    }
+
+    function applyDefaultsToMatrix() {
+      const defaultShelf = document.getElementById('selPrimaryShelf').value || 'A01';
+      const defaultCost = parseFloat((document.getElementById('inpCostPrice')?.value || '120000').replace(/,/g, '')) || 120000;
+      getMatrixRows().forEach(r => {
+        if (!r.exists) {
+          if (!matrixOverrides[r.sku]) matrixOverrides[r.sku] = {};
+          matrixOverrides[r.sku].shelf = defaultShelf;
+          matrixOverrides[r.sku].costPrice = defaultCost;
+        }
+      });
+      updateSkuPreview();
+      CanifaUI.showToast(`Đã áp dụng kệ ${defaultShelf} và giá vốn ${defaultCost.toLocaleString()}₫ cho tất cả biến thể!`);
+    }
+
+    async function saveNewProduct() {
+      const name = document.getElementById('inpProdName').value.trim();
+      if (!name) {
+        CanifaUI.showToast('Vui lòng nhập Tên sản phẩm/mẫu (*)!', true);
+        document.getElementById('inpProdName').focus();
+        return;
+      }
+
+      let model = (document.getElementById('inpModelCode').value || '').trim();
+      if (!model || model.length !== 4) {
+        CanifaUI.showToast('Mã mẫu phải gồm đúng 4 chữ số (ví dụ: 0001)!', true);
+        document.getElementById('inpModelCode').focus();
+        return;
+      }
+
+      const toCreate = getMatrixRows().filter(r => !r.exists && r.enabled);
+      if (toCreate.length === 0) {
+        CanifaUI.showToast('Vui lòng chọn ít nhất 1 biến thể SKU mới chưa tồn tại để lưu!', true);
+        return;
+      }
+
+      const st = CanifaStore.getState();
+      const catEl = document.getElementById('selCategory');
+      const catCode = catEl.value;
+      const catName = catEl.options[catEl.selectedIndex].getAttribute('data-name') || catCode;
+      const unitVal = document.getElementById('inpUnit').value.trim() || 'Cái';
+      const desc = document.getElementById('inpDesc').value.trim();
+      const createdSkus = [];
+
+      toCreate.forEach((r, idx) => {
+        const newProd = {
+          id: 'p_' + Date.now() + '_' + idx,
+          sku: r.sku,
+          code: r.sku,
+          name: name,
+          model_code: r.model,
+          color_code: r.colorCode,
+          size: r.size,
+          variant: `${r.colorName} / ${r.size === 'FREE' ? 'FreeSize' : 'Size ' + r.size}`,
+          category: catName,
+          categoryCode: catCode,
+          groupType: 'Thành phẩm',
+          unit: unitVal,
+          primary_shelf_id: r.shelf,
+          location: r.shelf,
+          description: desc,
+          status: 'active',
+          stock: 0,
+          available: 0,
+          defective: 0,
+          minStock: 5,
+          costPrice: r.costPrice,
+          importPrice: r.costPrice,
+          sellPrice: 0,
+          createdDate: new Date().toLocaleDateString('vi-VN')
+        };
+        st.products.unshift(newProd);
+        createdSkus.push(r.sku);
+      });
+
+      const modelKey = `${catCode}-${model.padStart(4, '0').slice(-4)}`;
+      const imgKeys = Object.keys(pendingImages);
+      if (imgKeys.length && /^https?:/.test(location.protocol)) {
+        try {
+          for (const cCode of imgKeys) {
+            const img = pendingImages[cCode];
+            if (img.file) await CanifaAPI.uploadImage(modelKey, cCode, img.file);
+          }
+          await CanifaStore.syncImagesFromBE();
+        } catch (err) {
+          CanifaUI.showToast(err.message || 'Tạo SKU thành công nhưng tải ảnh lên server thất bại!', true);
+        }
+      } else {
+        imgKeys.forEach(cCode => {
+          const img = pendingImages[cCode];
+          CanifaStore.setProductImage(modelKey, cCode, img.dataUrl, { fileName: img.fileName, mime: img.mime, sizeBytes: img.sizeBytes });
+        });
+      }
+
+      CanifaStore.evaluateLowStock(createdSkus, false);
+      CanifaStore.save();
+
+      CanifaUI.showToast(`Đã thêm thành công ${createdSkus.length} SKU mới cho mẫu "${name}"!`);
+      setTimeout(() => {
+        window.location.href = 'products_list.html';
+      }, 700);
+    }
+  </script>
+</body>
+</html>

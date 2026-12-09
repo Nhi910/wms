@@ -1,0 +1,15 @@
+oke, nhưng cần tinh chỉnh, giữ nguyên code hiện tại nhưng chỉnh sửa các điểm sau: 
+- oke, giờ chuyển qua màn hình nhập hàng nhé. Đảm bảo các quy tắc khi code
+- ĐỒng nhất UI với cái file trước. thanh side bar chỉ giữ Tổng quan, Sản phẩm, Quản lý kho, Báo cáo, Cấu hình)
+- Các icon/nút/element thể hiện tính năng cần phải code luôn logic để dùng/thao tác logic được với dữ liệu mẫu tĩnh có sẵn do bạn nhập vào (tối thiểu là 10 bản ghi). Nếu không rõ phần nào thì bạn hãy hỏi lại trước khi code để tôi cung cấp logic, hình ảnh cho tính năng đó 
+- Liên kết file code mới với những file code đã làm, đảm bảo chúng đươc liên kết với nhau để tôi có thể chuyển qua lại được giữa các module 
+- Các bộ lọc, filter khá giống nhau nên bạn có thể dùng logic chung nếu module đó có các phần này
+- Hình ảnh được cung cấp nếu ở trạng thái đã được tích/chọn/ không phải trạng thái mặc định thì là bạn phải code ra màn mặc định chưa chọn gì. Ảnh được chọn trước để bạn nắm được logic khi có lựa chọn ở các mục đó thôi, chứ không phải giá trị mặc định 
+- Đảm bảo các logic cơ bản như số không âm, số có dấu chia đơn vị,... được hoạt động đầy đủ 
+- Các mục dropdown phải lấy từ dữ liệu mẫu là các bản ghi có ở hệ thống chứ kp theo ảnh
+- Tôi muốn có 30 bản ghi, để kiêm tra được việc chueyẻn trang. Cũng như các dữ liệu phải khác nhau để đảm bảo tôi dùng được các bộ lọc khác nhau 
+- Phần điều chỉnh cột cũng chưa hoạt động, bỏ tích thì chưua biến mất ở cột hiển thị. Cột hiển thị thì không kéo thả sắp xếp dược
+- Phần xuất/nhập file cũng chưa hoạt động
+- Mọi thao tác cần có thông báo đẩy hiện lên thông báo thành công/thất bại
+- Tôi cung cấp thêm ảnh để b có thêm logic nhé, bạn phải đặt ra các câu hỏi như 1 tester khi code lên hệ thống để code chuẩn hơn như màn này đã đủ logic chưa? logic nào đã đúng chưa? Dữ liệu này lấy ở đâu? Lấy rồi dữ liệu di chuyển ntn? Tại sao lại có chức năng này - chức năng để làm gì?,...... không đủ thông tin để kết luận thì hỏi tôi nhé
+

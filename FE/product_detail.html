@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết sản phẩm | Canifa WMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0088ff;
+      --primary-hover: #0077e6;
+      --text-main: #0f1824;
+      --text-label: #46515f;
+      --text-muted: #747c87;
+      --text-placeholder: #a3a8af;
+      --border: #d3d5d7;
+      --border-light: #e8eaeb;
+      --bg-main: #f4f6f8;
+      --white: #ffffff;
+      --success: #10b981;
+      --success-bg: #e6fcf5;
+      --warning: #f59f00;
+      --warning-bg: #fff9db;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --info: #0ea5e9;
+      --info-bg: #e0f2fe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 230px;
+      min-width: 230px;
+      background-color: #162235;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      user-select: none;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .top-header {
+      height: 52px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 10;
+    }
+
+    .page-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 28px 80px;
+    }
+
+    .page-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+
+    .page-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-back {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--white);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-label);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-back:hover { background: #f8fafc; }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge-sku {
+      background: #f1f5f9;
+      color: #334155;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .badge-status.active {
+      background: var(--success-bg);
+      color: #0ca678;
+    }
+    .badge-status.inactive {
+      background: #f1f3f5;
+      color: #868e96;
+    }
+
+    .page-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-default {
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--text-label);
+    }
+    .btn-default:hover { background: #f8fafc; border-color: #b0b5ba; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-danger-outline {
+      background: var(--white);
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+    .btn-danger-outline:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      border-color: var(--border);
+      color: var(--text-placeholder);
+    }
+
+    /* GRID & CARDS */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-box {
+      background: var(--white);
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-label);
+      margin-bottom: 6px;
+    }
+    .form-group.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      min-width: 0;
+    }
+    .form-group.two-col > div {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .form-group.three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      min-width: 0;
+    }
+    .form-group.three-col > div {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 136, 255, 0.12);
+    }
+    .form-control[readonly], .form-control:disabled {
+      background: #f8fafc;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    textarea.form-control {
+      height: 80px;
+      resize: vertical;
+    }
+
+    /* KPI METRICS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .kpi-val.good { color: #0ca678; }
+    .kpi-val.defective { color: #e03131; }
+    .kpi-val.incoming { color: #1971c2; }
+    .kpi-val.issued { color: #7048e8; }
+
+    /* TABLE */
+    .table-container {
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      overflow-x: auto;
+      background: #fff;
+    }
+    .tbl-data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    .tbl-data th {
+      background: #f8fafc;
+      padding: 10px 14px;
+      font-weight: 600;
+      color: var(--text-label);
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .tbl-data td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .tbl-data tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge-unit {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-unit.GOOD { background: #e6fcf5; color: #0ca678; }
+    .badge-unit.DEFECTIVE { background: #fee2e2; color: #dc2626; }
+    .badge-unit.ISSUED { background: #e0f2fe; color: #0284c7; }
+    .badge-unit.RETURNED { background: #f3f4f6; color: #4b5563; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 8px;
+      width: 520px;
+      max-width: 95vw;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      overflow: hidden;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 20px;
+    }
+    .modal-footer {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR (Standard Canifa WMS) -->
+  <aside class="sidebar"></aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-wrapper">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div style="font-size: 13.5px; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+        <a href="products_list.html" style="color: var(--text-muted); text-decoration: none;">Sản phẩm</a>
+        <i class="fa-solid fa-chevron-right" style="font-size: 11px;"></i>
+        <span style="color: var(--text-main); font-weight: 600;">Chi tiết SKU</span>
+      </div>
+      <div class="header-actions" style="display: flex; align-items: center; gap: 16px;">
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: #64748b;"></i>
+          <span class="noti-badge" style="position: absolute; top: -6px; right: -6px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px;">0</span>
+        </div>
+        <div class="user-profile" style="display: flex; align-items: center; gap: 8px; cursor: pointer;"></div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTAINER -->
+    <div class="page-container">
+      
+      <!-- HEADER ROW -->
+      <div class="page-header-row">
+        <div class="page-header-left">
+          <a href="products_list.html" class="btn-back" title="Quay lại danh sách sản phẩm">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+          <div class="title-block">
+            <div class="title-row">
+              <h1 class="page-title" id="lblTitleName">Đang tải sản phẩm...</h1>
+              <span class="badge-sku" id="lblTitleSku">SKU</span>
+              <span class="badge-status active" id="lblTitleStatus">Sử dụng</span>
+            </div>
+            <div style="font-size: 12.5px; color: var(--text-muted);" id="lblTitleSubtitle">
+              Đơn vị quản lý: Cái | Vị trí: <strong id="lblTitleLocation">A01</strong> | Tạo ngày: <span id="lblTitleDate">--/--/----</span>
+            </div>
+            <div style="font-size: 12.5px; color: #dc2626; font-weight: 500; margin-top: 4px;">
+              <i class="fa-solid fa-triangle-exclamation" style="margin-right: 4px;"></i> Sản phẩm đã phát sinh giao dịch không được phép xóa vật lý
+            </div>
+          </div>
+        </div>
+
+        <div class="page-header-actions">
+          <button class="btn btn-default" id="btnToggleStatus" onclick="openToggleStatusModal()">
+            <i class="fa-solid fa-power-off"></i> <span id="lblToggleBtnText">Ngưng sử dụng</span>
+          </button>
+          <button class="btn btn-danger-outline" id="btnDeleteProd" onclick="handleDeleteProduct()">
+            <i class="fa-solid fa-trash-can"></i> Xóa
+          </button>
+          <button class="btn btn-primary" onclick="saveProductChanges()">
+            <i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN GRID -->
+      <div class="detail-grid">
+        
+        <!-- LEFT: SKU FORM ATTRIBUTES -->
+        <div>
+          <div class="card-box">
+            <div class="card-title">
+              <span><i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 8px;"></i>Thông tin mẫu & SKU chuẩn V4</span>
+              <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">Quy cách: {Nhóm}-{Mẫu}-{Màu}-{Size}</span>
+            </div>
+
+            <div class="form-group">
+              <label>Tên sản phẩm / Tên mẫu (*)</label>
+              <input type="text" class="form-control" id="inpProdName" placeholder="Nhập tên sản phẩm...">
+            </div>
+
+            <div class="form-group two-col">
+              <div>
+                <label>Mã SKU định danh (Chuẩn V4)</label>
+                <input type="text" class="form-control" id="inpProdSku" readonly>
+              </div>
+              <div>
+                <label>Danh mục sản phẩm (*)</label>
+                <select class="form-control" id="selCategory" onchange="onDetailCategoryChange()"></select>
+              </div>
+            </div>
+
+            <div class="form-group three-col">
+              <div>
+                <label>Mã mẫu (4 số)</label>
+                <input type="text" class="form-control" id="inpModelCode" readonly>
+              </div>
+              <div>
+                <label>Mã màu (2 chữ)</label>
+                <input type="text" class="form-control" id="inpColorCode" readonly>
+              </div>
+              <div>
+                <label>Kích cỡ (Size)</label>
+                <input type="text" class="form-control" id="inpSize" readonly>
+              </div>
+            </div>
+
+            <div class="form-group two-col">
+              <div>
+                <label>Đơn giá vốn tham chiếu (₫)</label>
+                <input type="text" class="form-control" id="inpCostPrice" placeholder="Ví dụ: 120,000">
+              </div>
+              <div>
+                <label>Đơn vị tính quản lý</label>
+                <input type="text" class="form-control" id="inpUnit" value="Cái" readonly>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Kệ lưu trữ chính mặc định (*)</label>
+              <select class="form-control" id="selPrimaryShelf"></select>
+            </div>
+
+            <div class="form-group">
+              <label>Mô tả chi tiết sản phẩm</label>
+              <textarea class="form-control" id="inpDescription" placeholder="Mô tả chất liệu, tính năng lưu kho, lưu ý bảo quản..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIFECYCLE & INVENTORY METRICS -->
+        <div>
+          <!-- INVENTORY OVERVIEW -->
+          <div class="card-box">
+            <div class="card-title">
+              <span><i class="fa-solid fa-boxes-stacked" style="color: var(--primary); margin-right: 8px;"></i>Tồn kho hiện thời</span>
+            </div>
+
+            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr;">
+              <div class="kpi-card">
+                <div class="kpi-title">Tồn khả dụng</div>
+                <div class="kpi-val good" id="lblKpiAvailable">0</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Kệ chính A–D</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-title">Hàng lỗi kho</div>
+                <div class="kpi-val defective" id="lblKpiDefective">0</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Khu E01 chờ trả</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-title">Đang về (PO)</div>
+                <div class="kpi-val incoming" id="lblKpiIncoming">0</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">PO chưa nhập đủ</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-title">Đã xuất kho</div>
+                <div class="kpi-val issued" id="lblKpiIssued">0</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Xuất nội bộ & Trả</div>
+              </div>
+            </div>
+
+            <div style="background: #f8fafc; border-radius: 6px; padding: 12px; font-size: 12.5px; color: var(--text-label); line-height: 1.5; border: 1px solid #e2e8f0;">
+              <div><strong>Định mức tồn tối thiểu:</strong> 5 Cái</div>
+              <div><strong>Giá vốn bình quân:</strong> <span id="lblWeightedCost">0₫</span></div>
+              <div style="margin-top: 4px;"><strong>Quy tắc xuất kho:</strong> Tồn khả dụng từ kệ chính (A01-D05), hàng lỗi cô lập tại E01.</div>
+            </div>
+          </div>
+
+          <!-- CARD: HÌNH ẢNH SẢN PHẨM THEO MẪU & MÀU -->
+          <div class="card-box" style="margin-top: 16px;">
+            <div class="card-title">
+              <span><i class="fa-regular fa-images" style="color: var(--primary); margin-right: 8px;"></i>Hình ảnh sản phẩm (Mẫu &amp; Màu)</span>
+              <span style="font-size: 11.5px; color: var(--text-muted);">JPG/PNG/WEBP ≤ 2MB</span>
+            </div>
+            <div id="detailImageGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CARD 3: PHYSICAL PRODUCT UNITS TABLE -->
+      <div class="card-box" style="margin-bottom: 0;">
+        <div class="card-title" style="border-bottom: none; margin-bottom: 12px; padding-bottom: 0;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-barcode" style="color: var(--primary);"></i>
+            <span>Danh sách định danh</span>
+            <span class="badge-sku" id="lblUnitCount">0 cái</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <input type="text" id="inpFilterUnits" oninput="renderUnitsTable()" placeholder="Tìm theo mã ID..." class="form-control" style="width: 220px; height: 32px; font-size: 12.5px;">
+          </div>
+        </div>
+
+        <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">
+          Mỗi sản phẩm vật lý được định danh bằng mã duy nhất dạng <code>CANIFA-{SKU}-{YYMMDD}-{XXXX}</code>. Trưởng kho / BGĐ có quyền chuyển đổi chất lượng giữa <strong>Đạt chuẩn</strong> và <strong>Lỗi</strong> kèm lý do bắt buộc.
+        </div>
+
+        <div class="table-container">
+          <table class="tbl-data" id="tblUnits">
+            <thead>
+              <tr>
+                <th style="width: 45px; text-align: center;">STT</th>
+                <th>Mã ID định danh vật lý</th>
+                <th style="text-align: center;">Trạng thái chất lượng</th>
+                <th>Vị trí kệ hiện thời</th>
+                <th>Phiếu nhập</th>
+                <th>Ngày nhập</th>
+                <th style="text-align: right;">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="tblUnitsBody">
+              <tr><td colspan="7" style="text-align: center; color: var(--text-placeholder); padding: 30px;">Đang tải danh sách định danh...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: TOGGLE STATUS CONFIRMATION -->
+  <div class="modal-overlay" id="modalToggleStatus">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="lblModalToggleTitle">Xác nhận chuyển trạng thái sản phẩm</h3>
+        <i class="fa-solid fa-xmark" style="cursor: pointer; color: var(--text-muted);" onclick="closeToggleStatusModal()"></i>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; color: var(--text-main); margin-bottom: 14px;" id="lblModalToggleMsg">
+          Bạn có chắc chắn muốn thay đổi trạng thái của SKU này?
+        </p>
+        <div id="boxToggleError" style="display: none; background: #fee2e2; border: 1px solid #f87171; border-radius: 6px; padding: 12px; color: #b91c1c; font-size: 13px; line-height: 1.5;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" onclick="closeToggleStatusModal()">Đóng</button>
+        <button class="btn btn-primary" id="btnConfirmToggle" onclick="executeToggleStatus()">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE UNIT QUALITY STATUS (GOOD <-> DEFECTIVE) -->
+  <div class="modal-overlay" id="modalChangeQuality">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Điều chỉnh trạng thái chất lượng sản phẩm vật lý</h3>
+        <i class="fa-solid fa-xmark" style="cursor: pointer; color: var(--text-muted);" onclick="closeChangeQualityModal()"></i>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Mã định danh sản phẩm vật lý</label>
+          <input type="text" class="form-control" id="modalUnitCode" readonly style="font-family: monospace; font-weight: 700;">
+        </div>
+
+        <div class="form-group two-col">
+          <div>
+            <label>Trạng thái chất lượng mới (*)</label>
+            <select class="form-control" id="modalNewStatus" onchange="handleModalStatusChange()">
+              <option value="DEFECTIVE">Lỗi (Chuyển sang khu E01)</option>
+              <option value="GOOD">Đạt chuẩn (Chuyển về kệ lưu trữ)</option>
+            </select>
+          </div>
+          <div>
+            <label>Vị trí kệ chuyển đến (*)</label>
+            <select class="form-control" id="modalTargetShelf"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Lý do thay đổi trạng thái (* Bắt buộc)</label>
+          <textarea class="form-control" id="modalReason" placeholder="Nhập nguyên nhân (ví dụ: phát hiện lỗi đường may, KCS kiểm tra lại đạt chuẩn xuất...)" style="height: 70px;"></textarea>
+        </div>
+
+        <div id="boxModalQualityError" style="display: none; background: #fee2e2; border: 1px solid #f87171; border-radius: 6px; padding: 10px; color: #b91c1c; font-size: 12.5px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" onclick="closeChangeQualityModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="submitChangeQuality()">Cập nhật trạng thái</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    const ALL_SHELVES = [
+      { code: 'A01', name: 'Khu A - Kệ 01 (Áo)', zone: 'A' },
+      { code: 'A02', name: 'Khu A - Kệ 02 (Áo)', zone: 'A' },
+      { code: 'A03', name: 'Khu A - Kệ 03 (Áo)', zone: 'A' },
+      { code: 'B01', name: 'Khu B - Kệ 01 (Quần)', zone: 'B' },
+      { code: 'B02', name: 'Khu B - Kệ 02 (Quần)', zone: 'B' },
+      { code: 'C01', name: 'Khu C - Kệ 01 (Váy/Đầm)', zone: 'C' },
+      { code: 'C02', name: 'Khu C - Kệ 02 (Váy/Đầm)', zone: 'C' },
+      { code: 'D01', name: 'Khu D - Kệ 01 (Phụ kiện/Vật tư)', zone: 'D' },
+      { code: 'D02', name: 'Khu D - Kệ 02 (Phụ kiện/Vật tư)', zone: 'D' },
+      { code: 'E01', name: 'Khu E - Kệ 01 (Hàng lỗi chờ trả NCC)', zone: 'E' }
+    ];
+
+    let currentProduct = null;
+    let currentUnits = [];
+    let selectedUnitForModal = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('products', 'products_list');
+      initCategoriesDropdown();
+      initShelvesDropdown();
+      loadProductDetail();
+    });
+
+    function initCategoriesDropdown() {
+      const st = CanifaStore.getState();
+      const sel = document.getElementById('selCategory');
+      sel.innerHTML = (st.categories || []).map(c =>
+        `<option value="${c.code}" data-name="${c.name}" data-unit="${c.defaultUnit || c.unit || 'Cái'}">${c.name} (${c.code})</option>`
+      ).join('');
+    }
+
+    function renderDetailImages() {
+      const box = document.getElementById('detailImageGrid');
+      if (!box || !currentProduct) return;
+      const modelKey = CanifaStore.getProductModelKey(currentProduct);
+      const modelImgs = CanifaStore.getProductModelImages(modelKey);
+      const canEdit = CanifaStore.canManageProductsAndCategories();
+      const cc = (currentProduct.color_code || (currentProduct.sku && currentProduct.sku.includes('-') ? currentProduct.sku.split('-')[2] : '') || 'DE').toUpperCase();
+      const colLabel = (currentProduct.variant && currentProduct.variant.includes('/')) ? currentProduct.variant.split('/')[0].trim() : cc;
+
+      const colorImg = modelImgs[cc] || null;
+      const fallbackImg = modelImgs['--'] || null;
+      const activeUrl = colorImg ? colorImg.dataUrl : (fallbackImg ? fallbackImg.dataUrl : null);
+      const sourceNote = colorImg
+        ? `Ảnh theo màu ${colLabel} (${cc})`
+        : (fallbackImg ? `Đang dùng ảnh đại diện mẫu (màu ${cc} chưa có ảnh riêng)` : `Chưa có ảnh cho màu ${colLabel} (${cc})`);
+
+      box.style.display = 'flex';
+      box.style.alignItems = 'center';
+      box.style.gap = '14px';
+      box.innerHTML = `
+        <div style="flex-shrink:0;">
+          ${activeUrl
+            ? `<img src="${activeUrl}" alt="Ảnh SKU" onclick="CanifaUI.openImagePreview('${currentProduct.sku}')" title="Bấm để xem ảnh lớn" style="width: 88px; height: 88px; border-radius: 8px; object-fit: cover; border: 1px solid #d9dde3; cursor: pointer;">`
+            : `<div style="width: 88px; height: 88px; border-radius: 8px; background: #e9ecef; color: #8f959e; display: flex; align-items: center; justify-content: center; font-size: 28px;"><i class="fa-regular fa-image"></i></div>`}
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">${colLabel} (${cc})</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">${sourceNote}</div>
+          ${canEdit ? `
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <label class="btn btn-default" style="padding: 5px 12px; font-size: 12.5px; cursor: pointer;">
+                <i class="fa-solid fa-upload"></i> ${colorImg ? 'Thay ảnh màu này' : 'Tải ảnh màu này'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleDetailImagePick('${cc}', this)">
+              </label>
+              ${colorImg ? `<button type="button" class="btn btn-danger-outline" style="padding: 5px 12px; font-size: 12.5px;" onclick="handleDetailImageDelete('${cc}')"><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+            </div>
+          ` : '<span style="font-size:12px;color:var(--text-muted);">Kế toán chỉ được xem ảnh</span>'}
+        </div>
+      `;
+    }
+
+    async function handleDetailImagePick(colorCode, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file || !currentProduct) return;
+      const modelKey = CanifaStore.getProductModelKey(currentProduct);
+      if (/^https?:/.test(location.protocol)) {
+        try {
+          await CanifaAPI.uploadImage(modelKey, colorCode, file);
+          await CanifaStore.syncImagesFromBE();
+          CanifaUI.showToast('Đã tải ảnh sản phẩm lên máy chủ!');
+          renderDetailImages();
+          return;
+        } catch (err) {
+          CanifaUI.showToast(err.message || 'Lỗi tải ảnh lên máy chủ', true);
+          return;
+        }
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const res = CanifaStore.setProductImage(modelKey, colorCode, e.target.result, { fileName: file.name, mime: file.type, sizeBytes: file.size });
+        if (!res.ok) { CanifaUI.showToast(res.error, true); return; }
+        CanifaUI.showToast('Đã cập nhật ảnh sản phẩm!');
+        renderDetailImages();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleDetailImageDelete(colorCode) {
+      if (!currentProduct) return;
+      const modelKey = CanifaStore.getProductModelKey(currentProduct);
+      if (/^https?:/.test(location.protocol)) {
+        const modelImgs = CanifaStore.getProductModelImages(modelKey);
+        const img = modelImgs[(colorCode || '--').toUpperCase()];
+        if (img && img.id) {
+          try {
+            await CanifaAPI.deleteProductImage(img.id);
+            await CanifaStore.syncImagesFromBE();
+            CanifaUI.showToast('Đã xóa ảnh sản phẩm!');
+            renderDetailImages();
+            return;
+          } catch (err) {
+            CanifaUI.showToast(err.message || 'Lỗi xóa ảnh', true);
+            return;
+          }
+        }
+      }
+      const res = CanifaStore.deleteProductImage(modelKey, colorCode);
+      if (!res.ok) { CanifaUI.showToast(res.error, true); return; }
+      CanifaUI.showToast('Đã xóa ảnh sản phẩm!');
+      renderDetailImages();
+    }
+
+    window.addEventListener('canifa:images-synced', () => {
+      if (typeof renderDetailImages === 'function' && currentProduct) renderDetailImages();
+    });
+
+    function onDetailCategoryChange() {
+      const sel = document.getElementById('selCategory');
+      const opt = sel.options[sel.selectedIndex];
+      if (opt) {
+        document.getElementById('inpUnit').value = opt.getAttribute('data-unit') || 'Cái';
+      }
+    }
+
+    function initShelvesDropdown() {
+      const sel = document.getElementById('selPrimaryShelf');
+      sel.innerHTML = ALL_SHELVES.filter(s => s.zone !== 'E').map(s => 
+        `<option value="${s.code}">${s.name}</option>`
+      ).join('');
+    }
+
+    function loadProductDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const prodId = params.get('id');
+      const prodSku = params.get('sku');
+
+      const st = CanifaStore.getState();
+      currentProduct = (st.products || []).find(p => 
+        (prodSku && p.sku === prodSku) ||
+        (prodId && p.id === prodId) ||
+        (prodSku && p.code === prodSku)
+      );
+
+      // Nếu không tìm thấy, lấy sản phẩm đầu tiên làm mẫu dự phòng
+      if (!currentProduct && st.products && st.products.length > 0) {
+        currentProduct = st.products[0];
+      }
+
+      if (!currentProduct) {
+        CanifaUI.showToast('Không tìm thấy thông tin sản phẩm!', true);
+        setTimeout(() => { window.location.href = 'products_list.html'; }, 1200);
+        return;
+      }
+
+      // Điền thông tin tiêu đề
+      document.getElementById('lblTitleName').innerText = currentProduct.name;
+      document.getElementById('lblTitleSku').innerText = currentProduct.sku;
+      const isAct = currentProduct.status !== 'inactive';
+      const statusBadge = document.getElementById('lblTitleStatus');
+      statusBadge.innerText = isAct ? 'Sử dụng' : 'Không sử dụng';
+      statusBadge.className = `badge-status ${isAct ? 'active' : 'inactive'}`;
+
+      document.getElementById('lblToggleBtnText').innerText = isAct ? 'Ngưng sử dụng' : 'Kích hoạt sử dụng';
+      document.getElementById('lblTitleLocation').innerText = currentProduct.primary_shelf_id || currentProduct.location || 'A01';
+      document.getElementById('lblTitleDate').innerText = currentProduct.createdDate || '15/10/2026';
+
+      // Điền form
+      document.getElementById('inpProdName').value = currentProduct.name || '';
+      document.getElementById('inpProdSku').value = currentProduct.sku || '';
+
+      // Tách model, color, size từ sku nếu có hoặc từ thuộc tính
+      let model = currentProduct.model_code;
+      let color = currentProduct.color_code;
+      let size = currentProduct.size;
+      if (!model && currentProduct.sku && currentProduct.sku.includes('-')) {
+        const parts = currentProduct.sku.split('-');
+        if (parts.length >= 4) {
+          model = parts[1];
+          color = parts[2];
+          size = parts[3];
+        }
+      }
+      document.getElementById('inpModelCode').value = model || '0001';
+      document.getElementById('inpColorCode').value = color || 'DE';
+      document.getElementById('inpSize').value = size || 'M';
+      document.getElementById('inpUnit').value = currentProduct.unit || 'Cái';
+
+      // Set category
+      const selCat = document.getElementById('selCategory');
+      let foundCat = false;
+      for (let i = 0; i < selCat.options.length; i++) {
+        if (selCat.options[i].getAttribute('data-name') === currentProduct.category || selCat.options[i].value === currentProduct.categoryCode) {
+          selCat.selectedIndex = i;
+          foundCat = true;
+          break;
+        }
+      }
+      if (!foundCat) {
+        selCat.value = 'AO';
+      }
+
+      // Set shelf
+      const currentShelf = currentProduct.primary_shelf_id || currentProduct.primaryLocation || currentProduct.location || 'A01';
+      document.getElementById('selPrimaryShelf').value = currentShelf.startsWith('A') || currentShelf.startsWith('B') || currentShelf.startsWith('C') || currentShelf.startsWith('D') ? currentShelf.slice(0, 3) : 'A01';
+
+      // Set costPrice
+      const costInp = document.getElementById('inpCostPrice');
+      if (costInp) costInp.value = Number(currentProduct.costPrice || 0).toLocaleString();
+
+      document.getElementById('inpDescription').value = currentProduct.description || '';
+
+      // KPI số lượng
+      const avail = Number(currentProduct.stock ?? currentProduct.available) || 0;
+      const def = Number(currentProduct.defective) || 0;
+      document.getElementById('lblKpiAvailable').innerText = avail.toLocaleString();
+      document.getElementById('lblKpiDefective').innerText = def.toLocaleString();
+      document.getElementById('lblWeightedCost').innerText = CanifaStore.formatVND(currentProduct.costPrice || 0);
+      renderDetailImages();
+
+      // Tính incoming từ PO
+      const incoming = (st.purchaseOrders || []).reduce((sum, po) => {
+        if (['pending', 'approved', 'partial'].includes(po.status)) {
+          const it = (po.items || []).find(x => x.sku === currentProduct.sku);
+          if (it) sum += Number(it.quantity || 0);
+        }
+        return sum;
+      }, 0);
+      document.getElementById('lblKpiIncoming').innerText = incoming.toLocaleString();
+
+      // Đã xuất từ PX
+      const issued = (st.internalExports || []).reduce((sum, px) => {
+        if (px.status === 'completed') {
+          const it = (px.items || []).find(x => x.sku === currentProduct.sku);
+          if (it) sum += Number(it.quantity || 0);
+        }
+        return sum;
+      }, 0);
+      document.getElementById('lblKpiIssued').innerText = issued.toLocaleString();
+
+      // Kiểm tra trạng thái xóa
+      checkDeleteButtonState();
+
+      // Tải bảng units
+      currentUnits = CanifaStore.getProductUnits(currentProduct.sku);
+      renderUnitsTable();
+    }
+
+    function checkDeleteButtonState() {
+      const btnDel = document.getElementById('btnDeleteProd');
+      const check = CanifaStore.canDeleteProduct(currentProduct.sku);
+      if (!check.canDelete) {
+        btnDel.disabled = true;
+        btnDel.title = `Không thể xóa: ${check.reason}. Hãy ngưng sử dụng!`;
+      } else {
+        btnDel.disabled = false;
+        btnDel.title = 'Xóa sản phẩm này khỏi hệ thống';
+      }
+    }
+
+    function renderUnitsTable() {
+      const q = (document.getElementById('inpFilterUnits').value || '').trim();
+      const filtered = currentUnits.filter(u => !q || CanifaUI.matchKeyword(u.unit_code, q) || CanifaUI.matchKeyword(u.source_receipt_number, q));
+      
+      document.getElementById('lblUnitCount').innerText = `${currentUnits.length} cái`;
+      const tbody = document.getElementById('tblUnitsBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-placeholder); padding: 30px;">Không tìm thấy mã ID sản phẩm vật lý nào phù hợp.</td></tr>`;
+        return;
+      }
+
+      const uRole = CanifaStore.getCurrentUser();
+      const canChangeQuality = uRole && (uRole.role === 'warehouse_manager' || uRole.role === 'director');
+
+      tbody.innerHTML = filtered.map((u, idx) => {
+        const isIssuedOrReturned = ['ISSUED', 'RETURNED'].includes(u.status);
+        const actionBtn = isIssuedOrReturned
+          ? `<span style="color: var(--text-placeholder); font-size: 12px;">Cố định</span>`
+          : (canChangeQuality
+              ? `<button class="btn btn-default" style="height: 28px; padding: 0 10px; font-size: 12px;" onclick="openChangeQualityModal('${u.unit_code}')"><i class="fa-solid fa-arrows-rotate"></i> Đổi chất lượng</button>`
+              : `<span style="color: var(--text-placeholder); font-size: 12px;">Chỉ Trưởng kho/BGĐ</span>`);
+
+        return `
+          <tr>
+            <td style="text-align: center; color: var(--text-muted); font-size: 12px;">${idx + 1}</td>
+            <td><strong style="font-family: monospace; font-size: 13px;">${u.unit_code}</strong></td>
+            <td style="text-align: center;"><span class="badge-unit ${u.status}">${u.status === 'GOOD' ? 'Đạt chuẩn' : (u.status === 'DEFECTIVE' ? 'Lỗi' : (u.status === 'ISSUED' ? 'Đã xuất' : 'Đã hoàn trả'))}</span></td>
+            <td><span style="font-weight: 600;">${u.current_shelf_id || '—'}</span></td>
+            <td><a href="stock_receiving.html?open_pn=${encodeURIComponent(u.source_receipt_number || 'PN00001')}" class="link-doc-ref">${u.source_receipt_number || 'PN00001'}</a></td>
+            <td style="color: var(--text-muted); font-size: 12.5px;">${u.created_at || '15/10/2026'}</td>
+            <td style="text-align: right;">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveProductChanges() {
+      const name = document.getElementById('inpProdName').value.trim();
+      if (!name) {
+        CanifaUI.showToast('Tên sản phẩm không được để trống!', true);
+        return;
+      }
+
+      const shelf = document.getElementById('selPrimaryShelf').value;
+      const desc = document.getElementById('inpDescription').value.trim();
+      const selCat = document.getElementById('selCategory');
+      const catName = selCat.options[selCat.selectedIndex].getAttribute('data-name');
+      const catCode = selCat.value;
+      const costVal = parseFloat((document.getElementById('inpCostPrice')?.value || '0').replace(/,/g, '')) || 0;
+
+      const res = CanifaStore.updateProductSKU(currentProduct.sku, {
+        name: name,
+        primary_shelf_id: shelf,
+        description: desc,
+        category: catName,
+        categoryCode: catCode,
+        costPrice: costVal
+      });
+
+      if (!res.ok) {
+        CanifaUI.showToast(res.error, true);
+        return;
+      }
+
+      CanifaUI.showToast('Đã lưu thay đổi thông tin SKU thành công!');
+      loadProductDetail();
+    }
+
+    // TOGGLE STATUS
+    function openToggleStatusModal() {
+      const isAct = currentProduct.status !== 'inactive';
+      const target = isAct ? 'Không sử dụng' : 'Sử dụng';
+      document.getElementById('lblModalToggleTitle').innerText = `Xác nhận chuyển sang "${target}"`;
+      document.getElementById('lblModalToggleMsg').innerHTML = isAct
+        ? `Bạn có chắc muốn chuyển SKU <strong>${currentProduct.sku}</strong> sang trạng thái <strong>Không sử dụng</strong>?<br><span style="font-size: 12.5px; color: #64748b;">(Hệ thống sẽ kiểm tra đảm bảo tồn kho = 0 và không còn chứng từ giao dịch nào đang pending).</span>`
+        : `Bạn có chắc muốn kích hoạt lại SKU <strong>${currentProduct.sku}</strong> sang trạng thái <strong>Sử dụng</strong>?`;
+      document.getElementById('boxToggleError').style.display = 'none';
+      document.getElementById('modalToggleStatus').classList.add('active');
+    }
+
+    function closeToggleStatusModal() {
+      document.getElementById('modalToggleStatus').classList.remove('active');
+    }
+
+    function executeToggleStatus() {
+      const isAct = currentProduct.status !== 'inactive';
+      const target = isAct ? 'inactive' : 'active';
+      const res = CanifaStore.toggleProductStatus(currentProduct.sku, target);
+      if (!res.ok) {
+        const errBox = document.getElementById('boxToggleError');
+        errBox.innerText = res.error;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      closeToggleStatusModal();
+      CanifaUI.showToast(`Đã chuyển SKU "${currentProduct.sku}" sang trạng thái "${target === 'active' ? 'Sử dụng' : 'Không sử dụng'}"!`);
+      loadProductDetail();
+    }
+
+    // DELETE PRODUCT
+    function handleDeleteProduct() {
+      const check = CanifaStore.canDeleteProduct(currentProduct.sku);
+      if (!check.canDelete) {
+        CanifaUI.showToast(`Không thể xóa: ${check.reason}! Chỉ được chuyển sang "Không sử dụng".`, true);
+        return;
+      }
+
+      if (confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn SKU "${currentProduct.sku}" khỏi hệ thống?`)) {
+        const res = CanifaStore.deleteProduct(currentProduct.sku);
+        if (!res.ok) {
+          CanifaUI.showToast(res.error, true);
+          return;
+        }
+        CanifaUI.showToast(`Đã xóa SKU "${currentProduct.sku}"!`);
+        setTimeout(() => { window.location.href = 'products_list.html'; }, 800);
+      }
+    }
+
+    // CHANGE QUALITY MODAL
+    function openChangeQualityModal(unitCode) {
+      const unit = currentUnits.find(u => u.unit_code === unitCode);
+      if (!unit) return;
+
+      selectedUnitForModal = unit;
+      document.getElementById('modalUnitCode').value = unit.unit_code;
+      document.getElementById('modalReason').value = '';
+      document.getElementById('boxModalQualityError').style.display = 'none';
+
+      // Set target status toggle
+      const newStatus = unit.status === 'GOOD' ? 'DEFECTIVE' : 'GOOD';
+      document.getElementById('modalNewStatus').value = newStatus;
+      handleModalStatusChange();
+
+      document.getElementById('modalChangeQuality').classList.add('active');
+    }
+
+    function handleModalStatusChange() {
+      const st = document.getElementById('modalNewStatus').value;
+      const shelfSelect = document.getElementById('modalTargetShelf');
+      if (st === 'DEFECTIVE') {
+        // Hàng lỗi chỉ được phép đưa về kệ E01
+        shelfSelect.innerHTML = `<option value="E01" selected>Khu E - Kệ 01 (Hàng lỗi chờ trả NCC)</option>`;
+      } else {
+        // Hàng đạt chuẩn chọn các kệ lưu trữ chính A-D
+        shelfSelect.innerHTML = ALL_SHELVES.filter(s => s.zone !== 'E').map(s => {
+          const isDef = s.code === (currentProduct.primary_shelf_id || 'A01');
+          return `<option value="${s.code}" ${isDef ? 'selected' : ''}>${s.name}</option>`;
+        }).join('');
+      }
+    }
+
+    function closeChangeQualityModal() {
+      document.getElementById('modalChangeQuality').classList.remove('active');
+      selectedUnitForModal = null;
+    }
+
+    function submitChangeQuality() {
+      if (!selectedUnitForModal) return;
+      const newStatus = document.getElementById('modalNewStatus').value;
+      const targetShelf = document.getElementById('modalTargetShelf').value;
+      const reason = document.getElementById('modalReason').value.trim();
+
+      if (!reason) {
+        const err = document.getElementById('boxModalQualityError');
+        err.innerText = 'Vui lòng nhập lý do thay đổi trạng thái chất lượng (*)!';
+        err.style.display = 'block';
+        return;
+      }
+
+      const res = CanifaStore.changeUnitStatus(selectedUnitForModal.unit_code, newStatus, reason, targetShelf);
+      if (!res.ok) {
+        const err = document.getElementById('boxModalQualityError');
+        err.innerText = res.error;
+        err.style.display = 'block';
+        return;
+      }
+
+      closeChangeQualityModal();
+      CanifaUI.showToast(`Đã cập nhật ID "${selectedUnitForModal.unit_code}" sang "${newStatus === 'GOOD' ? 'Đạt chuẩn' : 'Lỗi'}"!`);
+      loadProductDetail();
+    }
+  </script>
+</body>
+</html>

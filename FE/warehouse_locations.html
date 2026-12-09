@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vị trí lưu kho: Cửa hàng chính | Sapo Admin - Canifa WMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #162235;
+      --primary: #0088ff;
+      --primary-hover: #0074d9;
+      --bg-main: #f3f4f6;
+      --white: #ffffff;
+      --border: #d9dde3;
+      --border-light: #ebedf0;
+      --text-main: #1f2329;
+      --text-label: #4e5969;
+      --text-muted: #646a73;
+      --text-placeholder: #8f959e;
+      --danger: #e03131;
+      --success: #0ca678;
+      --warning: #f59f00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background-color: var(--sidebar-bg); height: 100vh; display: flex; flex-direction: column; z-index: 40; user-select: none; }
+    .main-wrapper { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-header { height: 52px; min-height: 52px; background-color: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 30; }
+    .search-box { position: relative; width: 340px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); font-size: 13px; }
+    .search-box input { width: 100%; height: 34px; padding: 0 12px 0 34px; background-color: #f2f4f7; border: 1px solid transparent; border-radius: 6px; font-size: 13px; outline: none; }
+    .search-box input:focus { background-color: var(--white); border-color: var(--primary); }
+    .header-actions { display: flex; align-items: center; gap: 18px; }
+    .noti-badge-container { position: relative; cursor: pointer; }
+    .noti-badge { position: absolute; top: -6px; right: -8px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .page-container { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 18px 24px 36px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 20px; font-weight: 650; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+    .header-tools { display: flex; align-items: center; gap: 12px; }
+    .btn-tool-link { background: transparent; border: none; color: var(--text-main); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+    .btn-tool-link:hover { background: #e8eaed; }
+    .btn-primary-main { height: 36px; padding: 0 14px; background-color: var(--primary); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btn-primary-main:hover { background-color: var(--primary-hover); }
+    .btn-icon-back { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--white); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-label); }
+    .btn-icon-back:hover { background: #f8f9fa; }
+
+    /* CARD TABLE & FILTER BAR (Ảnh 1, 2, 9) */
+    .card-table-wrapper { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-light); padding: 0 16px; gap: 24px; background: #fff; }
+    .tab-item { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; user-select: none; }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .filter-bar { padding: 12px 16px; display: flex; align-items: center; gap: 0; flex-wrap: wrap; position: relative; background: #fff; }
+    .filter-search { flex: 1; min-width: 260px; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; height: 34px; background: #fff; margin-right: 10px; }
+    .filter-search:focus-within { border-color: var(--primary); }
+    .filter-search input { width: 100%; border: none; outline: none; font-size: 13.5px; margin-left: 8px; }
+    .btn-group-attached { display: inline-flex; margin-right: 10px; }
+    .dropdown-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+    .btn-group-attached .dropdown-btn:first-child { border-top-left-radius: 6px; border-bottom-left-radius: 6px; border-right: none; }
+    .btn-group-attached .dropdown-btn:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+    .dropdown-btn:hover { background: #f8f9fa; }
+    .btn-save-filter { height: 34px; padding: 0 14px; border: 1px solid #e5e7eb; background: #f3f4f6; color: var(--text-muted); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+
+    .filter-chip-row { padding: 0 16px 10px; display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f4ff; color: #0066cc; border: 1px solid #b6dcfe; padding: 4px 10px; border-radius: 16px; font-size: 13px; }
+    .filter-chip i { cursor: pointer; font-size: 12px; }
+
+    /* POPUP DROPDOWN LỌC (Ảnh 9) */
+    .filter-dropdown-menu { position: absolute; top: 50px; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.14); padding: 14px; z-index: 80; display: none; flex-direction: column; gap: 10px; }
+    .btn-dropdown-submit { width: 100%; height: 34px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-dropdown-submit:hover { background: var(--primary-hover); }
+
+    /* BẢNG CUỘN NỘI CỤC (Ảnh 1, 2) */
+    .table-responsive-box { width: 100%; max-width: 100%; max-height: calc(100vh - 305px); overflow-x: auto; overflow-y: auto; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .table-responsive-box::-webkit-scrollbar { height: 9px; width: 8px; }
+    .table-responsive-box::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 5px; }
+    .data-table { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .data-table thead th { position: sticky; top: 0; background: #f4f6f8; color: var(--text-main); font-weight: 600; padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 5; user-select: none; }
+    .data-table tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; white-space: nowrap; background: #fff; }
+    .data-table tbody tr:hover td { background: #f8fbff; }
+    .sort-header { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .sort-header i { color: #9ca3af; font-size: 11px; }
+
+    /* CẤU HÌNH SƠ ĐỒ KHO 5 CẤP (Ảnh 5, 7, 8, 12, 14, 17) */
+    .schema-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+    .zone-collapsed-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 48px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-light); font-size: 14px; cursor: pointer; transition: background 0.12s; }
+    .zone-collapsed-row:hover { background: #f8fbff; }
+    .zone-expanded-box { border-bottom: 1px solid var(--border-light); padding: 10px 16px 14px; background: #fff; }
+    .tree-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; user-select: none; }
+    .tree-bar.expanded { background: #edf6ff; color: var(--text-main); font-weight: 500; }
+    .tree-bar.collapsed:hover { background: #f8f9fa; }
+    .tree-children { margin-left: 22px; padding-left: 18px; border-left: 1px solid #d9dde3; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+    .tree-node-row { position: relative; }
+    .tree-node-row::before { content: ""; position: absolute; left: -18px; top: 18px; width: 14px; height: 1px; background: #d9dde3; }
+    .btn-tree-add { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); background: none; border: none; font-size: 13.5px; font-weight: 500; cursor: pointer; padding: 6px 8px; border-radius: 4px; width: fit-content; }
+    .btn-tree-add:hover { background: #eef7ff; }
+    .btn-trash-icon { color: #8f959e; background: none; border: none; cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 4px; }
+    .btn-trash-icon:hover { color: var(--danger); background: #fff5f5; }
+    .btn-reset-schema { height: 36px; padding: 0 16px; border: 1px solid #fa5252; background: #fff; color: #fa5252; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-reset-schema:hover { background: #fff5f5; }
+
+    /* TAG INPUT TRONG MODAL THÊM KHU (Ảnh 10, 11) */
+    .tag-input-container { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; min-height: 38px; background: #fff; }
+    .tag-input-container:focus-within { border-color: var(--primary); }
+    .zone-chip { display: inline-flex; align-items: center; gap: 6px; background: #e1f0ff; color: #0066cc; padding: 2px 8px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+    .zone-chip i { cursor: pointer; font-size: 11px; }
+    .tag-input-container input { flex: 1; min-width: 140px; border: none; outline: none; font-size: 13.5px; height: 24px; }
+
+    /* MODALS (Ảnh 3, 4, 6, 10, 11, 13-17) */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-dialog { background: #fff; border-radius: 8px; width: 100%; max-width: 520px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; line-height: 1; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 34px; padding: 0 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-modal-submit { height: 34px; padding: 0 16px; border: none; background: var(--primary); color: #fff; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .btn-modal-submit:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+    .btn-danger-solid { height: 34px; padding: 0 16px; border: none; background: #f03e3e; color: #fff; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-main); cursor: pointer; user-select: none; }
+    .checkbox-label input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+    .field-error-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar"></aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Tìm kiếm (Ctrl + K)" oninput="document.getElementById('inpSearchLocCode').value=this.value; locPage=1; renderLocationsTable();">
+      </div>
+      <div class="header-actions">
+        <i class="fa-regular fa-circle-question" style="font-size: 18px; color: var(--text-muted); cursor: pointer;"></i>
+        <div class="noti-badge-container">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: var(--text-label);"></i>
+          <span class="noti-badge">4</span>
+        </div>
+        <div class="user-profile"></div>
+      </div>
+    </header>
+
+    <main class="page-container">
+
+      <!-- ============================================================ -->
+      <!-- VIEW 1: DANH SÁCH VỊ TRÍ LƯU KHO (ẢNH 1, 2, 9)               -->
+      <!-- ============================================================ -->
+      <div id="viewLocationList">
+        <div class="page-header">
+          <h1 class="page-title">
+            <button class="btn-icon-back" onclick="window.location.href='settings.html'" title="Quay lại Cấu hình / Thiết lập chung"><i class="fa-solid fa-arrow-left"></i></button>
+            <span>Vị trí lưu kho: &nbsp;<span style="font-weight: 450;">Kho Chính Canifa</span></span>
+          </h1>
+          <div class="header-tools">
+            <button class="btn-tool-link" onclick="openExportLocModal()">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              <span>Xuất file</span>
+            </button>
+            <button class="btn-primary-main" onclick="openSchemaView()">
+              <i class="fa-solid fa-border-all"></i>
+              <span>Cấu hình sơ đồ kho</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-table-wrapper">
+          <div class="tabs-header">
+            <div class="tab-item active">Tất cả</div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-placeholder);"></i>
+              <input type="text" id="inpSearchLocCode" placeholder="Tìm kiếm theo mã vị trí" oninput="locPage=1; renderLocationsTable()">
+            </div>
+
+            <div class="btn-group-attached">
+              <button class="dropdown-btn" onclick="toggleLocDropdown('menuLocDate', event)">
+                <span>Ngày tạo</span>
+                <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+              </button>
+              <button class="dropdown-btn" onclick="toggleLocDropdown('menuLocStock', event)">
+                <span>Tồn kho</span>
+                <i class="fa-solid fa-caret-down" style="font-size: 11px; color: var(--text-muted);"></i>
+              </button>
+            </div>
+
+            <button class="btn-save-filter" onclick="CanifaUI.showToast('Đã lưu bộ lọc vị trí lưu kho!')">Lưu bộ lọc</button>
+
+            <!-- Dropdown Ngày tạo -->
+            <div class="filter-dropdown-menu" id="menuLocDate" style="right: 195px; width: 230px;" onclick="event.stopPropagation()">
+              <div style="font-weight: 500; font-size: 13px; margin-bottom: 4px;">Lọc theo ngày tạo</div>
+              <input type="text" id="inpLocFilterDate" placeholder="VD: 15/10/2026" value="15/10/2026" style="width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px;">
+              <div style="display:flex;gap:6px;">
+                <button class="btn-modal-cancel" style="flex:1;height:32px;" onclick="clearLocDateFilter()">Xóa</button>
+                <button class="btn-dropdown-submit" style="flex:1;height:32px;" onclick="applyLocDateFilter()">Lọc</button>
+              </div>
+            </div>
+
+            <!-- Dropdown Tồn kho: Nhập khoảng giá trị Từ - Đến (Đúng Ảnh 9) -->
+            <div class="filter-dropdown-menu" id="menuLocStock" style="right: 90px; width: 260px;" onclick="event.stopPropagation()">
+              <div style="font-size: 13.5px; color: var(--text-main);">Nhập khoảng giá trị</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label style="font-size: 13px; color: var(--text-label); display: block; margin-bottom: 4px;">Từ</label>
+                  <input type="number" id="inpLocStockFrom" min="0" placeholder="0" style="width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px; outline: none;">
+                </div>
+                <div>
+                  <label style="font-size: 13px; color: var(--text-label); display: block; margin-bottom: 4px;">Đến</label>
+                  <input type="number" id="inpLocStockTo" min="0" placeholder="10" style="width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 13.5px; outline: none;">
+                </div>
+              </div>
+              <div class="field-error-msg" id="errLocStockRange">Giá trị Từ - Đến phải không âm và Từ &le; Đến!</div>
+              <button class="btn-dropdown-submit" onclick="applyLocStockFilter()">Lọc</button>
+            </div>
+          </div>
+
+          <!-- HÀNG CHIP LỌC -->
+          <div class="filter-chip-row" id="locActiveChipsRow"></div>
+
+          <!-- BẢNG DỮ LIỆU CUỘN NỘI CỤC (Ảnh 1, 2) -->
+          <div class="table-responsive-box">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 44px;"><input type="checkbox" onchange="document.querySelectorAll('.loc-row-chk').forEach(c=>c.checked=this.checked)"></th>
+                  <th style="width: 340px;">
+                    <span class="sort-header" onclick="toggleLocSort('code')">Mã vị trí <i class="fa-solid fa-sort"></i></span>
+                  </th>
+                  <th style="width: 160px; text-align: right;">
+                    <span class="sort-header" onclick="toggleLocSort('stock')">Tồn kho <i class="fa-solid fa-sort"></i></span>
+                  </th>
+                  <th style="width: 180px;">
+                    <span class="sort-header" onclick="toggleLocSort('createdDate')">Ngày tạo <i class="fa-solid fa-sort"></i></span>
+                  </th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="locTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- PHÂN TRANG (Ảnh 2: Từ 1 đến 20 trên tổng 32) -->
+          <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fff;">
+            <span id="txtLocPagination">Từ 1 đến 20 trên tổng 32</span>
+            <div style="display: flex; gap: 16px; align-items: center;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span>Hiển thị</span>
+                <select onchange="locPageSize=parseInt(this.value,10); locPage=1; renderLocationsTable()" style="border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px; outline: none;">
+                  <option value="10">10</option>
+                  <option value="20" selected>20</option>
+                  <option value="50">50</option>
+                </select>
+                <span>Kết quả</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeLocPage(-1)"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i></button>
+                <div id="locPaginationButtons" style="display: flex; gap: 4px;"></div>
+                <button style="border:none;background:none;cursor:pointer;color:var(--text-muted);padding:4px 8px;" onclick="changeLocPage(1)"><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center; font-size: 13px; color: var(--text-main);">
+          Tìm hiểu thêm về <a href="warehouse_locations.html" onclick="event.preventDefault(); openSchemaView();" style="color: var(--primary); text-decoration: none;">Vị trí lưu kho</a>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 2: CẤU HÌNH SƠ ĐỒ KHO 5 CẤP (ẢNH 5, 7, 8, 12, 14, 17)   -->
+      <!-- ============================================================ -->
+      <div id="viewConfigSchema" style="display: none;">
+        <div class="page-header">
+          <div class="page-title">
+            <button class="btn-icon-back" onclick="closeSchemaView()"><i class="fa-solid fa-arrow-left"></i></button>
+            <span>Cấu hình sơ đồ kho: &nbsp;<span style="font-weight: 500;">Cửa hàng chính</span></span>
+          </div>
+        </div>
+
+        <div class="schema-card">
+          <div id="schemaZonesContainer"></div>
+          <div style="padding: 12px 20px;">
+            <button type="button" class="btn-tree-add" onclick="openAddZoneModal()">
+              <i class="fa-solid fa-circle-plus"></i>
+              <span>Thêm</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 16px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn-reset-schema" onclick="openModal('modalResetSchemaConfirm')">Cấu hình lại sơ đồ kho</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 1: XUẤT FILE & TÙY CHỌN TRƯỜNG DỮ LIỆU XUẤT (ẢNH 3, 4) -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalExportLocations">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <!-- Màn 1: Chọn phạm vi xuất (Ảnh 3) -->
+      <div id="exportLocStepMain">
+        <div class="modal-header">
+          <h2 class="modal-title">Xuất file danh sách vị trí lưu kho</h2>
+          <button class="btn-close" onclick="closeModal('modalExportLocations')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <label class="checkbox-label">
+            <input type="radio" name="exp_loc_scope" value="all" checked>
+            <span>Tất cả vị trí lưu kho</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="radio" name="exp_loc_scope" value="page">
+            <span>Vị trí lưu trên trang này</span>
+          </label>
+          <div style="margin-top: 4px;">
+            <a href="#" onclick="event.preventDefault(); showExportFieldsStep(true)" style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;">
+              <i class="fa-solid fa-gear"></i>
+              <span>Tùy chọn trường dữ liệu xuất</span>
+            </a>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-modal-cancel" onclick="closeModal('modalExportLocations')">Hủy</button>
+          <button class="btn-modal-submit" onclick="executeExportLocationsCSV()">Xuất file</button>
+        </div>
+      </div>
+
+      <!-- Màn 2: Tùy chọn trường dữ liệu xuất (Đúng Ảnh 4) -->
+      <div id="exportLocStepFields" style="display: none;">
+        <div class="modal-header">
+          <h2 class="modal-title">
+            <i class="fa-solid fa-chevron-left" style="font-size: 14px; color: var(--text-muted); cursor: pointer; margin-right: 4px;" onclick="showExportFieldsStep(false)"></i>
+            <span>Tùy chọn trường dữ liệu xuất</span>
+          </h2>
+          <button class="btn-close" onclick="closeModal('modalExportLocations')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Nhóm 1: Vị trí -->
+          <div>
+            <label class="checkbox-label" style="font-weight: 500; margin-bottom: 10px;">
+              <input type="checkbox" id="chkExpGroupLoc" checked onchange="toggleExportFieldGroup('loc', this.checked)">
+              <span>Vị trí</span>
+            </label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding-left: 18px;">
+              <label class="checkbox-label" style="color: var(--text-placeholder);">
+                <input type="checkbox" class="exp-f-loc" value="code" checked disabled>
+                <span>Mã vị trí</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-loc" value="totalStock" checked>
+                <span>Tổng tồn kho tại vị trí</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-loc" value="note" checked>
+                <span>Ghi chú</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-loc" value="productCount" checked>
+                <span>Số sản phẩm tại vị trí</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-loc" value="createdDate" checked>
+                <span>Ngày tạo</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="border-top: 1px dashed var(--border); margin: 4px 0;"></div>
+
+          <!-- Nhóm 2: Sản phẩm -->
+          <div>
+            <label class="checkbox-label" style="font-weight: 500; margin-bottom: 10px;">
+              <input type="checkbox" id="chkExpGroupProd" checked onchange="toggleExportFieldGroup('prod', this.checked)">
+              <span>Sản phẩm</span>
+            </label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding-left: 18px;">
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-prod" value="sku" checked>
+                <span>SKU</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-prod" value="productName" checked>
+                <span>Tên sản phẩm</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" class="exp-f-prod" value="productStock" checked>
+                <span>Tồn kho</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-modal-cancel" onclick="showExportFieldsStep(false)">Hủy</button>
+          <button class="btn-modal-submit" onclick="executeExportLocationsCSV()">Xuất file</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 2: THÊM KHU (ẢNH 10, 11)                               -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalAddZone">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Thêm Khu</h2>
+        <button class="btn-close" onclick="closeModal('modalAddZone')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label style="font-size: 13.5px; color: var(--text-label); display: block; margin-bottom: 6px;">
+            Nhập một chữ cái từ A-Z <span style="color: var(--danger);">*</span>
+          </label>
+          <div class="tag-input-container" id="zoneTagContainer" onclick="document.getElementById('inpNewZoneChar').focus()">
+            <span id="zoneChipsBox" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
+            <input type="text" id="inpNewZoneChar" maxlength="1" placeholder="Nhập ký tự và ấn enter" onkeydown="handleZoneCharKeydown(event)" oninput="handleZoneCharInput(this)">
+          </div>
+          <div class="field-error-msg" id="errAddZone"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalAddZone')">Hủy</button>
+        <button class="btn-modal-submit" id="btnConfirmAddZone" disabled onclick="executeAddZones()">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 3: THÊM VỊ TRÍ CON CHO KHU / DÃY / KỆ / TẦNG (ẢNH 13-17)-->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalAddChildNode">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="lblAddChildModalTitle">Thêm vị trí con cho Khu A</h2>
+        <button class="btn-close" onclick="closeModal('modalAddChildNode')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label style="font-size: 13.5px; color: var(--text-label); display: block; margin-bottom: 6px;">
+            Nhập số lượng<span style="color: var(--danger);">*</span>
+          </label>
+          <input type="number" id="inpAddChildCount" min="1" max="50" value="1" style="width: 100%; height: 38px; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; font-size: 14px; outline: none;">
+          <div class="field-error-msg" id="errAddChildCount">Số lượng phải là số nguyên dương từ 1 đến 50!</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal('modalAddChildNode')">Hủy</button>
+        <button class="btn-modal-submit" onclick="executeAddChildNodes()">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL 4: XÁC NHẬN CẤU HÌNH LẠI SƠ ĐỒ KHO (ẢNH 6)             -->
+  <!-- ============================================================ -->
+  <div class="modal-backdrop" id="modalResetSchemaConfirm">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Cấu hình lại sơ đồ kho</h2>
+        <button class="btn-close" onclick="closeModal('modalResetSchemaConfirm')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="line-height: 1.55; color: var(--text-main);">
+          Để cấu hình lại sơ đồ <strong>Cửa hàng chính</strong>, bạn cần xóa toàn bộ vị trí hiện tại. Dữ liệu tại các vị trí này sẽ bị xóa và không thể khôi phục. Bạn có muốn tiếp tục?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" style="border-color: var(--border); color: var(--text-main);" onclick="closeModal('modalResetSchemaConfirm')">Không phải bây giờ</button>
+        <button class="btn-danger-solid" onclick="executeClearAllSchema()">Xóa tất cả</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared_store.js"></script>
+  <script>
+    // =========================================================================
+    // STATE QUẢN LÝ VỊ TRÍ LƯU KHO
+    // =========================================================================
+    let locPage = 1;
+    let locPageSize = 20;
+    let locSortKey = 'code';
+    let locSortDir = 'asc';
+    let locFilters = {
+      dateStr: '',
+      stockFrom: null,
+      stockTo: null
+    };
+    let expandedBinRows = {}; // Lưu trạng thái mở xem chi tiết SP tại Hộc (Q16: A)
+
+    // Trạng thái mở rộng cây trong màn Cấu hình sơ đồ kho
+    let expandedTreeNodes = {
+      zones: {},   // VD: { 'A': true }
+      aisles: {},  // VD: { 'A-D01': true }
+      racks: {},   // VD: { 'A-D01-K01': true }
+      shelves: {}  // VD: { 'A-D01-K01-T01': true }
+    };
+
+    // State cho Modal Thêm Khu (Ảnh 10, 11)
+    let pendingZoneChars = [];
+
+    // State cho Modal Thêm vị trí con (Ảnh 13-17)
+    let pendingChildTarget = null; // { level: 'zone'|'aisle'|'rack'|'shelf', zIdx, dIdx, kIdx, tIdx, label }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      CanifaUI.initStandardLayout('inventory', 'warehouse_locations');
+      renderLocationsTable();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'schema') {
+        openSchemaView();
+      } else if (params.get('q')) {
+        const inp = document.getElementById('inpSearchLoc');
+        if (inp) { inp.value = params.get('q'); locPage = 1; renderLocationsTable(); }
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.filter-dropdown-menu') && !e.target.closest('.dropdown-btn')) {
+          ['menuLocDate', 'menuLocStock'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+          });
+        }
+      });
+    });
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // Trải phẳng cây sơ đồ kho 5 cấp thành danh sách các vị trí cấp Hộc (Bins)
+    function getFlatBinLocations() {
+      const st = CanifaStore.getState();
+      const tree = st.warehouseTree || [];
+      const list = [];
+      tree.forEach((zObj, zIdx) => {
+        (zObj.aisles || []).forEach((dObj, dIdx) => {
+          (dObj.racks || []).forEach((kObj, kIdx) => {
+            (kObj.shelves || []).forEach((tObj, tIdx) => {
+              (tObj.bins || []).forEach((hObj, hIdx) => {
+                const items = hObj.stockItems || [];
+                const totalStock = items.reduce((s, it) => s + Number(it.qty || 0), 0);
+                list.push({
+                  code: hObj.code,
+                  zone: zObj.zone,
+                  createdDate: hObj.createdDate || '15/10/2026',
+                  note: hObj.note || '',
+                  stock: totalStock,
+                  stockItems: items,
+                  path: { zIdx, dIdx, kIdx, tIdx, hIdx }
+                });
+              });
+            });
+          });
+        });
+      });
+      return list;
+    }
+
+    // =========================================================================
+    // 1. MÀN DANH SÁCH VỊ TRÍ LƯU KHO, BỘ LỌC & SẮP XẾP (ẢNH 1, 2, 9)
+    // =========================================================================
+    function toggleLocDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'flex';
+      ['menuLocDate', 'menuLocStock'].forEach(k => document.getElementById(k).style.display = 'none');
+      if (show) el.style.display = 'flex';
+    }
+
+    function applyLocDateFilter() {
+      locFilters.dateStr = document.getElementById('inpLocFilterDate').value.trim();
+      document.getElementById('menuLocDate').style.display = 'none';
+      locPage = 1;
+      renderLocationsTable();
+    }
+
+    function clearLocDateFilter() {
+      locFilters.dateStr = '';
+      document.getElementById('inpLocFilterDate').value = '';
+      document.getElementById('menuLocDate').style.display = 'none';
+      locPage = 1;
+      renderLocationsTable();
+    }
+
+    function applyLocStockFilter() {
+      const fRaw = document.getElementById('inpLocStockFrom').value.trim();
+      const tRaw = document.getElementById('inpLocStockTo').value.trim();
+      const errEl = document.getElementById('errLocStockRange');
+      errEl.style.display = 'none';
+
+      const fVal = fRaw === '' ? null : parseFloat(fRaw);
+      const tVal = tRaw === '' ? null : parseFloat(tRaw);
+
+      if ((fVal !== null && (isNaN(fVal) || fVal < 0)) || (tVal !== null && (isNaN(tVal) || tVal < 0)) || (fVal !== null && tVal !== null && fVal > tVal)) {
+        errEl.style.display = 'block';
+        CanifaUI.showToast('Khoảng tồn kho không hợp lệ (Không âm và Từ <= Đến)!', true);
+        return;
+      }
+
+      locFilters.stockFrom = fVal;
+      locFilters.stockTo = tVal;
+      document.getElementById('menuLocStock').style.display = 'none';
+      locPage = 1;
+      renderLocationsTable();
+    }
+
+    function toggleLocSort(key) {
+      if (locSortKey === key) locSortDir = locSortDir === 'asc' ? 'desc' : 'asc';
+      else { locSortKey = key; locSortDir = 'asc'; }
+      renderLocationsTable();
+    }
+
+    function getFilteredLocations() {
+      const allBins = getFlatBinLocations();
+      const kw = (document.getElementById('inpSearchLocCode').value || '').toLowerCase().trim();
+
+      let filtered = allBins.filter(b => {
+        if (kw && !b.code.toLowerCase().includes(kw) && !(b.note || '').toLowerCase().includes(kw)) return false;
+        if (locFilters.dateStr && b.createdDate !== locFilters.dateStr) return false;
+        if (locFilters.stockFrom !== null && b.stock < locFilters.stockFrom) return false;
+        if (locFilters.stockTo !== null && b.stock > locFilters.stockTo) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (locSortKey === 'stock') {
+          return locSortDir === 'asc' ? a.stock - b.stock : b.stock - a.stock;
+        }
+        const va = String(a[locSortKey] || '');
+        const vb = String(b[locSortKey] || '');
+        return locSortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+      });
+      return filtered;
+    }
+
+    function renderLocationsTable() {
+      // Render filter chips
+      const chipRow = document.getElementById('locActiveChipsRow');
+      const chips = [];
+      if (locFilters.dateStr) {
+        chips.push({ text: `Ngày tạo: ${locFilters.dateStr}`, clear: () => { locFilters.dateStr = ''; renderLocationsTable(); } });
+      }
+      if (locFilters.stockFrom !== null || locFilters.stockTo !== null) {
+        const lbl = `Tồn kho: Từ ${locFilters.stockFrom ?? 0} đến ${locFilters.stockTo ?? 'vô cùng'}`;
+        chips.push({ text: lbl, clear: () => { locFilters.stockFrom = null; locFilters.stockTo = null; document.getElementById('inpLocStockFrom').value = ''; document.getElementById('inpLocStockTo').value = ''; renderLocationsTable(); } });
+      }
+      if (chips.length > 0) {
+        chipRow.style.display = 'flex';
+        chipRow.innerHTML = chips.map((c, idx) => `
+          <div class="filter-chip">
+            <span>${c.text}</span>
+            <i class="fa-solid fa-xmark" onclick="window.__locChipClears[${idx}]()"></i>
+          </div>
+        `).join('');
+        window.__locChipClears = chips.map(c => c.clear);
+      } else {
+        chipRow.style.display = 'none';
+      }
+
+      const filtered = getFilteredLocations();
+      const total = filtered.length;
+      const pages = Math.ceil(total / locPageSize) || 1;
+      if (locPage > pages) locPage = pages;
+      if (locPage < 1) locPage = 1;
+      const start = (locPage - 1) * locPageSize;
+      const pageItems = filtered.slice(start, start + locPageSize);
+
+      document.getElementById('txtLocPagination').innerText = total > 0
+        ? `Từ ${start + 1} đến ${Math.min(start + locPageSize, total)} trên tổng ${total}`
+        : 'Từ 0 đến 0 trên tổng 0';
+
+      const tbody = document.getElementById('locTableBody');
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:42px;color:var(--text-placeholder);">Không tìm thấy vị trí lưu kho phù hợp</td></tr>`;
+      } else {
+        let rowsHtml = '';
+        pageItems.forEach(item => {
+          const isExp = !!expandedBinRows[item.code];
+          rowsHtml += `
+            <tr>
+              <td><input type="checkbox" class="loc-row-chk" value="${item.code}"></td>
+              <td style="font-weight: 450;">${item.code}</td>
+              <td style="text-align: right;">
+                <span onclick="toggleBinStockDetail('${item.code}')" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 4px; color: ${item.stock > 0 ? 'var(--primary)' : 'var(--text-main)'}; font-weight: ${item.stock > 0 ? '600' : '400'};" title="Nhấn để xem danh sách sản phẩm tại vị trí ${item.code}">
+                  <span>${item.stock}</span>
+                  <i class="fa-solid fa-chevron-${isExp ? 'up' : 'down'}" style="font-size: 10px; color: #b0b7c3;"></i>
+                </span>
+              </td>
+              <td>${item.createdDate}</td>
+              <td onclick="promptEditBinNote('${item.code}')" style="cursor: pointer; color: ${item.note ? 'var(--text-main)' : 'var(--text-placeholder)'};" title="Nhấn để cập nhật ghi chú">
+                ${item.note || '<span style="opacity:0.45;">+ Thêm ghi chú</span>'}
+              </td>
+            </tr>
+          `;
+          // Dòng xổ chi tiết sản phẩm tại vị trí (Q16: A)
+          if (isExp) {
+            const subContent = item.stockItems.length === 0
+              ? `<div style="color:var(--text-muted);font-size:13px;">Chưa có sản phẩm nào đang lưu tại vị trí <strong>${item.code}</strong>. <a href="#" onclick="event.preventDefault(); promptAddProductToBin('${item.code}')" style="color:var(--primary);text-decoration:none;margin-left:8px;">+ Gán sản phẩm vào vị trí này</a></div>`
+              : `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:13px;color:var(--primary);">Danh sách sản phẩm đang lưu tại vị trí ${item.code}:</strong>
+                  <a href="#" onclick="event.preventDefault(); promptAddProductToBin('${item.code}')" style="font-size:12.5px;color:var(--primary);text-decoration:none;">+ Gán thêm sản phẩm</a>
+                </div>
+                <table style="width:100%;max-width:620px;border-collapse:collapse;font-size:12.5px;background:#fff;border:1px solid var(--border-light);">
+                  <thead>
+                    <tr style="background:#f1f5f9;">
+                      <th style="padding:6px 10px;text-align:left;">Mã SKU</th>
+                      <th style="padding:6px 10px;text-align:left;">Tên sản phẩm</th>
+                      <th style="padding:6px 10px;text-align:center;">ĐVT</th>
+                      <th style="padding:6px 10px;text-align:right;">Tồn tại vị trí</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${item.stockItems.map(si => `
+                      <tr style="border-top:1px solid #f1f5f9;">
+                        <td style="padding:6px 10px;font-weight:600;color:var(--primary);">${si.sku}</td>
+                        <td style="padding:6px 10px;">${si.name}</td>
+                        <td style="padding:6px 10px;text-align:center;">${si.unit || 'Cái'}</td>
+                        <td style="padding:6px 10px;text-align:right;font-weight:600;">${si.qty}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              `;
+            rowsHtml += `
+              <tr>
+                <td colspan="5" style="background: #f8fbff; padding: 12px 24px 12px 60px;">
+                  ${subContent}
+                </td>
+              </tr>
+            `;
+          }
+        });
+        tbody.innerHTML = rowsHtml;
+      }
+
+      let pBtns = '';
+      for (let i = 1; i <= pages; i++) {
+        const isAct = i === locPage;
+        pBtns += `<button onclick="locPage=${i}; renderLocationsTable()" style="width: 26px; height: 26px; border: none; border-radius: 50%; background: ${isAct ? 'var(--primary)' : 'transparent'}; color: ${isAct ? '#fff' : 'var(--text-main)'}; font-size: 13px; font-weight: 500; cursor: pointer;">${i}</button>`;
+      }
+      document.getElementById('locPaginationButtons').innerHTML = pBtns;
+    }
+
+    function changeLocPage(d) {
+      const pages = Math.ceil(getFilteredLocations().length / locPageSize) || 1;
+      if (locPage + d >= 1 && locPage + d <= pages) {
+        locPage += d;
+        renderLocationsTable();
+      }
+    }
+
+    function toggleBinStockDetail(code) {
+      expandedBinRows[code] = !expandedBinRows[code];
+      renderLocationsTable();
+    }
+
+    function promptEditBinNote(code) {
+      const allBins = getFlatBinLocations();
+      const target = allBins.find(b => b.code === code);
+      if (!target) return;
+      const val = prompt(`Nhập ghi chú cho vị trí ${code}:`, target.note || '');
+      if (val === null) return;
+      const st = CanifaStore.getState();
+      const { zIdx, dIdx, kIdx, tIdx, hIdx } = target.path;
+      st.warehouseTree[zIdx].aisles[dIdx].racks[kIdx].shelves[tIdx].bins[hIdx].note = val.trim();
+      CanifaStore.save();
+      renderLocationsTable();
+      CanifaUI.showToast(`Đã lưu ghi chú cho vị trí ${code}!`);
+    }
+
+    function promptAddProductToBin(code) {
+      const allBins = getFlatBinLocations();
+      const target = allBins.find(b => b.code === code);
+      if (!target) return;
+      const st = CanifaStore.getState();
+      const skuInput = prompt(`Nhập mã SKU sản phẩm cần gán vào vị trí ${code} (VD: AK07, NVL-COT-01, VTP-CHI-01):`, 'AK07');
+      if (!skuInput) return;
+      const prod = st.products.find(p => p.sku.toLowerCase() === skuInput.trim().toLowerCase());
+      if (!prod) {
+        CanifaUI.showToast(`Không tìm thấy sản phẩm có SKU "${skuInput}" trong danh mục!`, true);
+        return;
+      }
+      const qtyInput = parseInt(prompt(`Nhập số lượng "${prod.name}" đặt tại vị trí ${code}:`, '2'), 10);
+      if (isNaN(qtyInput) || qtyInput <= 0) {
+        CanifaUI.showToast('Số lượng phải là số nguyên dương!', true);
+        return;
+      }
+      const { zIdx, dIdx, kIdx, tIdx, hIdx } = target.path;
+      const binObj = st.warehouseTree[zIdx].aisles[dIdx].racks[kIdx].shelves[tIdx].bins[hIdx];
+      binObj.stockItems = binObj.stockItems || [];
+      const ex = binObj.stockItems.find(i => i.sku === prod.sku);
+      if (ex) ex.qty += qtyInput;
+      else binObj.stockItems.push({ sku: prod.sku, name: prod.name, unit: prod.unit, qty: qtyInput });
+      CanifaStore.save();
+      renderLocationsTable();
+      CanifaUI.showToast(`Đã cập nhật tồn kho vị trí ${code}!`);
+    }
+
+    // =========================================================================
+    // 2. XUẤT FILE & TÙY CHỌN TRƯỜNG DỮ LIỆU XUẤT (ẢNH 3, 4)
+    // =========================================================================
+    function openExportLocModal() {
+      showExportFieldsStep(false);
+      openModal('modalExportLocations');
+    }
+
+    function showExportFieldsStep(showFields) {
+      document.getElementById('exportLocStepMain').style.display = showFields ? 'none' : 'block';
+      document.getElementById('exportLocStepFields').style.display = showFields ? 'block' : 'none';
+    }
+
+    function toggleExportFieldGroup(grp, checked) {
+      const cls = grp === 'loc' ? '.exp-f-loc' : '.exp-f-prod';
+      document.querySelectorAll(cls).forEach(chk => {
+        if (!chk.disabled) chk.checked = checked;
+      });
+    }
+
+    function executeExportLocationsCSV() {
+      const scope = document.querySelector('input[name="exp_loc_scope"]:checked')?.value || 'all';
+      const filtered = getFilteredLocations();
+      const targetBins = scope === 'page'
+        ? filtered.slice((locPage - 1) * locPageSize, locPage * locPageSize)
+        : filtered;
+
+      const locFields = Array.from(document.querySelectorAll('.exp-f-loc:checked')).map(c => c.value);
+      const prodFields = Array.from(document.querySelectorAll('.exp-f-prod:checked')).map(c => c.value);
+
+      const headers = [{ key: 'code', label: 'Mã vị trí' }];
+      if (locFields.includes('productCount')) headers.push({ key: 'productCount', label: 'Số sản phẩm tại vị trí' });
+      if (locFields.includes('totalStock')) headers.push({ key: 'totalStock', label: 'Tổng tồn kho tại vị trí' });
+      if (locFields.includes('createdDate')) headers.push({ key: 'createdDate', label: 'Ngày tạo' });
+      if (locFields.includes('note')) headers.push({ key: 'note', label: 'Ghi chú' });
+      if (prodFields.includes('sku')) headers.push({ key: 'sku', label: 'SKU' });
+      if (prodFields.includes('productName')) headers.push({ key: 'productName', label: 'Tên sản phẩm' });
+      if (prodFields.includes('productStock')) headers.push({ key: 'productStock', label: 'Tồn kho SP' });
+
+      const rows = [];
+      targetBins.forEach(b => {
+        if (prodFields.length > 0 && b.stockItems && b.stockItems.length > 0) {
+          b.stockItems.forEach(si => {
+            rows.push({
+              code: b.code,
+              productCount: b.stockItems.length,
+              totalStock: b.stock,
+              createdDate: b.createdDate,
+              note: b.note,
+              sku: si.sku,
+              productName: si.name,
+              productStock: si.qty
+            });
+          });
+        } else {
+          rows.push({
+            code: b.code,
+            productCount: (b.stockItems || []).length,
+            totalStock: b.stock,
+            createdDate: b.createdDate,
+            note: b.note,
+            sku: '',
+            productName: '',
+            productStock: 0
+          });
+        }
+      });
+
+      CanifaUI.downloadCSV(`Danh_sach_vi_tri_luu_kho_${targetBins.length}_vi_tri.csv`, headers, rows);
+      closeModal('modalExportLocations');
+      CanifaUI.showToast(`Đã xuất file danh sách vị trí lưu kho (${targetBins.length} vị trí)!`);
+    }
+
+    // =========================================================================
+    // 3. MÀN CẤU HÌNH SƠ ĐỒ KHO 5 CẤP (ẢNH 5, 6, 7, 8, 10–17)
+    // =========================================================================
+    function openSchemaView() {
+      document.getElementById('viewLocationList').style.display = 'none';
+      document.getElementById('viewConfigSchema').style.display = 'block';
+      renderSchemaTree();
+    }
+
+    function closeSchemaView() {
+      document.getElementById('viewConfigSchema').style.display = 'none';
+      document.getElementById('viewLocationList').style.display = 'block';
+      renderLocationsTable();
+    }
+
+    // Tính tổng số Dãy, Kệ, Tầng, Hộc và tổng Tồn kho của 1 Khu
+    function calcZoneStats(zObj) {
+      let dCount = (zObj.aisles || []).length;
+      let kCount = 0, tCount = 0, hCount = 0, stockSum = 0;
+      (zObj.aisles || []).forEach(d => {
+        kCount += (d.racks || []).length;
+        (d.racks || []).forEach(k => {
+          tCount += (k.shelves || []).length;
+          (k.shelves || []).forEach(t => {
+            hCount += (t.bins || []).length;
+            (t.bins || []).forEach(h => {
+              stockSum += (h.stockItems || []).reduce((s, it) => s + Number(it.qty || 0), 0);
+            });
+          });
+        });
+      });
+      return { dCount, kCount, tCount, hCount, stockSum };
+    }
+
+    function renderSchemaTree() {
+      const st = CanifaStore.getState();
+      const tree = st.warehouseTree || [];
+      const container = document.getElementById('schemaZonesContainer');
+
+      if (tree.length === 0) {
+        container.innerHTML = `<div style="padding: 32px; text-align: center; color: var(--text-muted);">Sơ đồ kho hiện đang trống. Hãy nhấn nút <strong>+ Thêm</strong> bên dưới để tạo Khu mới.</div>`;
+        return;
+      }
+
+      container.innerHTML = tree.map((zObj, zIdx) => {
+        const stats = calcZoneStats(zObj);
+        const isZoneExp = !!expandedTreeNodes.zones[zObj.zone];
+
+        // Trạng thái thu gọn của Khu (Đúng Ảnh 5 & Ảnh 12: >> Khu A | 2 Dãy | 4 Kệ | 8 Tầng | 16 Hộc | Thùng rác)
+        if (!isZoneExp) {
+          return `
+            <div class="zone-collapsed-row" onclick="toggleZoneExpand('${zObj.zone}')">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:500;">
+                <i class="fa-solid fa-angles-right" style="font-size:11px;color:var(--text-muted);"></i>
+                <span>Khu ${zObj.zone}</span>
+              </div>
+              <div>${stats.dCount} Dãy</div>
+              <div>${stats.kCount} Kệ</div>
+              <div>${stats.tCount} Tầng</div>
+              <div>${stats.hCount} Hộc</div>
+              <div style="text-align:right;" onclick="event.stopPropagation()">
+                <button class="btn-trash-icon" title="Xóa Khu ${zObj.zone}" onclick="deleteNodeAtLevel('zone', ${zIdx})">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Trạng thái mở rộng của Khu (Đúng Ảnh 7, 8, 14)
+        return `
+          <div class="zone-expanded-box">
+            <div class="tree-bar expanded" onclick="toggleZoneExpand('${zObj.zone}')">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-angles-down" style="font-size:11px;color:var(--primary);"></i>
+                <span>Khu ${zObj.zone} (${stats.dCount} Dãy)</span>
+              </div>
+              <button class="btn-trash-icon" onclick="event.stopPropagation(); deleteNodeAtLevel('zone', ${zIdx})">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+
+            <div class="tree-children">
+              <div class="tree-node-row">
+                <button type="button" class="btn-tree-add" onclick="openAddChildModal('zone', ${zIdx})">
+                  <i class="fa-solid fa-circle-plus"></i> <span>Thêm</span>
+                </button>
+              </div>
+
+              ${(zObj.aisles || []).map((dObj, dIdx) => {
+                const isAisleExp = !!expandedTreeNodes.aisles[dObj.code];
+                const kLen = (dObj.racks || []).length;
+                return `
+                  <div class="tree-node-row">
+                    <div class="tree-bar ${isAisleExp ? 'expanded' : 'collapsed'}" onclick="toggleNodeExpand('aisles', '${dObj.code}')">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <i class="fa-solid ${isAisleExp ? 'fa-angles-down' : 'fa-angles-right'}" style="font-size:11px;color:${isAisleExp ? 'var(--primary)' : 'var(--text-muted)'};"></i>
+                        <span>Dãy ${dObj.code} (${kLen} Kệ)</span>
+                      </div>
+                      <button class="btn-trash-icon" onclick="event.stopPropagation(); deleteNodeAtLevel('aisle', ${zIdx}, ${dIdx})">
+                        <i class="fa-regular fa-trash-can"></i>
+                      </button>
+                    </div>
+
+                    ${isAisleExp ? `
+                      <div class="tree-children">
+                        <div class="tree-node-row">
+                          <button type="button" class="btn-tree-add" onclick="openAddChildModal('aisle', ${zIdx}, ${dIdx})">
+                            <i class="fa-solid fa-circle-plus"></i> <span>Thêm</span>
+                          </button>
+                        </div>
+
+                        ${(dObj.racks || []).map((kObj, kIdx) => {
+                          const isRackExp = !!expandedTreeNodes.racks[kObj.code];
+                          const tLen = (kObj.shelves || []).length;
+                          return `
+                            <div class="tree-node-row">
+                              <div class="tree-bar ${isRackExp ? 'expanded' : 'collapsed'}" onclick="toggleNodeExpand('racks', '${kObj.code}')">
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                  <i class="fa-solid ${isRackExp ? 'fa-angles-down' : 'fa-angles-right'}" style="font-size:11px;color:${isRackExp ? 'var(--primary)' : 'var(--text-muted)'};"></i>
+                                  <span>Kệ ${kObj.code} (${tLen} Tầng)</span>
+                                </div>
+                                <button class="btn-trash-icon" onclick="event.stopPropagation(); deleteNodeAtLevel('rack', ${zIdx}, ${dIdx}, ${kIdx})">
+                                  <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                              </div>
+
+                              ${isRackExp ? `
+                                <div class="tree-children">
+                                  <div class="tree-node-row">
+                                    <button type="button" class="btn-tree-add" onclick="openAddChildModal('rack', ${zIdx}, ${dIdx}, ${kIdx})">
+                                      <i class="fa-solid fa-circle-plus"></i> <span>Thêm</span>
+                                    </button>
+                                  </div>
+
+                                  ${(kObj.shelves || []).map((tObj, tIdx) => {
+                                    const isShelfExp = !!expandedTreeNodes.shelves[tObj.code];
+                                    const hLen = (tObj.bins || []).length;
+                                    return `
+                                      <div class="tree-node-row">
+                                        <div class="tree-bar ${isShelfExp ? 'expanded' : 'collapsed'}" onclick="toggleNodeExpand('shelves', '${tObj.code}')">
+                                          <div style="display:flex;align-items:center;gap:8px;">
+                                            <i class="fa-solid ${isShelfExp ? 'fa-angles-down' : 'fa-angles-right'}" style="font-size:11px;color:${isShelfExp ? 'var(--primary)' : 'var(--text-muted)'};"></i>
+                                            <span>Tầng ${tObj.code} (${hLen} Hộc)</span>
+                                          </div>
+                                          <button class="btn-trash-icon" onclick="event.stopPropagation(); deleteNodeAtLevel('shelf', ${zIdx}, ${dIdx}, ${kIdx}, ${tIdx})">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                          </button>
+                                        </div>
+
+                                        ${isShelfExp ? `
+                                          <div class="tree-children">
+                                            <div class="tree-node-row">
+                                              <button type="button" class="btn-tree-add" onclick="openAddChildModal('shelf', ${zIdx}, ${dIdx}, ${kIdx}, ${tIdx})">
+                                                <i class="fa-solid fa-circle-plus"></i> <span>Thêm</span>
+                                              </button>
+                                            </div>
+                                            ${(tObj.bins || []).map((hObj, hIdx) => `
+                                              <div class="tree-node-row">
+                                                <div class="tree-bar collapsed" style="cursor:default;">
+                                                  <span>Hộc ${hObj.code}</span>
+                                                  <button class="btn-trash-icon" onclick="deleteNodeAtLevel('bin', ${zIdx}, ${dIdx}, ${kIdx}, ${tIdx}, ${hIdx})">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            `).join('')}
+                                          </div>
+                                        ` : ''}
+                                      </div>
+                                    `;
+                                  }).join('')}
+                                </div>
+                              ` : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-top: 10px; padding-left: 8px;">
+              <button type="button" class="btn-tree-add" onclick="collapseAllInZone('${zObj.zone}')">
+                <i class="fa-solid fa-angles-up" style="font-size:11px;"></i>
+                <span>Đóng tất cả</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleZoneExpand(zoneChar) {
+      expandedTreeNodes.zones[zoneChar] = !expandedTreeNodes.zones[zoneChar];
+      renderSchemaTree();
+    }
+
+    function toggleNodeExpand(groupKey, code) {
+      expandedTreeNodes[groupKey][code] = !expandedTreeNodes[groupKey][code];
+      renderSchemaTree();
+    }
+
+    function collapseAllInZone(zoneChar) {
+      expandedTreeNodes.zones[zoneChar] = false;
+      Object.keys(expandedTreeNodes.aisles).forEach(k => { if (k.startsWith(zoneChar + '-')) expandedTreeNodes.aisles[k] = false; });
+      Object.keys(expandedTreeNodes.racks).forEach(k => { if (k.startsWith(zoneChar + '-')) expandedTreeNodes.racks[k] = false; });
+      Object.keys(expandedTreeNodes.shelves).forEach(k => { if (k.startsWith(zoneChar + '-')) expandedTreeNodes.shelves[k] = false; });
+      renderSchemaTree();
+    }
+
+    // =========================================================================
+    // 4. THÊM KHU BẰNG TAG KÝ TỰ A-Z (ẢNH 10, 11, 12 & Q18: A)
+    // =========================================================================
+    function openAddZoneModal() {
+      pendingZoneChars = [];
+      document.getElementById('inpNewZoneChar').value = '';
+      document.getElementById('errAddZone').style.display = 'none';
+      renderZoneTagChips();
+      openModal('modalAddZone');
+      setTimeout(() => document.getElementById('inpNewZoneChar').focus(), 100);
+    }
+
+    function handleZoneCharInput(inp) {
+      inp.value = inp.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+      updateAddZoneConfirmBtn();
+    }
+
+    function handleZoneCharKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCurrentTypedZoneChar();
+      } else if (e.key === 'Backspace' && !e.target.value && pendingZoneChars.length > 0) {
+        pendingZoneChars.pop();
+        renderZoneTagChips();
+      }
+    }
+
+    function addCurrentTypedZoneChar() {
+      const inp = document.getElementById('inpNewZoneChar');
+      const errEl = document.getElementById('errAddZone');
+      const ch = inp.value.trim().toUpperCase();
+      errEl.style.display = 'none';
+
+      if (!ch) return false;
+      if (!/^[A-Z]$/.test(ch)) {
+        errEl.innerText = 'Chỉ được nhập 1 chữ cái từ A đến Z!';
+        errEl.style.display = 'block';
+        return false;
+      }
+
+      const st = CanifaStore.getState();
+      if ((st.warehouseTree || []).some(z => z.zone === ch)) {
+        errEl.innerText = `Khu ${ch} đã tồn tại trong sơ đồ kho!`;
+        errEl.style.display = 'block';
+        return false;
+      }
+      if (pendingZoneChars.includes(ch)) {
+        errEl.innerText = `Ký tự ${ch} đã có trong danh sách chờ thêm!`;
+        errEl.style.display = 'block';
+        return false;
+      }
+
+      pendingZoneChars.push(ch);
+      inp.value = '';
+      renderZoneTagChips();
+      return true;
+    }
+
+    function removePendingZoneChar(idx) {
+      pendingZoneChars.splice(idx, 1);
+      renderZoneTagChips();
+    }
+
+    function renderZoneTagChips() {
+      const box = document.getElementById('zoneChipsBox');
+      box.innerHTML = pendingZoneChars.map((ch, idx) => `
+        <span class="zone-chip">
+          <span>${ch}</span>
+          <i class="fa-solid fa-xmark" onclick="removePendingZoneChar(${idx})"></i>
+        </span>
+      `).join('');
+      const inp = document.getElementById('inpNewZoneChar');
+      inp.placeholder = pendingZoneChars.length > 0 ? 'Nhập 1 chữ cái và ấn Enter' : 'Nhập ký tự và ấn enter';
+      updateAddZoneConfirmBtn();
+    }
+
+    function updateAddZoneConfirmBtn() {
+      const typed = document.getElementById('inpNewZoneChar').value.trim();
+      document.getElementById('btnConfirmAddZone').disabled = (pendingZoneChars.length === 0 && !typed);
+    }
+
+    function executeAddZones() {
+      const typed = document.getElementById('inpNewZoneChar').value.trim();
+      if (typed) {
+        if (!addCurrentTypedZoneChar()) return;
+      }
+      if (pendingZoneChars.length === 0) return;
+
+      const st = CanifaStore.getState();
+      pendingZoneChars.forEach(ch => {
+        if (!st.warehouseTree.some(z => z.zone === ch)) {
+          st.warehouseTree.push(CanifaStore.createDefaultZoneNode(ch));
+        }
+      });
+      CanifaStore.save();
+      closeModal('modalAddZone');
+      renderSchemaTree();
+      renderLocationsTable();
+      // Toast xanh lá đúng Ảnh 12
+      CanifaUI.showToast('Thêm vị trí lưu kho thành công');
+    }
+
+    // =========================================================================
+    // 5. THÊM VỊ TRÍ CON CHO KHU / DÃY / KỆ / TẦNG (ẢNH 13–17 & Q18: A)
+    // =========================================================================
+    function openAddChildModal(level, zIdx, dIdx, kIdx, tIdx) {
+      const st = CanifaStore.getState();
+      const zObj = st.warehouseTree[zIdx];
+      let label = `Khu ${zObj.zone}`;
+      if (level === 'aisle') label = `Dãy ${zObj.aisles[dIdx].code}`;
+      if (level === 'rack') label = `Kệ ${zObj.aisles[dIdx].racks[kIdx].code}`;
+      if (level === 'shelf') label = `Tầng ${zObj.aisles[dIdx].racks[kIdx].shelves[tIdx].code}`;
+
+      pendingChildTarget = { level, zIdx, dIdx, kIdx, tIdx, label };
+      document.getElementById('lblAddChildModalTitle').innerText = `Thêm vị trí con cho ${label}`;
+      document.getElementById('inpAddChildCount').value = '1';
+      document.getElementById('errAddChildCount').style.display = 'none';
+      openModal('modalAddChildNode');
+    }
+
+    function getNextSequenceNum(items, prefix) {
+      let maxNum = 0;
+      (items || []).forEach(it => {
+        const parts = it.code.split('-');
+        const last = parts[parts.length - 1] || '';
+        const n = parseInt(last.replace(prefix, ''), 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      return maxNum + 1;
+    }
+
+    function buildDefaultShelf(tCode) {
+      return {
+        code: tCode,
+        bins: [
+          { code: `${tCode}-H01`, createdDate: '15/10/2026', note: '', stockItems: [] },
+          { code: `${tCode}-H02`, createdDate: '15/10/2026', note: '', stockItems: [] }
+        ]
+      };
+    }
+
+    function buildDefaultRack(kCode) {
+      return {
+        code: kCode,
+        shelves: [
+          buildDefaultShelf(`${kCode}-T01`),
+          buildDefaultShelf(`${kCode}-T02`)
+        ]
+      };
+    }
+
+    function buildDefaultAisle(dCode) {
+      return {
+        code: dCode,
+        racks: [
+          buildDefaultRack(`${dCode}-K01`),
+          buildDefaultRack(`${dCode}-K02`)
+        ]
+      };
+    }
+
+    function executeAddChildNodes() {
+      const count = parseInt(document.getElementById('inpAddChildCount').value, 10);
+      const errEl = document.getElementById('errAddChildCount');
+      if (isNaN(count) || count < 1 || count > 50) {
+        errEl.style.display = 'block';
+        return;
+      }
+      errEl.style.display = 'none';
+      if (!pendingChildTarget) return;
+
+      const st = CanifaStore.getState();
+      const { level, zIdx, dIdx, kIdx, tIdx } = pendingChildTarget;
+      const zObj = st.warehouseTree[zIdx];
+
+      if (level === 'zone') {
+        let nextD = getNextSequenceNum(zObj.aisles, 'D');
+        for (let i = 0; i < count; i++) {
+          const dCode = `${zObj.zone}-D${String(nextD + i).padStart(2, '0')}`;
+          zObj.aisles.push(buildDefaultAisle(dCode));
+        }
+      } else if (level === 'aisle') {
+        const dObj = zObj.aisles[dIdx];
+        let nextK = getNextSequenceNum(dObj.racks, 'K');
+        for (let i = 0; i < count; i++) {
+          const kCode = `${dObj.code}-K${String(nextK + i).padStart(2, '0')}`;
+          dObj.racks.push(buildDefaultRack(kCode));
+        }
+      } else if (level === 'rack') {
+        const kObj = zObj.aisles[dIdx].racks[kIdx];
+        let nextT = getNextSequenceNum(kObj.shelves, 'T');
+        for (let i = 0; i < count; i++) {
+          const tCode = `${kObj.code}-T${String(nextT + i).padStart(2, '0')}`;
+          kObj.shelves.push(buildDefaultShelf(tCode));
+        }
+      } else if (level === 'shelf') {
+        const tObj = zObj.aisles[dIdx].racks[kIdx].shelves[tIdx];
+        let nextH = getNextSequenceNum(tObj.bins, 'H');
+        for (let i = 0; i < count; i++) {
+          const hCode = `${tObj.code}-H${String(nextH + i).padStart(2, '0')}`;
+          tObj.bins.push({ code: hCode, createdDate: '15/10/2026', note: '', stockItems: [] });
+        }
+      }
+
+      CanifaStore.save();
+      closeModal('modalAddChildNode');
+      renderSchemaTree();
+      renderLocationsTable();
+      // Toast xanh lá đúng Ảnh 14
+      CanifaUI.showToast('Thêm vị trí lưu kho thành công');
+    }
+
+    // =========================================================================
+    // 6. XÓA VỊ TRÍ / NHÁNH (CHẶN XÓA KHI CÓ HÀNG TỒN > 0 - Q17: A)
+    //    & CẤU HÌNH LẠI SƠ ĐỒ KHO (ẢNH 6)
+    // =========================================================================
+    function calcSubtreeStock(level, zObj, dIdx, kIdx, tIdx, hIdx) {
+      if (level === 'zone') return calcZoneStats(zObj).stockSum;
+      if (level === 'aisle') {
+        let sum = 0;
+        (zObj.aisles[dIdx].racks || []).forEach(k => (k.shelves || []).forEach(t => (t.bins || []).forEach(h => {
+          sum += (h.stockItems || []).reduce((s, i) => s + Number(i.qty || 0), 0);
+        })));
+        return sum;
+      }
+      if (level === 'rack') {
+        let sum = 0;
+        (zObj.aisles[dIdx].racks[kIdx].shelves || []).forEach(t => (t.bins || []).forEach(h => {
+          sum += (h.stockItems || []).reduce((s, i) => s + Number(i.qty || 0), 0);
+        }));
+        return sum;
+      }
+      if (level === 'shelf') {
+        let sum = 0;
+        (zObj.aisles[dIdx].racks[kIdx].shelves[tIdx].bins || []).forEach(h => {
+          sum += (h.stockItems || []).reduce((s, i) => s + Number(i.qty || 0), 0);
+        });
+        return sum;
+      }
+      if (level === 'bin') {
+        const h = zObj.aisles[dIdx].racks[kIdx].shelves[tIdx].bins[hIdx];
+        return (h.stockItems || []).reduce((s, i) => s + Number(i.qty || 0), 0);
+      }
+      return 0;
+    }
+
+    function deleteNodeAtLevel(level, zIdx, dIdx, kIdx, tIdx, hIdx) {
+      const st = CanifaStore.getState();
+      const zObj = st.warehouseTree[zIdx];
+      const stockInBranch = calcSubtreeStock(level, zObj, dIdx, kIdx, tIdx, hIdx);
+
+      // Quy tắc Q17: A — Chặn xóa nếu nhánh/vị trí đang có tồn kho > 0
+      if (stockInBranch > 0) {
+        CanifaUI.showToast(`Không thể xóa vị trí/nhánh đang có hàng tồn kho (${stockInBranch} sản phẩm)! Vui lòng chuyển hàng sang vị trí khác trước.`, true);
+        return;
+      }
+
+      if (!confirm('Bạn có chắc chắn muốn xóa vị trí lưu kho này?')) return;
+
+      if (level === 'zone') st.warehouseTree.splice(zIdx, 1);
+      else if (level === 'aisle') zObj.aisles.splice(dIdx, 1);
+      else if (level === 'rack') zObj.aisles[dIdx].racks.splice(kIdx, 1);
+      else if (level === 'shelf') zObj.aisles[dIdx].racks[kIdx].shelves.splice(tIdx, 1);
+      else if (level === 'bin') zObj.aisles[dIdx].racks[kIdx].shelves[tIdx].bins.splice(hIdx, 1);
+
+      CanifaStore.save();
+      renderSchemaTree();
+      renderLocationsTable();
+      CanifaUI.showToast('Đã xóa vị trí lưu kho thành công!');
+    }
+
+    function executeClearAllSchema() {
+      const st = CanifaStore.getState();
+      st.warehouseTree = [];
+      CanifaStore.save();
+      closeModal('modalResetSchemaConfirm');
+      renderSchemaTree();
+      renderLocationsTable();
+      CanifaUI.showToast('Đã xóa toàn bộ sơ đồ kho hiện tại để cấu hình lại!');
+    }
+  </script>
+</body>
+</html>
